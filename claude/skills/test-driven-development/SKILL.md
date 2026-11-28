@@ -5,35 +5,12 @@ description: Drives development with tests. Use when implementing any logic, fix
 
 # Test-Driven Development (TDD)
 
-## Overview
-
-Write a failing test before writing the code that makes it pass. 
-For bug fixes, reproduce the bug with a test before attempting a fix. 
-Tests are proof — "seems right" is not done. 
-A codebase with good tests is an AI agent's superpower; a codebase without tests is a liability.
-
-## When to Use
-
-**Always:**
-- Implementing any new logic or behavior
-- Fixing any bug (the Prove-It Pattern)
-- Modifying existing functionality
-- Adding edge case handling
-- Any change that could break existing behavior
-
-**When NOT to use:** Pure configuration changes, documentation updates, or static content changes that have no behavioral impact — validate those with the repository's appropriate check instead of a manufactured failing test.
-
 ## The Rule
 
-Write a failing test before any behavioral production code.
-
-Scope: the rule applies to every change with behavioral impact — exactly
-the "Always" list above. The non-behavioral changes in "When NOT to use" are
-outside it, not exceptions to it.
-
-Behavioral production code written before its test is discarded and
-re-derived from the test; it is not kept as a reference or adapted while the
-test is written.
+Before changing behavior, observe a test fail for the intended reason.
+Re-derive behavioral code written before its test from the failing test.
+Validate nonbehavioral changes to documentation, static content or
+configuration with the appropriate project check.
 
 ## Discover the Stack First
 
@@ -51,27 +28,7 @@ The examples below use TypeScript for illustration; the workflow is identical in
 
 ## The TDD Cycle - Red-Green-Refactor
 
-```dot
-digraph tdd_cycle {
-    rankdir=LR;
-    red [label="RED\nWrite failing test", shape=box, style=filled, fillcolor="#ffcccc"];
-    verify_red [label="Verify fails\ncorrectly", shape=diamond];
-    green [label="GREEN\nMinimal code", shape=box, style=filled, fillcolor="#ccffcc"];
-    verify_green [label="Verify passes\nAll green", shape=diamond];
-    refactor [label="REFACTOR\nClean up", shape=box, style=filled, fillcolor="#ccccff"];
-    next [label="Next", shape=ellipse];
-
-    red -> verify_red;
-    verify_red -> green [label="yes"];
-    verify_red -> red [label="wrong\nfailure"];
-    green -> verify_green;
-    verify_green -> refactor [label="yes"];
-    verify_green -> green [label="no"];
-    refactor -> verify_green [label="stay\ngreen"];
-    verify_green -> next;
-    next -> red;
-}
-```
+Run the cycle once per distinct behavior.
 
 ### Step 1: RED — Write a Failing Test
 
@@ -128,51 +85,11 @@ Run tests after every refactor step to confirm nothing broke.
 
 ## The Prove-It Pattern (Bug Fixes)
 
-When a bug is reported, **do not start by trying to fix it.** Start by writing a test that reproduces it.
-
-```
-Bug report arrives
-       │
-       ▼
-  Write a test that demonstrates the bug
-       │
-       ▼
-  Test FAILS (confirming the bug exists)
-       │
-       ▼
-  Implement the fix
-       │
-       ▼
-  Test PASSES (proving the fix works)
-       │
-       ▼
-  Run full test suite (no regressions)
-```
-
-**Example:**
-
-```typescript
-// Bug: "Completing a task doesn't update the completedAt timestamp"
-
-// Step 1: Write the reproduction test (it should FAIL)
-it('sets completedAt when task is completed', async () => {
-  const task = await taskService.createTask({ title: 'Test' });
-  const completed = await taskService.completeTask(task.id);
-
-  expect(completed.status).toBe('completed');
-  expect(completed.completedAt).toBeInstanceOf(Date);  // This fails → bug confirmed
-});
-
-// Step 2: Fix the bug
-export async function completeTask(id: string): Promise<Task> {
-  return db.tasks.update(id, {
-    status: 'completed',
-    completedAt: new Date(),  // This was missing
-  });
-}
-
-// Step 3: Test passes → bug fixed, regression guarded
-```
+Reproduce the reported failure through its entry point. Record the pre-fix
+failure, implement the smallest repair, and show the same check passing.
+Run the regression checks required by the project and task. For standalone
+bug fixes, run the project’s full regression suite. In `/build`, use
+`executor-development-discipline` §Verify at the Right Cadence.
 
 ## Choosing the Test Level
 
@@ -204,116 +121,11 @@ When the project or its framework guidance sets the test level, follow it. For e
 
 ## Writing Good Tests
 
-### Test State, Not Interactions
-
-Assert on the *outcome* of an operation, not on which methods were called internally. Tests that verify method call sequences break when you refactor, even if the behavior is unchanged.
-
-```typescript
-// Good: Tests what the function does (state-based)
-it('returns tasks sorted by creation date, newest first', async () => {
-  const tasks = await listTasks({ sortBy: 'createdAt', sortOrder: 'desc' });
-  expect(tasks[0].createdAt.getTime())
-    .toBeGreaterThan(tasks[1].createdAt.getTime());
-});
-
-// Bad: Tests how the function works internally (interaction-based)
-it('calls db.query with ORDER BY created_at DESC', async () => {
-  await listTasks({ sortBy: 'createdAt', sortOrder: 'desc' });
-  expect(db.query).toHaveBeenCalledWith(
-    expect.stringContaining('ORDER BY created_at DESC')
-  );
-});
-```
-
-### DAMP Over DRY in Tests
-
-In production code, DRY (Don't Repeat Yourself) is usually right. In tests, **DAMP (Descriptive And Meaningful Phrases)** is better. A test should read like a specification — each test should tell a complete story without requiring the reader to trace through shared helpers.
-
-```typescript
-// DAMP: Each test is self-contained and readable
-it('rejects tasks with empty titles', () => {
-  const input = { title: '', assignee: 'user-1' };
-  expect(() => createTask(input)).toThrow('Title is required');
-});
-
-it('trims whitespace from titles', () => {
-  const input = { title: '  Buy groceries  ', assignee: 'user-1' };
-  const task = createTask(input);
-  expect(task.title).toBe('Buy groceries');
-});
-
-// Over-DRY: Shared setup obscures what each test actually verifies
-// (Don't do this just to avoid repeating the input shape)
-```
-
-Duplication in tests is acceptable when it makes each test independently understandable.
-
-### Prefer Real Implementations Over Mocks
-
-Use the simplest test double that gets the job done. The more your tests use real code, the more confidence they provide.
-
-```
-Preference order (most to least preferred):
-1. Real implementation  → Highest confidence, catches real bugs
-2. Fake                 → In-memory version of a dependency (e.g., fake DB)
-3. Stub                 → Returns canned data, no behavior
-4. Mock (interaction)   → Verifies method calls — use sparingly
-```
-
-**Use mocks only when:** the real implementation is too slow, non-deterministic, or has side effects you can't control (external APIs, email sending). Over-mocking creates tests that pass while production breaks.
-
-### Use the Arrange-Act-Assert Pattern
-
-```typescript
-it('marks overdue tasks when deadline has passed', () => {
-  // Arrange: Set up the test scenario
-  const task = createTask({
-    title: 'Test',
-    deadline: new Date('2025-01-01'),
-  });
-
-  // Act: Perform the action being tested
-  const result = checkOverdue(task, new Date('2025-01-02'));
-
-  // Assert: Verify the outcome
-  expect(result.isOverdue).toBe(true);
-});
-```
-
-### One Assertion Per Concept
-
-```typescript
-// Good: Each test verifies one behavior
-it('rejects empty titles', () => { ... });
-it('trims whitespace from titles', () => { ... });
-it('enforces maximum title length', () => { ... });
-
-// Bad: Everything in one test
-it('validates titles correctly', () => {
-  expect(() => createTask({ title: '' })).toThrow();
-  expect(createTask({ title: '  hello  ' }).title).toBe('hello');
-  expect(() => createTask({ title: 'a'.repeat(256) })).toThrow();
-});
-```
-
-### Name Tests Descriptively
-
-```typescript
-// Good: Reads like a specification
-describe('TaskService.completeTask', () => {
-  it('sets status to completed and records timestamp', ...);
-  it('throws NotFoundError for non-existent task', ...);
-  it('is idempotent — completing an already-completed task is a no-op', ...);
-  it('sends notification to task assignee', ...);
-});
-
-// Bad: Vague names
-describe('TaskService', () => {
-  it('works', ...);
-  it('handles errors', ...);
-  it('test 3', ...);
-});
-```
+Name the expected behavior. Arrange concrete inputs, act through the public
+interface, then assert the observable result. Group assertions that describe
+one outcome. Prefer explicit setup when sharing it would obscure the case.
+Use real dependencies where practical, then fakes, stubs and boundary mocks.
+Keep real the boundary whose behavior the test claims to prove.
 
 ## Cover distinct behaviors and risks
 
@@ -359,7 +171,7 @@ Break the code the test covers and run the test. It must go red. Use mutation te
 | Snapshot abuse | Large snapshots nobody reviews, break on any change | Use snapshots sparingly and review every change |
 | No test isolation | Tests pass individually but fail together | Each test sets up and tears down its own state |
 | Mocking everything | Tests pass but production breaks | Prefer real implementations > fakes > stubs > mocks. Mock only at boundaries where real deps are slow or non-deterministic |
-| Happy-path-only test file | Passes while every rejection, limit and error branch is broken | List the code's decisions; one failing-when-broken test per decision |
+| Happy-path-only test file | Passes while every rejection, limit and error branch is broken | Cover distinct observable failure modes |
 | Weak assertion (status only, not-null, count only) | Passes on wrong data | Assert the stored or returned values and the side effects |
 | Tautology or mirror of the code | Asserts the setup or re-declares the implementation's calls | Assert observable outcomes through the public entry point |
 | Test that asserts a known defect | Green on the bug, red on the fix | Test the correct behaviour; ask the owner when unsure |
@@ -402,7 +214,7 @@ does not apply to them):
 After completing any implementation:
 
 - [ ] Every new behavior has a corresponding test
-- [ ] The full suite passes, run with the repository's own test command (`npm|yarn|composer test`, `./gradlew test`, `pytest`, `go test ./...`, ...)
+- [ ] The regression checks required by the project and task passed. Standalone implementations run the project’s full suite; executors follow the build verification cadence.
 - [ ] Bug fixes include a reproduction test that failed before the fix
 - [ ] Test names describe the behavior being verified
 - [ ] No tests were skipped or disabled

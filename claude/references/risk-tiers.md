@@ -41,7 +41,7 @@ The depth table describes initial verification and review. Apply `fix-routing.md
 | | Quick (Low) | Standard (Medium) | Deep (High) |
 |---|---|---|---|
 | Reviewers | Per `reviewer-triggers.md` | Same | Same |
-| Independent check (ADR 0092) | BLOCKER findings | BLOCKERs and REQUIRED findings lacking decisive candidate evidence | BLOCKERs and REQUIRED findings lacking decisive candidate evidence |
+| Independent check (ADR 0092) | BLOCKER findings | Every BLOCKER; disputed or unproven REQUIRED findings | Every BLOCKER; disputed or unproven REQUIRED findings |
 | Gap sweep (`/review` §Sweep for gaps) | not run | not run | one fresh `code-reviewer` if a specific high-risk path still lacks review evidence |
 | `/test` | per `verification-triggers.md` | per `verification-triggers.md` | required, with mutation evidence for affected behavioral risks (or an evidenced no-target result), and the full suite once when `suite-scope.py` says the change reaches shared code (ADR 0154) |
 | `/release` asks the owner to | read the summary | read the diff | read every changed file, and get a second person where the team has one |

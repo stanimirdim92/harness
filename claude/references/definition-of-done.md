@@ -1,22 +1,8 @@
 # Definition of Done
 
-A standing, project-wide bar that every change must clear before it counts as done. Unlike acceptance criteria, which vary per task and answer "did we build the right thing?", the Definition of Done is the same every time and answers "is this finished to our standard?". Use it in `planning-and-task-breakdown`, `incremental-implementation`, and `executor-development-discipline`.
-
-## Definition of Done vs. Acceptance Criteria
-
-| | Acceptance Criteria | Definition of Done |
-|---|---|---|
-| Scope | Specific to one task or spec | Applies to every increment |
-| Changes | Different for each item | Fixed and reused |
-| Answers | "Did we build *this thing*?" | "Is it *ready*?" |
-| Owner | Defined when planning the task | Defined once for the project |
-| Example | "User can reset password via email link" | "Tests pass, no regressions, docs updated" |
-
-The two are complementary. A task is done only when **its** acceptance criteria are met **and** the standing Definition of Done is satisfied. Skipping either leaves work that looks finished but is not.
-
-## The Standing Checklist
-
-Apply this to every change before declaring it done.
+Apply the following checks alongside each task’s acceptance criteria. At task
+completion check correctness and quality. At feature completion check integration
+and documentation. Before merge or deploy check ship-readiness.
 
 ### Correctness
 - [ ] All acceptance criteria for the task are met
@@ -51,18 +37,3 @@ simplicity and scope discipline belong to `AGENTS.md` and
 - [ ] Security implications reviewed for any untrusted input, auth, or data handling (see `security-and-hardening`)
 - [ ] Observability in place for new critical paths (logs, metrics, traces)
 - [ ] The human has reviewed and approved before merge or deploy
-
-## How to Apply
-
-- **Per task**: confirm the Correctness and Quality sections before checking the task off.
-- **Per feature**: confirm Integration and Documentation before considering the feature complete.
-
-Tailor the list to the project once, then reuse it unchanged. A Definition of Done that is renegotiated every sprint is not a Definition of Done.
-
-## Red Flags
-
-- "It's done, I just haven't run it yet": unverified work is not done.
-- "Tests pass" used as a synonym for done while docs, regressions, or runtime verification are skipped.
-- A different bar applied depending on deadline pressure.
-- Acceptance criteria treated as the whole bar, with no standing quality floor.
-- "Done" declared before human review on changes that need it.

@@ -30,39 +30,17 @@ do not reconstruct them from summaries or a stale local copy.
 
 ### Require a current plan
 
-Check the plan's own header before dispatching anything:
-
-- The **plan's** `Status` must read `Approved`. `Draft`, `Needs replan` or
-  `Superseded` stops dispatch and returns to `/plan`.
-- The **spec's** `Status` must still read `Approved` too. A plan approved
-  against a spec that has since gone `Needs reapproval` or `Superseded` is
-  building to requirements nobody currently stands behind — check the spec
-  header, not just the plan's record of it.
-- Retrieve the pinned spec and diff it:
-  `git show <sha>:<spec path>` against the working copy.
-
-A difference is not automatically a stale plan; an editorial fix changes the
-file without changing behavior. Read the diff before deciding. Editorial only →
-re-pin the new commit, note it, proceed. Behavioral, **or any change to the
-`Status` line** → the plan is stale: set it `Needs replan`, set the spec
-`Needs reapproval` if its status does not say so, and stop. If the pinned sha
-no longer resolves (rebased or squashed away), treat the plan as
-`Needs replan` rather than guessing; re-pin only after the human confirms
-that the requirements did not change. Report which path was taken; a difference
-waved through without the diff defeats the check
-(`../references/spec-pin.md`).
+Require Approved status on both the plan and spec. Compare the pinned spec
+commit and historical path with the current spec using
+`../references/spec-pin.md`. Report the result and apply its editorial,
+behavioral, status-change or missing-commit branch before dispatch.
 
 ### Resume from committed progress
 
-Read each selected task's `Status:` in the todo as committed at `HEAD` (`git
-show HEAD:<todo path>`), not the working copy. `Done` means the commit that
-completed the task is already in this branch: skip it and report it as already
-complete. `Pending` tasks are dispatched as usual. A re-run after a crash, a
-compaction, or in a fresh session therefore resumes at the first unfinished
-task instead of redoing or guessing. A `Done` task whose acceptance criteria
-the integrated verification later fails is not trusted for being marked: it
-returns to an executor like any other failure. External trackers keep their own
-status; update it at the same point instead.
+Read local task status with `git show HEAD:<todo path>`, or use the designated
+tracker’s status. Skip Done tasks and report them; dispatch Pending tasks.
+Return a completed task to its executor if integrated verification disproves
+its acceptance criteria.
 
 ### Tasks that are not `/build`'s
 
@@ -106,14 +84,8 @@ Use **one executor per workstream, not one per task**.
 - among dependency-ready tasks, dispatch those with no checkpoint dependency
   before checkpoint-gated ones.
 
-A task whose spec or task packet links a Figma design gets `figma-executor`
-in place of `executor`, fresh or resumed. Every other task gets `executor`.
-The two share one body and one set of gates. Only the Figma copy loads the
-Figma tools, and only the read-only design-to-code set, because a subagent
-loads every granted tool in full on every call (ADR 0118).
-
-A resume after the cache expired rewrites the whole context at full price. A
-large context also slows and degrades the executor.
+Select `figma-executor` for tasks linked to a Figma design, including resumed
+tasks; use `executor` for the others.
 
 ### Checkout and infrastructure readiness
 

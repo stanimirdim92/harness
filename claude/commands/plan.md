@@ -9,13 +9,9 @@ required.
 
 ## Resolve the target
 
-Use the explicit ticket, module, or spec path, then the conversation when no
-argument identifies it. Honor project-defined artifact locations. When the spec
-carries a capability map, plan the module ids the argument names, or the whole
-spec when it names none (`planning-and-task-breakdown` §Capability map). If
-exactly one matching spec exists, select it; otherwise ask which candidate to
-use. Announce the
-selected spec path before drafting; never guess among multiple specs.
+Select the spec from the explicit target, then the conversation and project
+artifact paths. Announce the unique match; ask when unresolved. For a capability
+map, plan the named modules or the whole spec when none are named.
 
 ## Preconditions and evidence
 
@@ -47,16 +43,14 @@ Do not choose an interpretation or repair the spec inside `/plan`.
 
 ## Draft or revise
 
-Follow the skill's form selection, task boundaries, coverage, and verification
-rules. The plan and task templates own document structure. Inspect existing
-targets before writing; revise only the same work and preserve stable ids.
-Honor project-defined output locations and the skill's external-tracker rules.
+Read the relevant code and existing plan before editing. Map dependencies,
+slice vertically, and give each task acceptance criteria and a verification
+step. Use the skill’s compact or full form and the designated tracker or local
+task template. Preserve stable IDs when revising the same work.
 
-Probe each external tool the plan depends on before you claim access. Make
-one cheap read call, for example one Figma read. Record the tool, the probe
-and its result in the plan's External Tool Access section. Read access does
-not prove write access: Figma write tools (`use_figma`) need an edit seat.
-Record write access as unproven until a probe or the owner confirms it.
+For each external tool the plan needs, record one cheap read probe and its
+result in External Tool Access. Record write access as unproven until a probe
+or the owner confirms it.
 
 New plans start as Draft. For existing plans, apply
 `../references/plan-quality-gates.md` §1: editorial changes preserve approval;
@@ -80,24 +74,12 @@ naming a requirement the spec lacks, a dependency on an undefined id, or a
 packet missing Status, Requirements, Acceptance criteria or Verification. Report their locations,
 plan status, remaining blockers, and handoff state.
 
-End the approval request with a short `Pre-authorizations` block. List each
-foreseeable stop condition the plan contains, for example:
+End the approval request with `Pre-authorizations`: list foreseeable stops
+(schema, external access, or task-specific conditions) and recommend a default
+for each. Unanswered stops still apply. Apply §Changes and Reapproval if an
+answer changes the plan materially.
 
-- a schema or index change;
-- an external design tool that fails or lacks access;
-- a stop condition in a task packet or the executor's stop list.
-
-Give each one a recommended default, so one approval answers them all.
-Record each answer as a `TD-###` in the same edit that records approval.
-An answer that changes task scope, a dependency or a verification command is
-a material change (`../references/plan-quality-gates.md` §1). A stop condition
-the owner does not pre-authorize stays a stop.
-
-Only explicit human approval permits Approved and Ready for /build. After
-approval, commit the plan and todo in one scoped commit. Stage only those two
-files, or the plan alone when the packets live in an external tracker. End the
-message with the `Refs: <TICKET>` trailer
-(`executor-development-discipline` §Ticket trailers). Then stop and recommend
-`/clear` before `/build`, which resumes from the
-plan and task packets (ADR 0084). `/plan` authorizes planning only; it does not implement or invoke
-`/build`, `/test`, `/review`, or `/release`.
+Only explicit human approval authorizes the skill’s Output and Handoff:
+record approved status, owner, time, Ready for /build, and a `TD-###` for each
+answer. Commit only the plan and local todo (plan alone for an external tracker)
+with `Refs: <TICKET>`. Recommend `/clear` before `/build`; end the planning stage.

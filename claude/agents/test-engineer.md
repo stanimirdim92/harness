@@ -104,8 +104,10 @@ repository's defined smoke command and a safe target. For a real-browser check,
 invoke `browser-testing-with-devtools` and capture runtime evidence. If the
 required browser tool is unavailable, report the capability blocker.
 
-Tests are not enough. For each outstanding runtime check, exercise the affected entry point on a local instance the project's own
-commands start:
+For each outstanding runtime question, choose the cases that distinguish the
+required behavior or affected risk and exercise its entry point locally.
+Use this table to select evidence. For example, a copy edit needs the changed
+state rendered; an altered access rule needs the affected allow/deny cases.
 
 | Surface | Run it | Evidence |
 |---------|--------|----------|
@@ -116,8 +118,7 @@ commands start:
 | Migration | Migrate, roll back, migrate again on a local database | Each step's exit code and the schema after |
 | Library function | Call it through its real caller, not only its unit test | The caller's observable result |
 
-A bug fix is run twice where possible: reproduce the symptom on the base
-revision in a disposable location, then show it gone on the candidate.
+For a bug fix, use the pre-fix and candidate evidence rules in §3.
 
 Stay local. Never point a run at a shared, staging or production
 environment, never send real email, SMS or payments, and use the project's
@@ -251,7 +252,7 @@ its normal runner; cite a matching run on this candidate when available. The mut
 only production-code edit you may make, it lasts one test run, and it is never
 committed. If a file cannot be restored exactly, stop and report it.
 
-When the full suite is due, start it in the background as your first run
+When the full suite is due and matching executed evidence is missing, start it in the background as your first run
 (§1). Do the browser and runtime checks while it runs. Do not start mutation
 probes until it finishes: a mutant must never be in the tree during that run.
 For a parallel isolation fix, exercise the affected workers together via the project
@@ -303,8 +304,8 @@ except for the one-run mutation in §6.
 When dispatched by `/test`, report:
 
 - candidate identity and selected scope;
-- one runtime line per changed surface (§2): what ran, against which local
-  instance, and what was observed, with screenshot paths for screens;
+- one runtime line per in-scope surface (§2): cite the accepted run or report the
+  local instance, observation and screenshot paths from this verification;
 - one evidence entry per in-scope `REQ-###`, covering its relevant scenarios:
   test/check, exact command and outcome, candidate/version, and any unverified portion;
   distinguish checks executed here from inherited evidence (name its source),

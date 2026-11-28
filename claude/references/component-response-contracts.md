@@ -191,7 +191,7 @@ reasons; nothing is reimplemented or restated in Python.
 
 ## 3. Claude agent report contracts
 
-Ten personas live in `../../claude/agents/`. Each is invoked with a bounded
+Nine personas live in `../../claude/agents/`. Each is invoked with a bounded
 task packet and returns one report in a fixed shape; each persona's
 `description` and the command files name who dispatches it and when.
 
@@ -206,7 +206,6 @@ task packet and returns one report in a fixed shape; each persona's
 | `blind-reviewer` | `## Blind Review` template | `BLIND-N` |
 | `security-auditor` | `SEC-N` findings list | `SEC-N` |
 | `distributed-systems-reviewer` | `DIST-N` findings list | `DIST-N` |
-| `Explore` | file locations, no fixed template | — |
 
 ### `repo-recon`
 
@@ -293,12 +292,7 @@ another agent.
 scenario, recommendation, in the fenced report template of
 `agents/distributed-systems-reviewer.md`.
 
-### `Explore`
-
-A read-only search persona on Haiku (ADR 0128). It returns the locations it
-found, not file contents, and no findings. It reviews nothing.
-
-### Shared conventions across all ten
+### Shared conventions
 
 Confidence (`high`/`medium`/`low`) travels separately from the disposition — a
 low-confidence finding keeps its true disposition, marked low-confidence,
@@ -356,17 +350,17 @@ instead, but the response shape each role produces is identical either way.
 
 Six commands live in `../../claude/commands/` and own the pipeline
 (`docs/harness-map.html` §Pipeline): `/spec -> /plan -> /build -> /test -> /review -> /release`.
-`/test` runs on every production change; only the exempt kinds in
-`verification-triggers.md` skip it (ADR 0104). Jira intake (`jira-ticket` skill) comes
-before `/spec`. Each ends in exactly one named terminal
-state and, except `/release`, writes an artifact to a fixed path.
+Jira intake precedes ticket specifications. For initial verification use
+`verification-triggers.md`; for repairs and evidence requests use
+`fix-routing.md`. Stage reports survive a session switch through the handoffs
+in `target-selection.md`.
 
 | Command | Artifact | Terminal states |
 |---|---|---|
 | `/spec` | `docs/tickets/[TICKET]/[TICKET]-SPEC.md` (a multi-capability initiative adds a `## Capability Map` section, not files) | Draft \| Needs reapproval \| Approved |
 | `/plan` | `docs/tickets/[TICKET]/[TICKET]-plan.md` / `-todo.md`, or a bounded `SPEC CONFLICT` | Draft \| Needs replan \| Approved, Ready for `/build` |
 | `/build` | scoped local commits | **BUILD COMPLETE** \| **BUILD BLOCKED** |
-| `/test` | test-only commits | **VERIFY PASS** \| **VERIFY FAIL** \| **VERIFY BLOCKED** |
+| `/test` | verification report and any test-only commits | **VERIFY NOT REQUIRED** \| **VERIFY PASS** \| **VERIFY FAIL** \| **VERIFY BLOCKED** |
 | `/review` | the review SARIF `docs/tickets/[TICKET]/[TICKET].sarif`, one per ticket, committed | count line, or **REVIEW BLOCKED** |
 | `/release` | — (a decision only) | **GO** \| **NO-GO** \| **SHIP BLOCKED** |
 
@@ -385,107 +379,24 @@ verification commands/outcomes, required scope expansions, untouched items
 noticed, branch/tree state, the full candidate identity, and actual run
 metrics when exposed (never estimated).
 
-### `/test` → VERIFY PASS / FAIL / BLOCKED
+### `/test` → verification report
 
-**PASS** requires evidence for every in-scope acceptance criterion, required
-checks passing, no known in-scope production defect, and test-only changes
-committed — reported one line per `REQ-###` with its evidence, provenance kept
-distinct (inherited/code-reasoning vs. executed here). **FAIL** reports the
-failing behavior/criterion with its `REQ-###`, reproduction, expected vs.
-actual, and the handoff back to `/build`. **BLOCKED** covers scope/identity,
-missing handoff/evidence, environment, permissions, or unrelated pre-existing
-failures — a reproduced production defect is FAIL, not a blocker. Any
-production-code fix invalidates a prior VERIFY result.
+Use [the verification command](../commands/test.md) for the result and evidence
+fields. A PASS identifies the candidate and the executed evidence for each
+in-scope requirement, including its source. A repair carries unaffected
+evidence forward and identifies what was checked on the new revision.
 
-### `/review` → disposition table + requirement evidence
+### `/review` → findings and requirement evidence
 
-Every reviewer labels each finding with one of three dispositions. The
-label is set once, by the reviewer, and carried unchanged to `/release`.
-
-The dispositions and the `pre-existing` mark are defined once, in
-`findings.md` §Dispositions.
-
-Report includes: candidate branch/diff scope, BUILD candidate and any accepted
-post-BUILD test-only commits, the **Risk · Depth** line (`risk-tiers.md`),
-**Independent verification: NOT REQUIRED \| PASS \| PASS (fix diff) \|
-NOT RUN (fix round) \| STALE (depth)**, the `Scope: diff \| wide` line, required-reviewer list and trigger decisions, each reviewer's result,
-every finding with disposition and its `REQ-###` where applicable, and one
-requirement-evidence line per spec `REQ-###` (implementation + verification, or
-an explicit gap — `/release` blocks on a missing entry). Confidence travels with
-each finding so `/release` can tell a confirmed BLOCKER from a suspected one.
-Every id stays in the report. Duplicates across reviewers are grouped under
-one primary id with aliases (`CODE-5 = BLIND-7`) at the group's highest
-disposition. Answered findings share one `Answered:` line with their ids.
-
-### Review SARIF
-
-`/review` also writes its findings as SARIF 2.1.0. The shape and every
-property are defined in `findings.md` §Review SARIF.
+[The review command](../commands/review.md) owns the report. [Findings](findings.md)
+owns scope, dispositions, aliases, advisory IDs and the SARIF format. The report
+includes the evidence for each requirement and the status of earlier open findings.
 
 ### `/release` → GO / NO-GO / SHIP BLOCKED
 
-```markdown
-## Ship Decision: GO | NO-GO | SHIP BLOCKED
-
-**Risk: [Low | Medium | High] — [reason] · Depth: [Quick | Standard | Deep]** — before merging, read [the summary | the diff | every changed file, with a second person].
-
-### Read these yourself
-- [file] — matches `[glob]` in REVIEW.md "Always a person" (or: none)
-
-### Blockers
-- ...
-
-### Required findings / refutations / accepted risks
-- ...
-- Answered: [ids] — the spec or the owner's request already settles them (or: none)
-
-### Pre-existing findings (follow-ups)
-- [id] [disposition] — tracked in [ticket or observation-log row]
-
-### Fix at the source
-- [class] — [N] tickets; [lint rule | REVIEW.md line | CLAUDE.md line | Do not report]: "[proposed text]" (or: none)
-
-### Human time
-[ticket-stats.py header and row, exactly as printed]
-
-[One sentence: what these numbers mean for this ticket.]
-
-### Shipped-bug record
-- [observation-log row] · eval: `python3 tools/evals/eval.py bugs add --repo [project] --from-log [fix sha] --defect [term]` (or: not an escaped bug)
-
-### Requirement evidence
-- REQ-001: [implementing change] / [verification evidence]
-
-### Release-readiness
-- Infrastructure: ...
-- Documentation: ...
-- Feature flag: [flag name and how to turn it off | none, because ... | not applicable]
-
-### Rollback plan
-- Trigger conditions: ...
-- Procedure: ...
-- Recovery target: ...
-
-### Candidate
-- Base check: [Base: current | merged clean, checks pass]
-- Branch:
-- Commits:
-- Diff/status:
-```
-
-GO requires an unchanged reviewed candidate, a passing current-base check
-or an unchanged base (ADR 0095), a passing `check-ledger.py --ship`,
-independent verification
-satisfied exactly as REVIEW required, no unresolved BLOCKER (a pre-existing one
-tracked as a follow-up does not count), every requirement
-carrying both implementation and verification evidence, every REQUIRED finding
-resolved/risk-accepted/deferred with a reason, passed release-readiness
-attestations, a concrete rollback plan, and an explained tree state. **GO is a
-readiness verdict only — it does not authorize push, tag, deploy, release,
-protected-branch mutation, or history rewriting.** `/release` sets an open
-item's disposition only from a recorded owner decision, and quotes it. After
-the verdict it asks one multi-select question: send selected ADVISORY
-findings to `/build`, post the summary to Jira. Nothing runs unselected.
+[The release command](../commands/release.md) owns the decision criteria,
+report template and owner-selected next steps. GO establishes readiness.
+External actions require their own authorization.
 
 ## 6. Operator tools
 

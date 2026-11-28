@@ -224,7 +224,7 @@ model code-reviewer fable    allow   # upward
 model executor      haiku    deny
 model executor      sonnet   deny    # alias floats past the version pin
 model executor      opus     allow
-model Explore       haiku    deny    # persona file pins haiku: same tier
+model Explore       haiku    allow   # built-in agent: no custom model pin
 model Plan          haiku    allow   # built-in agent: no persona file
 model general-purpose sonnet allow
 model executor      'x"y'    deny    # malformed input fails closed

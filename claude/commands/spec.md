@@ -4,37 +4,22 @@ argument-hint: "[ticket or feature description]"
 model: opus[1m]
 ---
 
-Invoke the `spec-driven-development` skill before drafting; its methodology is
-required, not optional background.
+Invoke `spec-driven-development`. Resolve the target from the request and
+conversation. Reuse confirmed decisions and repository evidence.
 
-Resolve the requested ticket or feature from the argument and conversation.
-Reuse the intake, user decisions, and current repository evidence; ask only for
-material information still missing. Do not repeat a questionnaire or ask the
-user to supply facts the repository establishes.
+For a Jira ticket, require the saved `jira-ticket` intake, complete source
+coverage and owner-confirmed grilling for the current scope. Look for confirmation
+in this conversation or `docs/tickets/<TICKET>/<TICKET>-intake.md`. For missing
+or stale intake, invoke `jira-ticket` before recon or drafting, including when
+the owner pasted the ticket. For legacy intake, resume at grilling and reuse
+current evidence. Wait for the owner while grilling is pending. Stop on an
+unread discovered ticket or missing saved summary. An issue marked Blocker
+in a complete intake becomes an open question or decision brief.
 
-For ticket-backed work, the intake always comes from the `jira-ticket` skill.
-Reuse its output when source coverage is complete and the owner confirmed grilling for the current scope. Check the confirmation in
-the current conversation or `docs/tickets/<TICKET>/<TICKET>-intake.md`. For a legacy intake without confirmation, resume Jira intake at grilling, reusing current source evidence. Otherwise, if intake is missing or stale,
-invoke the `jira-ticket` skill now, before repository recon or drafting. Do not
-fetch Jira yourself, follow its steps inline, or rebuild intake from memory or
-an agent summary. Ticket contents the user pastes go through the skill too; it
-takes them as its source when Jira is unavailable. When the skill returns,
-continue this `/spec` from the intake it saved only after confirmed grilling. While grilling is pending, wait for the owner. If it reports the intake
-incomplete (a discovered ticket it could not read, or no saved summary), report
-that and stop. A Blocker listed in a complete intake does not stop `/spec`: it
-becomes an `OPEN QUESTION`, or a question in the decision brief.
-
-An intake design reference marked partially read or unread is finished here,
-before drafting. Open each pinned Figma node with the available Figma tools:
-`get_metadata` and `get_screenshot` are enough, and no code is generated. A
-node that still cannot be read stays an Assumption under the skill's
-design-backed rule.
-
-Design edits are out of `/spec` scope. Read designs with `get_metadata` and
-`get_screenshot`. Write tools such as `use_figma` need
-an edit seat. When the owner asks for a design edit, try it once. On a seat or
-access error, stop and give paste-ready comment text for the designer. Ask the
-owner to re-authenticate only when the error names authentication.
+Finish partial design reads with `get_metadata` and `get_screenshot` on the
+pinned Figma nodes. Record inaccessible nodes as assumptions. Only attempt a
+design edit on explicit request. On a seat or access failure, supply paste-ready
+designer feedback; request reauthentication only for an authentication error.
 
 ## Decision brief
 
@@ -54,21 +39,10 @@ finding a command in source from executing it successfully.
 
 ## Draft or revise
 
-Use the skill's scope check, form selection, capability-map rules, and Output
-Files rules, including project overrides. Read existing target artifacts before
-writing. Revise in place only for the same work; ask if the target is ambiguous
-or belongs to different work rather than overwriting it. Revise an existing
-spec with targeted edits to the affected sections, not a whole-file rewrite.
-The content rules and the skill's §Keeping the Spec Alive search still apply.
-
-The selected template owns the heading, header, and document shape. Keep the
-skill's requirement ids, source lines, and scenario forms. For an existing spec,
-preserve stable ids and use the status transitions in
-`../references/spec-quality-gates.md` §2; do not reset its header as if new.
-
-Before asking for approval, run the skill's Approval Check and the applicable
-checks in `../references/spec-quality-gates.md`. A draft may expose questions
-for discussion, but must not be presented as ready for approval while unresolved.
+Use the skill’s scope, capability map, output path and template rules. For
+revisions, follow §Keeping the Spec Alive and preserve stable IDs. Apply
+`../references/spec-quality-gates.md` to status transitions and run the skill’s
+Approval Check before presenting the draft as ready.
 
 In this conversation, decide some questions by default. Use the risk and
 recommendation rules in §Deciding by default.

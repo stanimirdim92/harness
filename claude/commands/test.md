@@ -89,16 +89,17 @@ uncommitted BUILD diff is not in its checkout. Before dispatch, have that diff
 committed through `/build`, or return **VERIFY BLOCKED**; never ask the verifier
 to reconstruct it.
 
-Include `required_skills`. Select `browser-testing-with-devtools` whenever the
-candidate changes anything a browser renders or calls: templates, components,
-styles, frontend code, or an endpoint a page uses. The verifier invokes each selected skill before testing.
+Include `required_skills`. A change to a rendered surface or a page-facing
+endpoint needs browser evidence. Credit a matching observation under §2.
+Select `browser-testing-with-devtools` when that observation is missing or
+requires independence. The verifier invokes each selected skill before testing.
 When a required browser capability is unavailable, return `VERIFY BLOCKED` for
 that check; component tests cannot replace browser evidence. A dev host that
 does not serve the candidate is not a missing capability: the verifier serves
 the candidate on `127.0.0.1` itself (`test-engineer` §2). Never hand a browser
 check to the person.
 
-When an in-scope claim is "matches the Figma design", also select
+When an outstanding check requires proving "matches the Figma design", also select
 `figma-design-to-code`, and dispatch `figma-test-engineer` in place of
 `test-engineer`. Only it holds the Figma tools (ADR 0118). The verifier follows its Verification section: the
 Figma screenshot of each linked node is the target, the rendered screen is
@@ -127,43 +128,23 @@ VERIFY result does not cover it. Re-verify at the higher depth.
 
 ### Re-verification
 
-Send each later verification to a fresh `test-engineer`, never a resumed one.
-This covers a delta re-verify after fixes and a full-suite run requested later.
-Its packet carries the usual §2 fields, plus:
+Apply `../references/fix-routing.md`. Attach a requested observation to the
+existing review. A completed fix round with PASS (fix diff) or NOT RUN (fix
+round) and no open BLOCKER or REQUIRED goes to `/release`.
 
-- the previous VERIFY report;
-- the diff since the verified commit;
-- affected requirement IDs and prior evidence for unaffected criteria.
+For a repair, compare the previous verified commit with the candidate. Cite
+unaffected checks from the previous report. For each affected check, credit
+matching evidence from this candidate; send missing observations and required
+independent probes to a fresh verifier selected under §2. Include the previous
+report, repair diff, affected requirement IDs, and any review-requested page,
+steps and expected outcome. When impact is uncertain, run the check.
 
-For a fix-diff run required by `../references/fix-routing.md` or requested by the owner, the verifier
-re-runs every check that diff can affect and probes the conditions it adds or
-changes when they affect a requirement or a concrete regression risk. Use focused
-checks except when the fix changes suite-wide test infrastructure (such as
-`tests/Pest.php` or shared runtime isolation). In that case require one full run
-on this candidate, with normal worker concurrency for an isolation change.
-Reuse matching executed evidence. Three edited files passing alone cannot
-verify a cross-worker race. The packet says
-`Scope: fix diff`. Report **VERIFY PASS (fix diff)**.
-
-A `/review` result that records `PASS (fix diff)` or `NOT RUN (fix round)`
-and no open BLOCKER or REQUIRED finding goes to `/release`, not to `/test`
-(ADR 0153, 0154).
-
-The fresh verifier re-runs every check the diff can affect, not only the
-changed lines. At Deep, a full run executes the full suite again only when
-`suite-scope.py` from the last full run says so; a fix-diff run uses the shared-test-infrastructure exception above. A check the diff cannot
-affect keeps its earlier evidence, cited with the verified commit. When unsure
-whether the diff can affect a check, re-run it.
-
-Browser checks may run in their own short-lived `test-engineer` dispatch. The
-same evidence rules apply to it. This split is allowed, not required.
-
-When a `/review` result is supplied with the BUILD message (it routed here:
-browser checks it listed, or a Risk · Depth above the one the last VERIFY
-ran at), the packet also carries those checks verbatim (page, steps, what
-to look for) and the review's Risk · Depth line, which wins when higher.
-The earlier VERIFY PASS stays valid for what the diff and the depth do not
-touch; cite it. The result is the usual PASS, FAIL or BLOCKED.
+Label the packet `Scope: fix diff` and issue **VERIFY PASS (fix diff)** only
+after §4 passes. For shared suite infrastructure require a matching full run;
+for worker isolation it must use normal concurrency. A higher depth adds its
+outstanding checks. For an initial-scope Deep re-run, evaluate `suite-scope.py`
+from the last full run. A separate browser dispatch is optional when it serves
+a distinct outstanding observation.
 
 ## 3. Ownership
 

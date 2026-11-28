@@ -135,7 +135,7 @@ that explanation here, just the index.
 | [0125](0125-subagent-doc-alignment-pins-fields-cache.md) | Subagent model pins enforced, frontmatter fields checked, executor cache 1h | Revised: 1h cache for every subagent |
 | [0126](0126-repo-recon-effort-medium.md) | repo-recon runs at effort medium | Revised: recon back on `high` |
 | [0127](0127-repo-recon-writes-its-report-file.md) | repo-recon writes its report to a file | Accepted |
-| [0128](0128-explore-runs-on-haiku.md) | Explore runs on Haiku | Accepted |
+| [0128](0128-explore-runs-on-haiku.md) | Explore runs on Haiku | Retired; custom override removed |
 | [0129](0129-compaction-window-400k.md) | Compaction window raised to 400k | Accepted |
 | [0130](0130-no-advisory-cap.md) | No cap on ADVISORY findings | Partially superseded by [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) (under the default `Scope: diff`, ADVISORY findings are one line each) |
 | [0131](0131-executor-searches-before-adding.md) | The executor searches before it adds, and checks its own diff | Accepted |

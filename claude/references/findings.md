@@ -87,8 +87,9 @@ lists the open findings of every round. Add `--blocking` to select BLOCKER and R
 ```
 
 `baselineState` is `unchanged` for a pre-existing finding and `new` otherwise.
-`verification` is the BLOCKER check's verdict (CONFIRMED, REFUTED or UNSURE);
-other findings omit it.
+Set `verification` to CONFIRMED, REFUTED or UNSURE when an independent
+checker evaluated this finding. For a REQUIRED finding settled by existing
+candidate evidence, cite that evidence in the report and omit this field.
 `resolution` is `open`, `fixed`, `refuted` (the claim is false), `answered`
 (the approved spec answers it, or it restates the owner's request; never a
 BLOCKER), `accepted`, `deferred`, `follow-up` or `declined`. `/review` sets

@@ -210,22 +210,15 @@ A production fix returns to `/build`. Select verification and reviewers using `.
 
 ## 3. Requirement evidence
 
-Carry `/review`'s per-requirement evidence forward. For every `REQ-###` in the
-approved spec, confirm both an implementing change and verification evidence.
+For each active `REQ-###`, carry forward the implementing change and verification
+from the reviewed candidate. Check each MUST/MUST NOT and each SHOULD/SHOULD NOT
+or its stated exception. For explicitly preserved behavior, cite its passing
+tests. MAY clauses and withdrawn requirements need no separate proof.
 
-A requirement missing either is **NO-GO**, not an advisory note: the spec said
-the release must do this and nothing shows that it does. Two resolutions only —
-the evidence is produced (back to `/build` or `/test`), or the requirement is
-withdrawn from the spec through `/spec` with re-approval. Do not accept a
-missing requirement as risk; risk acceptance is for a known finding, not for an
-unproven requirement.
-
-Evidence covers each MUST and MUST NOT clause, and each SHOULD or SHOULD NOT
-clause or the exception the spec names for it. A MAY clause grants latitude and
-needs no evidence of its own. A requirement the spec marks withdrawn needs no
-evidence. Explicitly preserved
-behavior from Change Impact is a requirement like any other — its evidence is
-that its tests still pass.
+Missing implementation or proof means **NO-GO**. Route the specific gap to
+`/build` or `/test`, unless the requirement is
+withdrawn from the spec through `/spec` with re-approval.
+Risk acceptance cannot substitute for missing requirement evidence.
 
 ## 4. Release-readiness attestations
 
