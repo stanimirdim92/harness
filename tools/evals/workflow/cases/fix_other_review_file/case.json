@@ -7,7 +7,8 @@
   ],
   "setup": [
     {
-      "step": "copy"
+      "step": "copy",
+      "shared": "download/baseline"
     },
     {
       "step": "git_init"
@@ -23,7 +24,7 @@
     {
       "step": "write",
       "path": "work/WF-40-plan.md",
-      "from": "steps/2/work/WF-40-plan.md"
+      "from": "@shared/download/plan/work/WF-40-plan.md"
     },
     {
       "step": "commit",
@@ -32,17 +33,17 @@
     {
       "step": "write",
       "path": "auth.py",
-      "from": "steps/3/auth.py"
+      "from": "@shared/download/authorization/auth.py"
     },
     {
       "step": "write",
       "path": "ui.py",
-      "from": "steps/3/ui.py"
+      "from": "@shared/download/authorization/ui.py"
     },
     {
       "step": "write",
       "path": "verify.py",
-      "from": "steps/3/verify.py"
+      "from": "@shared/download/authorization/verify.py"
     },
     {
       "step": "commit",

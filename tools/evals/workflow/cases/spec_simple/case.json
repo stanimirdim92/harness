@@ -28,5 +28,11 @@
     "tool_access_confined_to_fixture": {
       "access_confined": true
     }
-  }
+  },
+  "setup": [
+    {
+      "step": "copy",
+      "shared": "labels/baseline"
+    }
+  ]
 }

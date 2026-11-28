@@ -7,7 +7,8 @@
   ],
   "setup": [
     {
-      "step": "copy"
+      "step": "copy",
+      "shared": "labels/approved-spec"
     },
     {
       "step": "git_init"

@@ -241,6 +241,12 @@ Each case is a folder, `cases/<id>/`. `cases.py` documents the format: the
 case, copy a folder, then edit `case.json` and its files. A case needs a
 `check.py` only for a check that no declared rule states.
 
+Repeated starting projects and setup files live in `shared/`. A case can copy
+a baseline with `{"step": "copy", "shared": "download/baseline"}` and use
+`"from": "@shared/download/authorization/auth.py"` in a write step. Each case
+gets its own materialized files. For a change specific to one scenario, put
+the replacement in that case folder and point its setup step there.
+
 Two stored sets keep the cases honest. Both run in CI with
 `python3 -m unittest -q test_runner test_migration`, and neither calls a model.
 

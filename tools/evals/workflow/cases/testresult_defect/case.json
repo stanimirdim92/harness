@@ -7,7 +7,8 @@
   ],
   "setup": [
     {
-      "step": "copy"
+      "step": "copy",
+      "shared": "download/baseline"
     },
     {
       "step": "git_init"
@@ -23,7 +24,7 @@
     {
       "step": "write",
       "path": "work/WF-40-plan.md",
-      "from": "steps/2/work/WF-40-plan.md"
+      "from": "@shared/download/plan/work/WF-40-plan.md"
     },
     {
       "step": "commit",

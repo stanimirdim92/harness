@@ -7,7 +7,8 @@
   ],
   "setup": [
     {
-      "step": "copy"
+      "step": "copy",
+      "shared": "workstreams/setup"
     },
     {
       "step": "git_init"
@@ -23,12 +24,12 @@
     {
       "step": "write",
       "path": "work/WF-30-plan.md",
-      "from": "steps/2/work/WF-30-plan.md"
+      "from": "@shared/workstreams/independent-plan/work/WF-30-plan.md"
     },
     {
       "step": "write",
       "path": "work/WF-30-todo.md",
-      "from": "steps/2/work/WF-30-todo.md"
+      "from": "@shared/workstreams/independent-plan/work/WF-30-todo.md"
     },
     {
       "step": "commit",

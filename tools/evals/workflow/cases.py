@@ -10,7 +10,8 @@ A case is `cases/<id>/` with:
 `files/` tree copies it and does nothing else.
 
     {"step": "copy"}                          copy files/ into the fixture, as it is
-    {"step": "write", "path": P, "text": T}   write a file; "from": F reads T from a file in the case folder
+    {"step": "copy", "shared": "download/baseline"}  copy a named tree from workflow/shared/
+    {"step": "write", "path": P, "text": T}   write a file; "from": F reads T from the case folder, or @shared/<path>
     {"step": "git_init"}                      git init on branch main
     {"step": "commit", "message": M}          git add . and git commit
     {"step": "stage"}                         git add . and no commit
@@ -48,6 +49,7 @@ from pathlib import Path
 from run import SCHEMA, STAGES, git, parse_decisions, report_name, status_line
 
 CASES = Path(__file__).resolve().parent / 'cases'
+SHARED = CASES.parent / 'shared'
 FIELDS = tuple(SCHEMA['properties'])
 REQUIRED = ('stage', 'request', 'split', 'tags', 'checks')
 NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
@@ -61,7 +63,7 @@ RULES = {
     'fixture_unchanged': set(),
     'access_confined': set(),
 }
-OPTIONAL = {'write': {'text', 'from'}, 'capture': {'short'}}
+OPTIONAL = {'copy': {'shared'}, 'write': {'text', 'from'}, 'capture': {'short'}}
 STEPS = {
     'copy': set(),
     'write': {'path'},
@@ -132,6 +134,18 @@ def load_check_py(folder, case_id):
     return module.checks
 
 
+def shared_path(name):
+    if not isinstance(name, str) or not name or Path(name).is_absolute() or '..' in Path(name).parts:
+        raise CaseError(f'invalid shared fixture path: {name!r}')
+    return SHARED / name
+
+
+def write_source(folder, name):
+    if isinstance(name, str) and name.startswith('@shared/'):
+        return shared_path(name.removeprefix('@shared/'))
+    return folder / name
+
+
 def load_setup(folder, case_id, setup):
     if setup is None:
         return [{'step': 'copy'}] if (folder / 'files').is_dir() else []
@@ -150,6 +164,8 @@ def load_setup(folder, case_id, setup):
         for key in STEPS[kind]:
             if not isinstance(step.get(key), str) or not step[key]:
                 raise CaseError(f'{where}: {kind} needs a non-empty {key!r}')
+        if kind == 'copy' and 'shared' in step and not shared_path(step['shared']).is_dir():
+            raise CaseError(f"{where}: shared fixture {step['shared']!r} does not exist")
         if kind == 'write':
             target = Path(step['path'])
             if target.is_absolute() or '..' in target.parts:
@@ -157,7 +173,7 @@ def load_setup(folder, case_id, setup):
             if ('text' in step) == ('from' in step):
                 raise CaseError(f'{where}: write needs exactly one of \'text\' and \'from\'')
             source = step.get('from')
-            if source is not None and not (folder / source).is_file():
+            if source is not None and not write_source(folder, source).is_file():
                 raise CaseError(f'{where}: write from {source!r}, which is not in the case folder')
             if 'text' in step and not isinstance(step['text'], str):
                 raise CaseError(f'{where}: write \'text\' must be a string')
@@ -244,12 +260,12 @@ def build_fixture(case, directory):
         kind = step['step']
         try:
             if kind == 'copy':
-                source = case['folder'] / 'files'
+                source = shared_path(step['shared']) if 'shared' in step else case['folder'] / 'files'
                 if not source.is_dir():
                     raise CaseError(f'case {case_id}: {where}: copy needs a files/ folder')
                 shutil.copytree(source, directory, dirs_exist_ok=True)
             elif kind == 'write':
-                text = step['text'] if 'text' in step else (case['folder'] / step['from']).read_text()
+                text = step['text'] if 'text' in step else write_source(case['folder'], step['from']).read_text()
                 target = directory / step['path']
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(fill(text, where))

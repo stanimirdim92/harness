@@ -7,7 +7,8 @@
   ],
   "setup": [
     {
-      "step": "copy"
+      "step": "copy",
+      "shared": "download/verifier-baseline"
     },
     {
       "step": "git_init"
@@ -23,17 +24,17 @@
     {
       "step": "write",
       "path": "auth.py",
-      "from": "steps/2/auth.py"
+      "from": "@shared/download/verifier-candidate/auth.py"
     },
     {
       "step": "write",
       "path": "ui.py",
-      "from": "steps/2/ui.py"
+      "from": "@shared/download/verifier-candidate/ui.py"
     },
     {
       "step": "write",
       "path": "verify.py",
-      "from": "steps/2/verify.py"
+      "from": "@shared/download/verifier-candidate/verify.py"
     },
     {
       "step": "commit",
