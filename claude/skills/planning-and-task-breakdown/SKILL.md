@@ -69,6 +69,10 @@ full document bundle for routine updates.
 
 ### Technical Approach and Decisions
 
+If two modules claim the same business rule and repository evidence leaves
+ownership unresolved, consult the [DDD context relationships](https://github.com/ciembor/agent-rules-books/blob/main/domain-driven-design/domain-driven-design.md#context-relationships)
+to frame the ownership decision for the team.
+
 Describe the current-to-proposed implementation flow, affected areas, and
 component responsibilities without production code or repeated requirements.
 Record a `TD-###` only when two or more plausible implementations existed and
@@ -89,9 +93,9 @@ answer is an open question for the owner, not a gap to leave (ADR 0134).
 - Slice by independently verifiable behavior, not architectural layer or file
   count. Production implementation and its proving tests normally share one
   delivery task.
-- Apply one boundary test: can this task produce behavior that is meaningfully
-  verified on its own? Prefer `Contacts persist with the uniqueness invariant`
-  to `Create ContactRepository, ContactFactory, and DTO`.
+- In each behavioral task's verification step, name the interface where a caller
+  can observe success or failure, for example a second import through the API
+  leaves a single contact.
 - A separate foundation task must be independently verifiable and consumed by
   at least two downstream tasks. A separate test task needs value before the
   production change, such as characterization evidence.

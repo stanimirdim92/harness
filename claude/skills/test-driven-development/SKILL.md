@@ -30,11 +30,24 @@ The examples below use TypeScript for illustration; the workflow is identical in
 
 Run the cycle once per distinct behavior.
 
+When changing legacy code, check what callers rely on. If that behavior is
+unclear and existing tests leave it exposed, capture it at the nearest public
+interface before editing. For a known bug, reproduce the desired outcome in
+a failing test.
+
+If a dependency makes the legacy behavior hard to observe, consult the
+[legacy-code seam guidance](https://github.com/ciembor/agent-rules-books/blob/main/working-effectively-with-legacy-code/working-effectively-with-legacy-code.md#seam-rules)
+to find the smallest place to observe it.
+
 ### Step 1: RED — Write a Failing Test
 
 Write the test first. Run it. It must fail. For new behavior, the test must fail for the expected reason before
 implementation. If it passes immediately, determine whether the behavior
 already exists or the test does not exercise the intended change.
+
+For a calculated result, take the expected value from an independent worked
+example, trusted fixture, or requirement. A test that repeats the production
+formula can pass with the same mistake on both sides.
 
 ```typescript
 // RED: This test fails because createTask doesn't exist yet

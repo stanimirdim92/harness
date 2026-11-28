@@ -34,10 +34,18 @@ variants of it too, not only the exact string. Then:
 
 - reuse what fits, or extend it when the change is small and in scope;
 - use the form that sibling code uses for the same job;
-- write logic once when two places in your change need it;
+- share one implementation when both callers enforce the same rule and must
+  change together. Keep independently owned rules separate even if today's
+  formulas coincide;
 - read a value from its config key; do not copy the number.
 
 Add a new one only when nothing fits, and report what you searched.
+
+Use the owning module's term for a domain concept. When two modules give a
+term different meanings, make the translation explicit where data crosses
+between them. Name operations so callers can tell when they write or enqueue
+work. For quantities that could be confused, include the unit or time window
+in the name or type (for example, monthly impressions and lifetime impressions).
 
 ## Comments
 
