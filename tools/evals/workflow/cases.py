@@ -143,6 +143,8 @@ def shared_path(name):
 def write_source(folder, name):
     if isinstance(name, str) and name.startswith('@shared/'):
         return shared_path(name.removeprefix('@shared/'))
+    if not isinstance(name, str) or not name or Path(name).is_absolute() or '..' in Path(name).parts:
+        raise CaseError(f'invalid case fixture path: {name!r}')
     return folder / name
 
 
@@ -263,7 +265,8 @@ def build_fixture(case, directory):
                 source = shared_path(step['shared']) if 'shared' in step else case['folder'] / 'files'
                 if not source.is_dir():
                     raise CaseError(f'case {case_id}: {where}: copy needs a files/ folder')
-                shutil.copytree(source, directory, dirs_exist_ok=True)
+                shutil.copytree(source, directory, dirs_exist_ok=True,
+                                ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             elif kind == 'write':
                 text = step['text'] if 'text' in step else write_source(case['folder'], step['from']).read_text()
                 target = directory / step['path']

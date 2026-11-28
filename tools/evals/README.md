@@ -30,12 +30,12 @@ trial per case. The default is three trials, so expect about three times as much
 
 What each suite is, and what it does not prove:
 
-- **`gates`.** 60 case folders in `tools/evals/workflow/cases/`. Each case
+- **`gates`.** Case folders in `tools/evals/workflow/cases/`. Each case
   gives one stage of the harness a small made-up ticket, and asks the model for
   the decision it would make. Declared rules check the answer. The model has
   only the Read and Glob tools, so no case runs an executor or a reviewer.
   A pass shows that a decision rule held. It does not show that a real
-  pipeline run is correct. All 60 cases are `optimization` cases. There is no
+  pipeline run is correct. All current gate cases are `optimization` cases. There is no
   holdout case.
 - **`tasks`.** One case, `add-business` (`claude/evals/add-business/`). A driver
   builds a sandbox project, copies the harness into it, and runs `/spec`,
@@ -299,7 +299,7 @@ python3 tools/evals/eval.py gates
 python3 tools/evals/eval.py baseline gates
 ```
 
-The first command runs all 60 cases with 3 trials ($48, about 27 minutes). The
+The first command runs the current gate cases with three trials each. The recorded 60-case run cost about $48 and took 27 minutes. The
 second takes the latest run. To promote another run, name it:
 `python3 tools/evals/eval.py baseline gates 2026-11-25-121253-d81b0f9`.
 

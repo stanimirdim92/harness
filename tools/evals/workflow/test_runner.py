@@ -640,11 +640,18 @@ class FixtureBuildTests(CaseFolderTestCase):
         self.assertEqual((self.fixture / 'work/plan.md').read_text(), f'Pinned at {self.head()}\n')
 
     def test_copy_brings_the_files_tree_and_does_not_replace_placeholders(self):
-        case = self.load(files={'src/a.py': 'X = {"k": 1}\n', 'note.md': '{sha}\n'},
+        case = self.load(files={'src/a.py': 'X = {"k": 1}\n', 'note.md': '{sha}\n',
+                                'src/__pycache__/a.pyc': 'local cache'},
                          setup=[{'step': 'copy'}])
         casefolders.build_fixture(case, self.fixture)
         self.assertEqual((self.fixture / 'src/a.py').read_text(), 'X = {"k": 1}\n')
         self.assertEqual((self.fixture / 'note.md').read_text(), '{sha}\n')
+        self.assertFalse((self.fixture / 'src/__pycache__').exists())
+
+    def test_write_source_rejects_paths_outside_the_case(self):
+        for name in ('../case.json', '/tmp/fixture', '@shared/../case.json'):
+            with self.subTest(name=name), self.assertRaises(casefolders.CaseError):
+                casefolders.write_source(self.fixture, name)
 
     def test_a_case_with_files_and_no_setup_copies_them(self):
         case = self.load(files={'AGENTS.md': 'rules\n'})
