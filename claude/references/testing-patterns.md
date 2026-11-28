@@ -1,5 +1,14 @@
 # Testing Patterns Reference (JavaScript/TypeScript)
 
+## Selecting durable regression tests
+
+Exercise the entry point and assert the observable result. For authorization, prove
+both allowed and denied access. Test a route URL, translation, shared prop or wiring
+detail directly when it is itself a promised contract. Otherwise exercise it through
+the feature. Keep dataset rows that distinguish a boundary, outcome or failure.
+Before adding a test, identify the regression existing assertions would miss.
+When combining duplicate tests, preserve distinct negative cases and side effects.
+
 Quick reference of JavaScript/TypeScript testing patterns — Jest, React Testing Library, Supertest, and Playwright — illustrating the universal principles from the `test-driven-development` skill. The principles (Arrange-Act-Assert, naming, mock discipline, anti-patterns) apply in any ecosystem; the syntax and tooling shown here are JS/TS-specific. In another stack, follow the same principles with the repository's own test framework and commands.
 
 ## Table of Contents

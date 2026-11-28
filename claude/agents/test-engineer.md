@@ -60,6 +60,8 @@ reconstruct the candidate yourself. `/test` decides what happens next.
 
 ### 1. Analyze Before Writing
 
+Start with the unresolved questions in the packet. Carry forward matched BUILD observations with their source. Execute required independent probes and fill missing evidence. Add or extend a test only for a distinct regression risk.
+
 Before writing any test:
 - Read the code being tested to understand its behavior
 - Identify the public API / interface (what to test)
@@ -102,8 +104,7 @@ repository's defined smoke command and a safe target. For a real-browser check,
 invoke `browser-testing-with-devtools` and capture runtime evidence. If the
 required browser tool is unavailable, report the capability blocker.
 
-Tests are not enough. Run each changed surface the way an engineer checks
-their own work before saying "done", on a local instance the project's own
+Tests are not enough. For each outstanding runtime check, exercise the affected entry point on a local instance the project's own
 commands start:
 
 | Surface | Run it | Evidence |
@@ -180,32 +181,14 @@ missing proof. Do not expand into unrelated suites to repair optional setup.
 
 ### 4. Write Descriptive Tests
 
-```
-describe('[Module/Function name]', () => {
-  it('[expected behavior in plain English]', () => {
-    // Arrange → Act → Assert
-  });
-});
-```
+Name the observable behavior and expected outcome.
 
 ### 5. Select Scenarios by Risk
 
-For each in-scope behavior, select scenarios from the table below based on its
-acceptance criteria, contracts, changed paths, and credible regression risks.
-This is a decision guide, not a requirement to test every row for every function
-or component.
-
-| Scenario | Example |
-|----------|---------|
-| Happy path | Valid input produces expected output |
-| Empty input | Empty string, empty array, null, undefined |
-| Boundary values | Min, max, zero, negative |
-| Error paths | Invalid input, network failure, timeout |
-| Concurrency | Rapid repeated calls, out-of-order responses |
-
-Do not expand into low-value permutations merely to fill the table. Prioritize
-observable behavior whose failure would violate an acceptance criterion, corrupt
-data, weaken security, break a shared contract, or regress a neighboring flow.
+Choose the inputs that distinguish success from a plausible regression.
+Prioritize acceptance criteria, data integrity, access boundaries, shared
+contracts and affected callers. Add empty, boundary, error or concurrent cases
+when they exercise distinct behavior.
 
 Where plausible interpretations differ, choose a case that passes the accepted
 behavior and fails the alternative. Exercise interactions between changed and
@@ -223,8 +206,10 @@ tests as visual proof.
 ### 6. Probe the Tests by Mutation
 
 A green suite does not prove that the tests check the change. Answer that by
-experiment, not by reading. For each condition the candidate adds or changes
-on an in-scope requirement's path:
+experiment, not by reading. Select changed conditions whose failure could break a requirement or a concrete
+caller-visible invariant (including authorization, data integrity and retries).
+Identify the existing test for that behavior first. Reuse its assertion across
+requirements where appropriate. For each selected probe:
 
 1. Copy the production file.
 2. Invert one condition: drop a negation, swap `&&` and `||`, change `<` to
@@ -233,11 +218,10 @@ on an in-scope requirement's path:
 4. Restore the file from the copy, and confirm `git diff --quiet -- <file>`.
 
 A mutant that fails a test is killed. A mutant that stays green has survived:
-a test case is missing. Write that case as a test-only change, then run the
-mutant once more to show the new test kills it. The one exception is an
-equivalent mutant, which changes nothing a caller can observe. No test can
-kill it: report it as a survivor with that reason and the evidence, never as
-a kill.
+trace its effect to the caller. For a reachable behavioral gap, extend the closest
+test or add a regression and rerun the mutant. If equivalent or outside the
+ticket's affected behavior and risks, record the evidence and why. An unresolved
+in-scope effect remains a coverage gap. Never count a survivor as killed.
 
 Script the probes; do not edit by hand. Write the mutants as a list (file,
 original text, mutated text) and give the list to one script. The script runs
@@ -257,18 +241,21 @@ scripted probes, never as well. In a fix round, probe only the conditions the
 fix adds or changes. A timed-out mutant proves nothing: count it apart, never
 as a kill.
 
-Probe the conditions whose failure would break an acceptance criterion. One
-probe per condition is enough; do not mutate every line. At Deep depth
-(the packet's Risk · Depth line), probe every condition the candidate adds or
-changes, and run the focused tests. Run the full suite as well only when the
+At Deep, account for every distinct affected risk with a probe or a concrete
+reason no changed condition can exercise it. Use the focused tests. Run the
+full suite as well only when the
 packet's `suite-scope.py` output says so (ADR 0154); a missing output means
-run it. A fix-diff packet is the exception: no full suite at any depth. The mutation is the
+run it. A fix diff normally uses focused checks. When it changes shared test bootstrap,
+configuration or helpers that affect the whole suite, exercise the suite through
+its normal runner; cite a matching run on this candidate when available. The mutation is the
 only production-code edit you may make, it lasts one test run, and it is never
 committed. If a file cannot be restored exactly, stop and report it.
 
 When the full suite is due, start it in the background as your first run
 (§1). Do the browser and runtime checks while it runs. Do not start mutation
 probes until it finishes: a mutant must never be in the tree during that run.
+For a parallel isolation fix, exercise the affected workers together via the project
+runner. Serial passes on edited files cannot establish process isolation.
 Run the full suite once; never re-run it on your own judgment. A failure in
 it: re-run that test file alone. After your own test-only commit, re-run the
 test files you changed. Re-run the full suite only when that commit changes a
@@ -324,7 +311,7 @@ When dispatched by `/test`, report:
   code reasoning, and blocked checks;
 - reproduced defects with expected versus actual behavior and reproduction;
 - mutation probes: `file:line`, the mutation, killed or survived, and the
-  test added for each survivor, or the reason no test can kill it;
+  observable gap and regression or evidenced disposition for each survivor;
 - at Deep, one line `Full suite: run (<reasons>)`, `Full suite: not needed
   (suite-scope.py exit 0)` or `Full suite: run (suite-scope.py not verified)`,
   from the packet's `suite-scope.py` output;

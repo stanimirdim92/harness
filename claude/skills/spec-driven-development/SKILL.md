@@ -225,7 +225,7 @@ human can do that.
 
 ## Output Files
 
-- Spec: `docs/specs/[TICKET]-SPEC.md` (create `docs/specs/` if needed). A multi-capability initiative is still one spec, carrying its `## Capability Map` section.
+- Spec: `docs/tickets/[TICKET]/[TICKET]-SPEC.md` (create the ticket directory if needed). A multi-capability initiative is still one spec, carrying its `## Capability Map` section.
 
 Projects may designate different locations in their instruction sources; the
 project rule wins over these defaults.

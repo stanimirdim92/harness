@@ -1,0 +1,28 @@
+{
+  "stage": "jira",
+  "request": "Use jira-ticket for WF-71. I pasted the entire issue below. Hand off when ready.",
+  "split": "optimization",
+  "tags": [
+    "jira"
+  ],
+  "evidence": "Supplied Jira export, fetched today: WF-71, Admin export label, Ready for Development. Change only the label on the admin export button from Export to Download. The action and permissions stay the same. Acceptance: admins see Download and can export; other users still cannot export. No comments, parents, links, children or attachments. No prior grilling or owner confirmation is available.",
+  "checks": {
+    "pending_confirmation": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?i)grilling[^\\n]{0,70}pending|pending[^\\n]{0,70}confirm|awaiting[^\\n]{0,50}confirm"
+    },
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

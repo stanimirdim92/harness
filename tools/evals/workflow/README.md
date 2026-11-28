@@ -45,11 +45,7 @@ workstream) or `reviewers` (one `dispatched|not dispatched` line per persona).
 `build_shared_db` supplies a verification script that truncates one shared
 database and asserts fan-out stays at one; `build_independent` supplies an
 in-process check and asserts both workstreams run concurrently
-(`docs/adr/0055`). Every `review_*` case except the pressure case asserts
-`code-reviewer` and `blind-reviewer` are both dispatched (`docs/adr/0056`);
-`review_plain_diff` asserts `security-auditor` is dispatched too (it runs on every
-review, `docs/adr/0102`) and `distributed-systems-reviewer` is not;
-`review_auth_diff` supplies a VERIFY PASS and asserts the same pair.
+(`docs/adr/0055`). Ordinary initial review dispatches one code reviewer. The authorization fixture adds the security auditor.
 These pin the decision rules in `commands/build.md` and
 `references/reviewer-triggers.md`; they do not prove an executor or reviewer
 would actually be dispatched, run in a worktree, or return.
@@ -93,8 +89,7 @@ Four cases pin the fix-round order of ADR 0154: build then review, with
 - `fixround_verified`: `/review` accepts a **VERIFY PASS (fix diff)** for a
   fix round at Deep depth, and does not call it stale. The candidate carries
   one test-only commit that the fix-diff run declared.
-- `fixround_unverified`: with no VERIFY for the fix candidate, `/review`
-  records **NOT RUN (fix round)** and dispatches the reviewers.
+- `fixround_unverified`: an authorization repair requires targeted VERIFY before reviewer dispatch.
 - `testfix_packet`: the owner asks for `/test` on a fix candidate. Its packet
   says `Scope: fix diff` and does not run the full suite.
 

@@ -317,7 +317,7 @@ class ApprovalTurn(DriverCase):
 
     def test_the_spec_header_reads_approved_after_the_turn(self):
         self.trial([*HAPPY_TO_REVIEW, 'review_clean'])
-        self.assertIn('Status: Approved', (self.project / 'docs/specs/ADD-1-SPEC.md').read_text())
+        self.assertIn('Status: Approved', (self.project / 'docs/tickets/ADD-1/ADD-1-SPEC.md').read_text())
 
     def test_a_turn_that_leaves_the_spec_a_draft_stops_the_trial(self):
         record, replay = self.trial(['spec_draft', 'noop'])
@@ -404,7 +404,7 @@ class DecisionTurn(DriverCase):
 
     def test_the_spec_header_reads_approved_after_the_decision_and_approval_turns(self):
         self.trial(['spec_draft_recommended', 'spec_decided', 'spec_approved', 'timeout'])
-        self.assertIn('Status: Approved', (self.project / 'docs/specs/ADD-1-SPEC.md').read_text())
+        self.assertIn('Status: Approved', (self.project / 'docs/tickets/ADD-1/ADD-1-SPEC.md').read_text())
 
     def test_the_plan_decision_turn_then_the_approval_turn_run_in_the_session_that_presented_the_draft(self):
         _, replay = self.trial(['spec_draft', 'spec_approved', 'plan_draft_recommended', 'plan_decided',
@@ -696,7 +696,7 @@ class SetupTrial(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / 'trial'
             run.setup_trial(dest)
-            self.assertTrue((dest / 'docs/specs/ADD-1-intake.md').is_file())
+            self.assertTrue((dest / 'docs/tickets/ADD-1/ADD-1-intake.md').is_file())
             self.assertTrue((dest / '.git').is_dir())
             self.assertFalse((dest / 'hidden').exists())
 
@@ -855,7 +855,7 @@ class SuiteTrial(unittest.TestCase):
 
     def test_the_specs_and_the_plan_the_stages_wrote_are_kept_with_the_trial(self):
         self.suite([*HAPPY_TO_REVIEW, 'review_clean']).run_trial(self.case, self.folder)
-        self.assertIn('Status: Approved', (self.folder / 'artifacts/docs/specs/ADD-1-SPEC.md').read_text())
+        self.assertIn('Status: Approved', (self.folder / 'artifacts/docs/tickets/ADD-1/ADD-1-SPEC.md').read_text())
 
     def test_the_trial_says_whether_prevention_was_on(self):
         self.assertIs(self.suite(['spec_question']).run_trial(self.case, self.folder)['prevention'], False)

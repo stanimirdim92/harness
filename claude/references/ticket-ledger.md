@@ -14,7 +14,7 @@ after that can leave them behind without any gate noticing:
 
 LD-365 lost three weeks to this (`../../docs/adr/0088-ticket-ledger-check.md`).
 
-**The register.** `docs/tasks/[TICKET]-open.md` holds every item the other three
+**The register.** `docs/tickets/[TICKET]/[TICKET]-open.md` holds every item the other three
 files do not track. Its shape is in `templates/open-items.md`. Create it with
 the first item. Write an item there when it appears, not only into the chat or
 a compaction summary.

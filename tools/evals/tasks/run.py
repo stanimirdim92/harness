@@ -59,8 +59,8 @@ TICKET = 'ADD-1'
 ADD_BUSINESS = sandbox.HARNESS / 'evals' / 'add-business'
 GRADER = ADD_BUSINESS / 'grade.sh'
 README = Path(__file__).resolve().parents[1] / 'README.md'
-SPEC = f'docs/specs/{TICKET}-SPEC.md'
-PLAN = f'docs/tasks/{TICKET}-plan.md'
+SPEC = f'docs/tickets/{TICKET}/{TICKET}-SPEC.md'
+PLAN = f'docs/tickets/{TICKET}/{TICKET}-plan.md'
 
 STAGE_PROMPT = {
     'spec': f'/spec {TICKET}', 'plan': f'/plan {TICKET}', 'build': f'/build {TICKET}',
@@ -314,7 +314,7 @@ def trial_record(record, doc):
 def keep_artifacts(project, out):
     """Copy what the stages wrote into the trial folder, so a person can read it."""
     kept = Path(out) / 'artifacts'
-    for rel in ('docs/specs', 'docs/tasks', 'docs/reviews'):
+    for rel in ('docs/tickets', 'docs/specs', 'docs/tasks', 'docs/reviews'):
         if (Path(project) / rel).is_dir():
             shutil.copytree(Path(project) / rel, kept / rel, dirs_exist_ok=True)
     kept.mkdir(parents=True, exist_ok=True)

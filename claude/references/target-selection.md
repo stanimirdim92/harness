@@ -9,7 +9,7 @@ in a command.
 2. **Infer from the conversation** when the user already named the ticket,
    task, or candidate this session.
 3. **Auto-select when exactly one candidate exists** — one active ticket under
-   `docs/tasks/`, one BUILD COMPLETE handoff, one reviewed candidate.
+   `docs/tickets/`, one BUILD COMPLETE handoff, one reviewed candidate.
 4. **Otherwise ask**, listing the plausible candidates (most recently modified
    first) with enough state to choose — e.g. "3/7 tasks done" (from the todo's
    committed `Status:` lines), "VERIFY PASS",
@@ -22,15 +22,23 @@ the user can't see.
 
 ## Gate handoffs
 
-`/test`, `/review`, and `/release` accept a predecessor completion message only
-when either:
+Each stage saves its complete final report, including FAIL, BLOCKED and exemptions, after its last stage-owned commit. Use the current ticket worktree, the same resolved ticket key (or agreed target name), and the lowercase command name:
 
-- the complete message appears in the current conversation;
-- in a new conversation, the user manually supplies the complete message.
+```bash
+python3 ~/.claude/skills/code-review-and-quality/scripts/gate-handoff.py save <TICKET> <stage> <<'GATE_REPORT'
+<exact stage report, with candidate identity, outcomes, evidence and outstanding work>
+GATE_REPORT
+```
 
-Do not substitute a saved report, memory, agent summary, or a model's claim that
-the earlier stage completed. Reconcile the supplied message against git before
-using it. A mismatch or an incomplete message blocks the pipeline gate.
+On a fresh invocation, including after `/clear`, load only the required predecessor reports:
+
+```bash
+python3 ~/.claude/skills/code-review-and-quality/scripts/gate-handoff.py read <TICKET> <stage>
+```
+
+`/test` loads BUILD. `/review` loads BUILD and the applicable VERIFY. `/release` loads REVIEW. Repair and evidence-only routes also load the originating finding or failed check. Keep raw conversation and reviewer deliberation out of these handoffs. The stored REVIEW report includes both the reviewed revision and its subsequent stage-owned records commit.
+
+The saved report is evidence from the previous stage. Reconcile its identity, outcome, outstanding checks and stage-owned changes with Git and cited artifacts, including dirty-tree hashes, before accepting it. A clean HEAD match alone is insufficient. A later FAIL or BLOCKED supersedes an earlier pass for that stage. For legacy or unavailable records, accept the complete report from this conversation or supplied by the owner under the same checks. If saving fails, give the owner the full report and say it must be carried across the session switch. Missing, conflicting or unexplained evidence blocks the gate.
 
 Every completion message must identify the repository root, branch, base
 revision, HEAD, commit range, and clean/dirty state, plus the pinned spec and

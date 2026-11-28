@@ -28,7 +28,7 @@ its assertions.
   performance criterion names metric, threshold, workload, environment, and
   measurement method.
 - **Scenario coverage.** Each requirement covers the cases that apply to it —
-  primary, alternate, failure, recovery, boundary — not the happy path alone.
+  primary, alternate, failure, recovery, boundary. Several scenarios may share one executed check when its assertions distinguish their outcomes.
 - **Operational concerns are requirements or explicit exclusions**, never
   silence, wherever they apply:
   - authorization and privacy;

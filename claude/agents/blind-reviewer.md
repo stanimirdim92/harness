@@ -1,6 +1,6 @@
 ---
 name: blind-reviewer
-description: Reviews a diff with no knowledge of what it was supposed to do — no spec, plan, acceptance criteria, goal, or build evidence. Reads the change on its own terms and reports what it actually does and where that is wrong. Use alongside code-reviewer on every review; the two see deliberately different things.
+description: Reviews a diff with no knowledge of what it was supposed to do — no spec, plan, acceptance criteria, goal, or build evidence. Reads the change on its own terms and reports what it actually does and where that is wrong. Use for an independent blind read when triggered.
 tools: Read, Grep, Glob, LSP
 model: opus[1m]
 color: purple
@@ -75,12 +75,7 @@ defects the diff introduces, makes reachable, or makes worse; the surrounding
 code is evidence, not a search target. Write each ADVISORY finding as one line
 and mark nothing pre-existing.
 
-Within that scope, record every issue, including uncertain and low-severity ones; filter by label,
-never by omission. The one class you omit is pure formatting: whitespace,
-layout, quote style, import order, anything the project's formatter already
-fixes (ADR 0107). Report one only when the project's linter fails on a
-changed line or `REVIEW.md` asks for it. Readability, naming and correctness
-findings stay. Attach a confidence (high/medium/low). Low confidence lowers
+Apply the reporting threshold in `../references/findings.md`. Omit formatter and linter preferences. Attach a confidence (high/medium/low). Low confidence lowers
 certainty, not severity — a low-confidence possible data-loss path stays
 BLOCKER and marked low-confidence, with the evidence that would confirm or
 refute it named so the resolution loop can settle it.
@@ -114,6 +109,10 @@ it against the actual intent, and a mismatch here is itself a finding.]
 ### REQUIRED
 - [BLIND-2] [file:line] (confidence: high|med|low) [behavior found, as a user or developer would notice it] Failure: [input or state → wrong result] Fix: [fix]
 
+Flag a changed test as ADVISORY when another named assertion already detects
+the same failure, or when it pins private wiring without protecting a contract.
+Cite the overlapping evidence. Preserve distinct boundary and access checks.
+
 ### ADVISORY
 Scope: diff — one line each: - [file:line] [recommended action]
 Scope: wide — - [BLIND-3] [file:line] (confidence: high|med|low) [pre-existing, if so] [behavior found + recommended action]
@@ -135,7 +134,7 @@ Scope: wide — - [BLIND-3] [file:line] (confidence: high|med|low) [pre-existing
 2. Read the repository around the diff. Blind means blind to *intent*, not
    blind to *context* — the surrounding code is evidence and you are expected
    to use it. The repository also holds the intent, so stay out of it: do not
-   open spec, plan or task artifacts (`docs/specs/**`, `docs/tasks/**`, or the
+   open spec, plan or task artifacts (`docs/tickets/**`, `docs/specs/**`, `docs/tasks/**`, or the
    project's designated equivalents), commit messages (`git log`, the message
    part of `git show`), or PR text. If the diff itself contains such files,
    skip those hunks and say so under **Not verified**.
@@ -156,7 +155,7 @@ Scope: wide — - [BLIND-3] [file:line] (confidence: high|med|low) [pre-existing
 
 - **Invoke directly when:** you want a second opinion on a change whose
   description you distrust, or a fresh read of code whose intent has been lost.
-- **Invoke via:** `/review`, always, alongside `code-reviewer` and any
+- **Invoke via:** `/review`, when triggered, alongside `code-reviewer` and any
   specialist `../references/reviewer-triggers.md` triggers. Reviewers form
   judgments independently and never see each other's findings.
 - **Do not invoke from another agent.** See [AGENTS.md](../AGENTS.md) §Agent orchestration.

@@ -3,7 +3,7 @@
 #
 #   claude/evals/add-business/setup.sh DEST
 #
-# Copies seed/ to DEST, writes the ticket as docs/specs/ADD-1-intake.md (the
+# Copies seed/ to DEST, writes the ticket as docs/tickets/ADD-1/ADD-1-intake.md (the
 # intake /spec accepts), and makes one initial commit. DEST must be outside this
 # repository and must not exist, or be empty. hidden/ and reference/ are never copied.
 set -euo pipefail
@@ -36,7 +36,7 @@ fi
 
 mkdir -p "$DEST"
 cp -R "$HERE/seed/." "$DEST/"
-mkdir -p "$DEST/docs/specs"
+mkdir -p "$DEST/docs/tickets/ADD-1"
 
 # Prints the body of "## NAME" in ticket.md, without the heading.
 section() { awk -v h="## $1" '$0 == h { f = 1; next } /^## / { f = 0 } f' "$TICKET"; }
@@ -87,7 +87,7 @@ field() { sed -n "s/^\*\*$1:\*\* *//p" "$TICKET" | head -1; }
   echo "- None."
   echo
   echo "**Next action:** \`/clear\`, then \`/spec ADD-1\`"
-} >"$DEST/docs/specs/ADD-1-intake.md"
+} >"$DEST/docs/tickets/ADD-1/ADD-1-intake.md"
 
 cd "$DEST"
 git init -q
@@ -97,7 +97,7 @@ git -c user.name="ADD-1 eval" -c user.email="eval@example.invalid" -c commit.gpg
 
 cat <<EOF
 Sandbox ready: $DEST
-Intake:        $DEST/docs/specs/ADD-1-intake.md
+Intake:        $DEST/docs/tickets/ADD-1/ADD-1-intake.md
 
 Next:
   cd $DEST

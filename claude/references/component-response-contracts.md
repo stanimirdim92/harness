@@ -35,7 +35,7 @@ is what the host runtime acts on (per
 | `require-handoff-report.sh` | `SubagentStop` | `executor`, `test-engineer` only | `decision: "block"` or silent allow |
 | `warn-stale-base.sh` | `SessionStart` (`startup`\|`resume`) | global | `systemMessage` + `additionalContext`, or silent |
 | `eval-todo-hint.sh` | `SessionStart` (`startup`\|`resume`) | global | same envelope as `warn-stale-base.sh` with the one line `evals: <n> tickets without recall, <m> bugs without a case — run eval.py todo`; silent on zero, failure or more than 2 seconds |
-| `reinject-ticket-files.sh` | `SessionStart` (`compact`) | global | plain stdout naming the ticket's `docs/tasks/<TICKET>-{open,todo,plan}.md`, or silent |
+| `reinject-ticket-files.sh` | `SessionStart` (`compact`) | global | plain stdout naming the ticket's `docs/tickets/<TICKET>/<TICKET>-{open,todo,plan}.md`, or silent |
 | `log-failure-event.sh` | `StopFailure`, `PermissionDenied` | global | silent; appends one JSON line to `~/.claude/logs/failures.jsonl` (never `tool_input`) |
 | `worktree-readiness.sh` | not a hook — a sourced shell function | shared library | `0`/`1` return + one line on stdout |
 
@@ -214,7 +214,7 @@ The `## Recon: [area]` template in `../agents/repo-recon.md` §Report: Rules
 and precedent, Verification, Touch points (for `/plan`), Claimed reuse,
 Constraints, Unknowns. Reads widely; only pointers, verification, constraints
 and unknowns leave its context — its own reads never enter the caller's.
-It writes that report to `docs/specs/[TICKET]-recon-[area].md` (Write is
+It writes that report to `docs/tickets/[TICKET]/[TICKET]-recon-[area].md` (Write is
 limited to that path by `limit-recon-write.sh`). Its reply is short: the path,
 hit counts per section, and key Unknowns.
 
@@ -317,7 +317,7 @@ under `Scope: wide`, a defect present at the candidate base that the
 diff does not introduce or reach is marked `pre-existing` (`findings.md` §Scope, §Dispositions, ADR 0154).
 When the packet holds the project's `REVIEW.md`, its definition of Important
 (BLOCKER or REQUIRED), its do-not-report list and its always-check rules apply
-(ADR 0091, 0094). Report every ADVISORY finding within the scope; no nit cap applies (ADR 0130).
+(ADR 0091, 0094). Use the reporting threshold in `findings.md`.
 A `maxTurns` cap ending a run early is reported as a partial result with everything unexamined named explicitly; a truncated
 report is never presented as clean or complete. No persona issues GO/NO-GO,
 and no persona invokes another agent or slash command — only a command or the
@@ -363,11 +363,11 @@ state and, except `/release`, writes an artifact to a fixed path.
 
 | Command | Artifact | Terminal states |
 |---|---|---|
-| `/spec` | `docs/specs/[TICKET]-SPEC.md` (a multi-capability initiative adds a `## Capability Map` section, not files) | Draft \| Needs reapproval \| Approved |
-| `/plan` | `docs/tasks/[TICKET]-plan.md` / `-todo.md`, or a bounded `SPEC CONFLICT` | Draft \| Needs replan \| Approved, Ready for `/build` |
+| `/spec` | `docs/tickets/[TICKET]/[TICKET]-SPEC.md` (a multi-capability initiative adds a `## Capability Map` section, not files) | Draft \| Needs reapproval \| Approved |
+| `/plan` | `docs/tickets/[TICKET]/[TICKET]-plan.md` / `-todo.md`, or a bounded `SPEC CONFLICT` | Draft \| Needs replan \| Approved, Ready for `/build` |
 | `/build` | scoped local commits | **BUILD COMPLETE** \| **BUILD BLOCKED** |
 | `/test` | test-only commits | **VERIFY PASS** \| **VERIFY FAIL** \| **VERIFY BLOCKED** |
-| `/review` | the review SARIF `docs/reviews/[TICKET].sarif`, one per ticket, committed | count line, or **REVIEW BLOCKED** |
+| `/review` | the review SARIF `docs/tickets/[TICKET]/[TICKET].sarif`, one per ticket, committed | count line, or **REVIEW BLOCKED** |
 | `/release` | — (a decision only) | **GO** \| **NO-GO** \| **SHIP BLOCKED** |
 
 ### `/build` → BUILD COMPLETE / BUILD BLOCKED

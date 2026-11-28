@@ -304,7 +304,7 @@ class GatesRunTests(unittest.TestCase):
         _, _, doc, _ = self.run_gates(StubClaude(self.answer), trials=1)
         hashes = doc['instruction_hashes']
         self.assertEqual(sorted(hashes), sorted(['commands/release.md', 'references/target-selection.md',
-                                                  'references/findings.md', 'references/risk-tiers.md']))
+                                                  'references/findings.md', 'references/fix-routing.md', 'references/risk-tiers.md']))
         for rel, digest in hashes.items():
             self.assertEqual(digest, hashlib.sha256((HARNESS / rel).read_bytes()).hexdigest())
 

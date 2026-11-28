@@ -6,6 +6,8 @@ argument-hint: "[release/change under consideration, or commit range]"
 `/release` is the final **SHIP** gate. It synthesizes; it does not dispatch agents
 or implement fixes.
 
+Before returning any terminal result, save the complete report as `release` per `../references/target-selection.md` §Gate handoffs. This applies to every exit, including blocked and repair paths.
+
 ## 1. Require the REVIEW handoff
 
 Resolve the target per `../references/target-selection.md`, and announce it ("Using: <target>") before anything else.
@@ -50,7 +52,7 @@ in the approved spec, or the owner's answer to the question below. Quote the
 other `Open` item to the owner in one question before the verdict: one numbered
 line per item, with what it means for the release. Until the owner answers,
 the item stays `Open` and the result stays **SHIP BLOCKED**. A commit that
-changes only `docs/tasks/<TICKET>-open.md` or `docs/reviews/<TICKET>.sarif`
+changes only `docs/tickets/<TICKET>/<TICKET>-open.md` or `docs/tickets/<TICKET>/<TICKET>.sarif`
 after review leaves the reviewed code unchanged. Report it as "Ledger-only commit after review: <sha>". Any
 other change is still **SHIP BLOCKED**.
 
@@ -91,11 +93,10 @@ Carry `/review`'s **Risk · Depth** line forward (ADR 0106) and put it at the
 top of the report. Say what the owner should read before merging, from the
 depth's row in `../references/risk-tiers.md`: the summary, the diff, or every
 changed file and a second person. A missing Risk line is **SHIP BLOCKED**.
-At Deep, a missing mutation probe in the VERIFY PASS is **SHIP BLOCKED** too,
+At Deep, missing risk-based mutation evidence (probes or an evidenced no-target result) in the VERIFY PASS is **SHIP BLOCKED** too,
 and so is a missing full-suite run when its `suite-scope.py` output said the
 suite was due (ADR 0154). After a converged fix round, that check reads the
-last full VERIFY PASS before the fix rounds. A `PASS (fix diff)` needs only
-its mutation probes; a `NOT RUN (fix round)` needs none (ADR 0153, 0154).
+last full VERIFY PASS before the fix rounds. A `PASS (fix diff)` carries scoped mutation evidence and any suite-wide test-infrastructure verification due on that fix; a `NOT RUN (fix round)` needs no mutation probes (ADR 0153, 0154). For a suite-wide test-infrastructure fix, check the matching full-suite evidence from BUILD or VERIFY before GO.
 
 ### Paths that always need a person
 
@@ -167,7 +168,7 @@ with the resolution.
 Write each finding's resolution into the review SARIF file
 (`properties.resolution`) with `review-sarif.py resolve <TICKET>
 <ID>=<resolution> ...` (`/review` §1). It writes the newest round that holds
-the id; pass `--round <n>` for an earlier one. The resolutions are `fixed`,
+the id; pass `--approach <a> --round <n>` for an earlier one. The resolutions are `fixed`,
 `refuted`, `answered`, `accepted`, `deferred`, `follow-up` for a tracked
 pre-existing finding, or `open`.
 ADVISORY findings the author declined are `declined`. A one-line `A-#`
@@ -205,8 +206,7 @@ The owner accepts or declines it. Never edit REVIEW.md, CLAUDE.md or the lint
 config from `/release`; an accepted change is its own ticket or commit. A
 proposal never blocks GO.
 
-A production fix returns to `/build`, then the new candidate goes through
-`/test` and `/review` again.
+A production fix returns to `/build`. Select verification and reviewers using `../references/fix-routing.md`. Accept a reconciled observation or citation attached to the existing review.
 
 ## 3. Requirement evidence
 
@@ -329,10 +329,11 @@ After the verdict, ask the owner one multi-select question:
 
 1. send the selected ADVISORY findings to `/build` as a fix round, listed by
    id (a SARIF id, or an `A-#` line quoted verbatim) with the recommended
-   action; `/review` follows, and `/test` first only when the owner asks.
+   action. Route its actual diff using `../references/fix-routing.md`.
    Mark each pre-existing finding as pre-existing, and recommend a follow-up
    ticket for it instead (`build.md` §Review fixes);
-2. post the ship summary as a comment on the Jira ticket.
+2. group remaining advisories in a follow-up Jira ticket. Offer a draft from the saved review with each round, finding ID, location and recommendation. On selection use Jira intake, then record the created key against the included findings. Keep unfiled items visible in the handoff; a draft alone is not a filed ticket;
+3. post the ship summary as a comment on the Jira ticket.
 
 Do nothing until the owner selects. With no selection, stop. A fix round
 makes a new candidate, so this verdict no longer applies to it.

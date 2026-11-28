@@ -7,7 +7,10 @@ description: Drives development with tests. Use when implementing any logic, fix
 
 ## Overview
 
-Write a failing test before writing the code that makes it pass. For bug fixes, reproduce the bug with a test before attempting a fix. Tests are proof — "seems right" is not done. A codebase with good tests is an AI agent's superpower; a codebase without tests is a liability.
+Write a failing test before writing the code that makes it pass. 
+For bug fixes, reproduce the bug with a test before attempting a fix. 
+Tests are proof — "seems right" is not done. 
+A codebase with good tests is an AI agent's superpower; a codebase without tests is a liability.
 
 ## When to Use
 
@@ -312,9 +315,12 @@ describe('TaskService', () => {
 });
 ```
 
-## Cover Every Decision, Not Only the Success Path
+## Cover distinct behaviors and risks
 
-A test file that covers only success cases tests nothing. Before you write tests, read the code under test and list its decisions. Give each decision a test that fails when the decision breaks:
+Search the existing tests first. Use an existing failing test for RED or extend the
+nearest behavior test. The same case can cover several requirements and internal
+branches. Select distinct outcomes and meaningful risk boundaries from these examples
+(see `../../references/testing-patterns.md`):
 
 - each validation rule, with values just inside and just outside the limit (`max 255`: 255 passes, 256 fails; `>` vs `>=`);
 - each authorization and tenant rule: an anonymous user, a user without the role, a user of another tenant, and an allowed user as the control;
@@ -396,14 +402,14 @@ does not apply to them):
 After completing any implementation:
 
 - [ ] Every new behavior has a corresponding test
-- [ ] The full suite passes, run with the repository's own test command (`npm test`, `./gradlew test`, `pytest`, `go test ./...`, ...)
+- [ ] The full suite passes, run with the repository's own test command (`npm|yarn|composer test`, `./gradlew test`, `pytest`, `go test ./...`, ...)
 - [ ] Bug fixes include a reproduction test that failed before the fix
 - [ ] Test names describe the behavior being verified
 - [ ] No tests were skipped or disabled
 - [ ] Coverage hasn't decreased (if tracked)
 - [ ] The change introduces no new errors or warnings in test/build output (pre-existing ones unrelated to the change are reported, not silently fixed — that's scope expansion)
 - [ ] Test doubles follow the preference order (real > fake > stub > mock); mocks appear only at boundaries that are slow, non-deterministic, or side-effecting
-- [ ] Edge cases and errors covered: every decision of the code under test has a test that fails when the decision breaks
+- [ ] Edge cases and errors covered: each affected behavior or material failure has discriminating evidence
 - [ ] Each new test was seen failing against broken code
 
 **Note:** Run each test command after a change that could affect the result. After a clean run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no confidence.

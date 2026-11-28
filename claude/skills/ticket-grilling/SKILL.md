@@ -33,7 +33,7 @@ Map each template section to a branch of the design tree. Fill what the draft
 already settles. The root branches are:
 
 1. Problem (or bug report) and goal. Everything else depends on them.
-   Terms: ask about each domain word with a product-specific meaning.
+   Terms: reuse definitions from the ticket and existing project glossary. Ask only when two plausible meanings lead to different outcomes.
 2. Scope: in and out.
 3. Business rules. Examples: ask for real sample data for each rule. Exact
    copy: ask for it when the ticket shows text to a user.
@@ -47,7 +47,9 @@ already settles. The root branches are:
 The frontier is every open question whose prerequisites are already answered.
 Ask the whole frontier in one round, then wait for the answers. A question that
 depends on another question in the same round waits for the next round. After
-each round, recompute the frontier from the new answers.
+each round, recompute the frontier from the new answers. Carry settled decisions
+forward. If new evidence changes an earlier answer, name the conflict and reopen
+only the decisions that depend on it. Honor a request to ask one at a time.
 
 Format each question like this:
 
@@ -63,7 +65,11 @@ Word each question so that "yes" accepts your recommendation.
 
 - Ask the product owner's questions (problem, scope, rules, AC) before the
   tech lead's questions (pointers, data, boundaries). Pointers depend on scope.
-- Turn every adjective into a number: "fast", "many", "recent".
+- Where a guarantee changes the design, give a concrete example and ask which
+  outcome the owner accepts. For a blocklist: “An admin saves a change while
+  cache invalidation is down. May the next import use yesterday’s list?”
+  Ask about tolerable staleness only if stale reads are allowed.
+- Quantify terms such as “recent” when the boundary changes acceptance.
 - For each acceptance criterion, ask for its failure case.
 - Push back on scope that one `/spec` cannot hold. Propose a split.
 - Do not prescribe classes or methods. Ask for precedents and boundaries.
@@ -81,7 +87,10 @@ guess.
 The session is done when the frontier is empty and every Definition of Ready
 item is true. Then:
 
-1. Present the complete ticket in the template shape.
+1. Present the complete ticket in the template shape. Put agreed product vocabulary
+   in Terms and consequential choices in Decisions, including the rejected option
+   when that explains the boundary. Link existing glossary entries or ADRs.
+   Suggest a separate ADR only for a durable trade-off future tickets will inherit.
 2. Show the Definition of Ready with each item checked.
 3. Wait for the users to confirm the ticket.
 
@@ -89,4 +98,4 @@ Write to Jira only after an explicit request. Update the existing ticket or
 create a new one, as the users say. Do not change status, assignee or
 sprint.
 
-**Next action:** `/jira-ticket <KEY>`, then `/spec`.
+When Jira intake called this skill, return the confirmed scope and decisions to that same intake. For standalone grilling, the next action is `/jira-ticket <KEY>` with this confirmation.

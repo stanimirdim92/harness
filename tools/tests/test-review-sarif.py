@@ -55,12 +55,42 @@ class ReviewSarif(unittest.TestCase):
         self.assertTrue(data['runs'][2]['properties']['closing'])
         self.assertEqual(data['runs'][0]['automationDetails']['id'], 'review/AB-1/a1r1/code-reviewer')
 
-    def test_new_approach_resets_the_count_but_keeps_history(self):
+    def test_new_approach_keeps_ticket_count_and_history(self):
         self.add('CODE-1')
         self.add('CODE-2', commit='bbbbbbb')
         self.add('CODE-1', commit='ccccccc', extra=('--new-approach',))
-        self.assertEqual(self.run_cmd('round', 'AB-1')[1].strip(), 'approach=2 round=2 counted=2')
+        self.assertEqual(self.run_cmd('round', 'AB-1')[1].strip(), 'approach=2 round=2 counted=4')
         self.assertEqual(len(json.loads((self.dir / 'AB-1.sarif').read_text())['runs']), 3)
+
+    def test_prior_blocker_visible_and_resolvable_after_a_new_approach(self):
+        path = self.dir / 'packet.json'
+        round_file(path, 'CODE-1', 'CODE-2')
+        packet = json.loads(path.read_text())
+        for result, disposition in zip(packet['runs'][0]['results'], ['BLOCKER', 'ADVISORY']):
+            result['properties']['disposition'] = disposition
+        path.write_text(json.dumps(packet))
+        self.run_cmd('add', 'AB-1', str(path), '--commit', 'aaaaaaa')
+        self.add('CODE-1', commit='bbbbbbb', extra=('--new-approach',))
+        out = self.run_cmd('latest', 'AB-1', '--all', '--open', '--blocking')[1]
+        self.assertIn('CODE-1 | BLOCKER', out)
+        self.assertNotIn('CODE-2', out)
+        self.run_cmd('resolve', 'AB-1', 'CODE-1=fixed', '--approach', '1', '--round', '1')
+        out = self.run_cmd('latest', 'AB-1', '--all', '--open', '--blocking')[1]
+        self.assertNotIn('CODE-1 | BLOCKER', out)
+        self.assertIn('CODE-1 | REQUIRED', out)
+
+    def test_attach_evidence_to_an_older_round_without_closing_or_counting_it(self):
+        self.add('CODE-1')
+        self.add('CODE-1', extra=('--new-approach',))
+        before = self.run_cmd('round', 'AB-1')
+        for _ in range(2):
+            self.run_cmd('resolve', 'AB-1', 'CODE-1=open', '--round', '1', '--approach', '1',
+                         '--evidence', 'aaaaaaa: browser observation blocked')
+        runs = json.loads((self.dir / 'AB-1.sarif').read_text())['runs']
+        self.assertEqual(runs[0]['results'][0]['properties']['resolutionEvidence'],
+                         ['aaaaaaa: browser observation blocked'])
+        self.assertNotIn('resolutionEvidence', runs[1]['results'][0]['properties'])
+        self.assertEqual(self.run_cmd('round', 'AB-1'), before)
 
     def test_latest_shows_only_the_newest_round(self):
         self.add('CODE-1')

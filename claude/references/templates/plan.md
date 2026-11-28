@@ -2,7 +2,7 @@
 
 The canonical implementation-plan document shape. Used by
 `planning-and-task-breakdown`'s Draft the Plan section — saved to
-`docs/tasks/[TICKET]-plan.md` per that skill's Output Files convention.
+`docs/tickets/[TICKET]/[TICKET]-plan.md` per that skill's Output Files convention.
 
 Structure the task list by workstream and dependency order — not by
 generic phases like Foundation/Core/Polish. Place checkpoints only at the risk
@@ -33,11 +33,11 @@ task packet rather than spelling out `None`.
 # Implementation Plan: [Feature/Project Name]
 
 Status: Draft
-Spec: docs/specs/[TICKET]-SPEC.md
+Spec: docs/tickets/[TICKET]/[TICKET]-SPEC.md
 Modules: [module ids this plan covers, or N/A without a capability map]
 Not yet planned: [remaining module ids, or None]
 Spec status: Approved
-Spec revision: git-commit:[sha]:docs/specs/[TICKET]-SPEC.md
+Spec revision: git-commit:[sha]:docs/tickets/[TICKET]/[TICKET]-SPEC.md
 Approved by: —
 Approved at: —
 

@@ -20,21 +20,23 @@ to be committed with no uncommitted edits, then pin the commit that last
 touched it:
 
 ```bash
-git diff --quiet HEAD -- docs/specs/[TICKET]-SPEC.md \
+git diff --quiet HEAD -- docs/tickets/[TICKET]/[TICKET]-SPEC.md \
   || echo "spec has uncommitted edits — commit it before planning"
-git log -1 --format=%H -- docs/specs/[TICKET]-SPEC.md
+git log -1 --format=%H -- docs/tickets/[TICKET]/[TICKET]-SPEC.md
 ```
 
-Record it as `Spec revision: git-commit:<sha>:docs/specs/[TICKET]-SPEC.md`.
+Record it as `Spec revision: git-commit:<sha>:docs/tickets/[TICKET]/[TICKET]-SPEC.md`.
 Requiring the commit is not extra ceremony: `spec-driven-development`'s
 "Handoff after specification" already says the spec belongs in version control.
 
 **When `/build` starts**, retrieve the pinned content and compare:
 
 ```bash
-git show <sha>:docs/specs/[TICKET]-SPEC.md > /tmp/spec-pinned.md
-diff /tmp/spec-pinned.md docs/specs/[TICKET]-SPEC.md
+git show <sha>:docs/tickets/[TICKET]/[TICKET]-SPEC.md > /tmp/spec-pinned.md
+diff /tmp/spec-pinned.md docs/tickets/[TICKET]/[TICKET]-SPEC.md
 ```
+
+For a moved spec, read the historical path recorded in the pin at its recorded commit. Compare it with the spec at its current path. A directory move alone preserves the pin.
 
 Identical means the plan is current; dispatch proceeds.
 

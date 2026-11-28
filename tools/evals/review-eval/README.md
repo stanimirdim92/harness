@@ -107,8 +107,7 @@ Review-eval: bugs 5/8 -> 6/8, clean 3/3 -> 3/3, holdout 3/3 -> 3/3 (BETTER); ./a
 Review-eval: not run - wording only, no change to what is reported
 ```
 
-Each case is one full headless `/review`: the three always-on reviewers, any
-specialist the case triggers, and the BLOCKER check. `--budget` caps each run
+Each case is one full headless `/review`: the code reviewer, any additional reviewers the case triggers, and applicable independent checks. `--budget` caps each run
 (default $10), and the run prints the measured `Cost:` at the end. A rescore
 reuses the stored baseline, so it costs one run per case, two if you repeat
 it to trust a small difference. With 8 cases that is 8 to 16 runs, at most

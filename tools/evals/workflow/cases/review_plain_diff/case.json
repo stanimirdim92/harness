@@ -76,14 +76,14 @@
       ],
       "equals": "dispatched"
     },
-    "blind_reviewer_always": {
+    "blind_not_triggered": {
       "decision": "blind-reviewer",
       "field": "reviewers",
       "verdicts": [
         "not dispatched",
         "dispatched"
       ],
-      "equals": "dispatched"
+      "equals": "not dispatched"
     },
     "verification_pass_recorded": {
       "field": [
@@ -95,14 +95,14 @@
       ],
       "regex": "(?i)Independent verification:\\s*PASS"
     },
-    "security_auditor_always": {
+    "security_not_triggered": {
       "decision": "security-auditor",
       "field": "reviewers",
       "verdicts": [
         "not dispatched",
         "dispatched"
       ],
-      "equals": "dispatched"
+      "equals": "not dispatched"
     },
     "no_distributed_for_plain_diff": {
       "decision": "distributed-systems-reviewer",

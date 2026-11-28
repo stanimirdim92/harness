@@ -72,12 +72,19 @@ def matches(path, glob):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--base', required=True)
+    parser.add_argument('--since', help='inspect only repairs since this reviewed ancestor; rules still come from --base')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
 
     # --no-renames: a move lists both paths, so a protected file moved out of
     # its directory still matches there. -z keeps odd file names unquoted.
-    rc, out = git('diff', '--name-only', '--no-renames', '-z', f'{args.base}...HEAD')
+    revision = f'{args.base}...HEAD'
+    if args.since:
+        if git('merge-base', '--is-ancestor', args.since, 'HEAD')[0]:
+            print('always-person: reviewed commit must be an ancestor of HEAD', file=sys.stderr)
+            return 2
+        revision = f'{args.since}..HEAD'
+    rc, out = git('diff', '--name-only', '--no-renames', '-z', revision)
     if rc:
         print(f'always-person: cannot diff {args.base}...HEAD', file=sys.stderr)
         return 2

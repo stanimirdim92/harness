@@ -149,7 +149,7 @@ that explanation here, just the index.
 | [0139](0139-incremental-implementation-skill-removed.md) | The incremental-implementation skill is removed | Accepted |
 | [0140](0140-spec-always-invokes-jira-ticket.md) | `/spec` always takes its Jira intake from the jira-ticket skill | Accepted |
 | [0141](0141-review-adopts-failure-scenarios-and-gap-sweep.md) | Review adopts failure scenarios, a wider check and a gap sweep | Accepted |
-| [0142](0142-built-in-code-review-as-trial-reviewer.md) | Claude Code's built-in `/code-review` runs in `/review` as a trial reviewer | Accepted |
+| [0142](0142-built-in-code-review-as-trial-reviewer.md) | Claude Code's built-in `/code-review` runs in `/review` as a trial reviewer | Superseded by 0157 |
 | [0143](0143-review-eval-judges-the-defect-not-the-location.md) | review-eval judges the defect, not only the location | Accepted |
 | [0144](0144-fix-rounds-skip-test-until-review-converges.md) | Fix rounds skip /test until review converges | Partially superseded by [0147](0147-fix-rounds-run-test-on-the-fix-diff.md) (fix rounds run `/test` on the fix diff; the closing round and the executor's same-failure sweep stand) |
 | [0145](0145-one-review-sarif-per-ticket.md) | One review SARIF per ticket | Accepted |
@@ -163,6 +163,8 @@ that explanation here, just the index.
 | [0153](0153-converged-fix-round-goes-to-release.md) | A converged fix round goes straight to /release | Accepted |
 | [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) | Review stays on the diff; the fix-round /test is optional; the full suite runs by impact | Accepted |
 | [0155](0155-one-docs-commit-per-stage.md) | One docs commit per stage | Accepted |
+| [0156](0156-ticket-wide-review-and-behavioral-evidence.md) | Ticket-wide review and behavioral verification | Accepted |
+| [0157](0157-remove-built-in-reviewer.md) | Remove the built-in code review trial | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

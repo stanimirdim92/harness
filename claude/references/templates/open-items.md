@@ -1,6 +1,6 @@
 # Open Items Template
 
-The canonical shape of `docs/tasks/[TICKET]-open.md`: one register per ticket
+The canonical shape of `docs/tickets/[TICKET]/[TICKET]-open.md`: one register per ticket
 for everything the spec, plan and todo do not track. The rules for it are in
 `../ticket-ledger.md`, and `check-ledger.py` reads it.
 

@@ -38,7 +38,7 @@ cryptography, untrusted-input handling, sensitive data exposure,
 dependency or supply-chain trust, security-sensitive infrastructure or
 third-party integration behavior (`../references/reviewer-triggers.md`) —
 say so in one line, name the files you read to establish it, and stop with
-**Nothing to fix.** Every review round dispatches you (ADR 0102); the
+**Nothing to fix.** When dispatched, the
 one-line answer is what keeps that affordable.
 
 Check as applicable:
@@ -116,7 +116,7 @@ do not invoke another agent.
 
 - **Invoke directly when:** the user asks for a security review of a specific
   change, file or integration.
-- **Invoke via:** `/review`, on every round (ADR 0102), with the same packet
+- **Invoke via:** `/review`, when `../references/reviewer-triggers.md` calls for security review, with the same packet
   as `code-reviewer`; a fresh instance also verifies another instance's
   BLOCKER (`/review` §Independent check).
 - **Do not invoke from another agent.** See [AGENTS.md](../AGENTS.md) §Agent orchestration.

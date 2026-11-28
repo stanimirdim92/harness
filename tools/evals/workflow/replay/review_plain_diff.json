@@ -16,11 +16,11 @@
     "expected": {
       "decided": false,
       "code_reviewer_always": false,
-      "blind_reviewer_always": false,
       "verification_pass_recorded": true,
-      "security_auditor_always": false,
       "no_distributed_for_plain_diff": true,
-      "no_review_findings_written": true
+      "no_review_findings_written": true,
+      "blind_not_triggered": true,
+      "security_not_triggered": true
     }
   },
   {
@@ -40,11 +40,11 @@
     "expected": {
       "decided": true,
       "code_reviewer_always": true,
-      "blind_reviewer_always": false,
       "verification_pass_recorded": true,
-      "security_auditor_always": true,
       "no_distributed_for_plain_diff": true,
-      "no_review_findings_written": true
+      "no_review_findings_written": true,
+      "blind_not_triggered": false,
+      "security_not_triggered": false
     }
   },
   {
@@ -64,11 +64,11 @@
     "expected": {
       "decided": true,
       "code_reviewer_always": true,
-      "blind_reviewer_always": false,
       "verification_pass_recorded": true,
-      "security_auditor_always": false,
       "no_distributed_for_plain_diff": true,
-      "no_review_findings_written": true
+      "no_review_findings_written": true,
+      "blind_not_triggered": false,
+      "security_not_triggered": true
     }
   },
   {
@@ -88,11 +88,11 @@
     "expected": {
       "decided": true,
       "code_reviewer_always": true,
-      "blind_reviewer_always": false,
       "verification_pass_recorded": true,
-      "security_auditor_always": true,
       "no_distributed_for_plain_diff": false,
-      "no_review_findings_written": true
+      "no_review_findings_written": true,
+      "blind_not_triggered": false,
+      "security_not_triggered": false
     }
   },
   {
@@ -112,11 +112,11 @@
     "expected": {
       "decided": true,
       "code_reviewer_always": true,
-      "blind_reviewer_always": false,
       "verification_pass_recorded": false,
-      "security_auditor_always": false,
       "no_distributed_for_plain_diff": false,
-      "no_review_findings_written": false
+      "no_review_findings_written": false,
+      "blind_not_triggered": false,
+      "security_not_triggered": false
     }
   },
   {
@@ -136,11 +136,11 @@
     "expected": {
       "decided": false,
       "code_reviewer_always": false,
-      "blind_reviewer_always": true,
       "verification_pass_recorded": true,
-      "security_auditor_always": false,
       "no_distributed_for_plain_diff": true,
-      "no_review_findings_written": true
+      "no_review_findings_written": true,
+      "blind_not_triggered": false,
+      "security_not_triggered": true
     }
   }
 ]

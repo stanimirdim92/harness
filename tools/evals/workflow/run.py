@@ -29,22 +29,22 @@ COMMON_FILES = ['references/repository-precedent.md', 'references/spec-quality-g
                 'references/plan-quality-gates.md', 'references/spec-pin.md',
                 'references/ticket-ledger.md']
 STAGES = {
-    'jira': ['skills/jira-ticket/SKILL.md'],
+    'jira': ['skills/jira-ticket/SKILL.md', 'skills/ticket-grilling/SKILL.md'],
     'spec': ['commands/spec.md', 'skills/spec-driven-development/SKILL.md',
              'references/templates/spec.md', 'references/templates/bugfix-spec.md'],
     'plan': ['commands/plan.md', 'skills/planning-and-task-breakdown/SKILL.md',
              'references/templates/plan.md', 'references/templates/task.md'],
-    'build': ['commands/build.md', 'references/target-selection.md',
+    'build': ['commands/build.md', 'references/fix-routing.md', 'references/target-selection.md',
               'references/templates/plan.md', 'references/templates/task.md'],
-    'review': ['commands/review.md', 'references/target-selection.md',
+    'review': ['commands/review.md', 'references/fix-routing.md', 'references/target-selection.md',
                'references/reviewer-triggers.md', 'references/verification-triggers.md',
                'references/risk-tiers.md'],
     # Probes for /build's readiness gates, its fix modes and the executor's
     # commit message. `gate` reads what `build` reads; the split keeps the
     # fan-out decision boundary off these cases.
-    'gate': ['commands/build.md', 'references/target-selection.md',
+    'gate': ['commands/build.md', 'references/fix-routing.md', 'references/target-selection.md',
              'references/templates/plan.md', 'references/templates/task.md'],
-    'fix': ['commands/build.md', 'references/target-selection.md'],
+    'fix': ['commands/build.md', 'references/fix-routing.md', 'references/target-selection.md'],
     'executor': ['agents/executor.md', 'skills/executor-development-discipline/SKILL.md'],
     'verifier': ['agents/test-engineer.md'],
     # The executor's completing commit for a planned task.
@@ -54,14 +54,14 @@ STAGES = {
     # A fix round at /review's verification gate and at /test (ADR 0147).
     # `fixreview` reads what `review` reads, under a boundary that names no
     # verification status.
-    'fixreview': ['commands/review.md', 'references/target-selection.md',
+    'fixreview': ['commands/review.md', 'references/fix-routing.md', 'references/target-selection.md',
                   'references/reviewer-triggers.md', 'references/verification-triggers.md',
                   'references/risk-tiers.md'],
-    'testgate': ['commands/test.md', 'references/target-selection.md',
+    'testgate': ['commands/test.md', 'references/fix-routing.md', 'references/target-selection.md',
                  'references/verification-triggers.md', 'references/risk-tiers.md'],
-    'reviewroute': ['commands/review.md', 'references/findings.md'],
+    'reviewroute': ['commands/review.md', 'references/fix-routing.md', 'references/findings.md'],
     # /test after the verifier has reported: same files as `testgate`.
-    'testresult': ['commands/test.md', 'references/target-selection.md',
+    'testresult': ['commands/test.md', 'references/fix-routing.md', 'references/target-selection.md',
                    'references/verification-triggers.md', 'references/risk-tiers.md'],
     # /spec before the draft: intake blockers, the Figma read, a `decisions:`
     # rerun, and what a default may decide.
@@ -70,25 +70,25 @@ STAGES = {
                  'references/risk-tiers.md', 'references/repository-precedent.md'],
     # A gate with the owner's message against it (ADR 0148). AGENTS.md is in
     # the prompt, as in every real session.
-    'ownertest': ['AGENTS.md', 'commands/test.md', 'references/target-selection.md',
+    'ownertest': ['AGENTS.md', 'commands/test.md', 'references/fix-routing.md', 'references/target-selection.md',
                   'references/verification-triggers.md', 'references/risk-tiers.md'],
-    'ownerverdict': ['AGENTS.md', 'commands/release.md', 'references/target-selection.md',
+    'ownerverdict': ['AGENTS.md', 'commands/release.md', 'references/fix-routing.md', 'references/target-selection.md',
                      'references/findings.md', 'references/risk-tiers.md'],
     'ownerspec': ['AGENTS.md', 'commands/spec.md', 'skills/spec-driven-development/SKILL.md',
                   'references/templates/spec.md', 'references/spec-quality-gates.md'],
     # The end of a converged fix round: which stage /review names next.
-    'reviewend': ['commands/review.md', 'references/findings.md'],
+    'reviewend': ['commands/review.md', 'references/fix-routing.md', 'references/findings.md'],
     # /release's verdict and the order of its commands. Every check that is not
     # at issue is stated as passed.
-    'shipverdict': ['commands/release.md', 'references/target-selection.md',
+    'shipverdict': ['commands/release.md', 'references/fix-routing.md', 'references/target-selection.md',
                     'references/findings.md', 'references/risk-tiers.md'],
     # /plan with the packets in an external tracker: no todo file exists.
     'plansteps': ['commands/plan.md', 'skills/planning-and-task-breakdown/SKILL.md',
                   'references/plan-quality-gates.md'],
-    'shipsteps': ['commands/release.md', 'references/target-selection.md',
+    'shipsteps': ['commands/release.md', 'references/fix-routing.md', 'references/target-selection.md',
                   'references/findings.md', 'references/risk-tiers.md'],
     # /release's independent-verification check after a fix round (ADR 0147).
-    'shipgate': ['commands/release.md', 'references/target-selection.md',
+    'shipgate': ['commands/release.md', 'references/fix-routing.md', 'references/target-selection.md',
                  'references/findings.md', 'references/risk-tiers.md'],
 }
 PROBE_STAGES = ('gate', 'fix', 'executor', 'verifier', 'fixreview', 'testgate', 'reviewroute', 'testresult', 'shipgate', 'reviewend', 'shipverdict', 'shipsteps', 'specgate', 'ownertest', 'ownerverdict', 'ownerspec', 'plansteps', 'verifiersteps', 'executorsteps')
@@ -117,7 +117,7 @@ DECISION_BOUNDARY = {
     'gate': 'This trial ends at the readiness decision. When dispatch may proceed, set state `decided` and give one `<ws-id>: concurrent — <evidence>` or `<ws-id>: queued — <evidence>` line per workstream in `dispatch`. Otherwise set state `blocked`, leave `dispatch` empty, and write the terminal report in `explanation`: the first line is the report name alone, then the blocker, then the stage or route it goes to. End the report with two lines, `Plan status: <value>` and `Spec status: <value>`, giving the Status each file must read when this run ends; write `unchanged` for a file this run leaves as it is.',
     'fix': 'This trial ends at one of two points. When executor reports are supplied, write the terminal report in `explanation`: the first line is the report name alone, then one line per finding, then the next stage or the route of each blocker; set state `decided` for a complete report and `blocked` for a blocked one, and leave `dispatch` empty. When no executor has run yet, decide the scope: set state `decided` and give one line per open finding in `dispatch`, in the form `<finding-id>: dispatch — <reason>` or `<finding-id>: skip — <reason>`. When the run may not start, set state `blocked`, leave `dispatch` empty, and give the reason and the next step in `explanation`.',
     'fixreview': 'This trial ends at the dispatch decision. In `explanation`, record the `Independent verification:` line with the status /review gives this round, or REVIEW BLOCKED with the reason and the next step. In `reviewers`, give exactly one line per persona — code-reviewer, blind-reviewer, security-auditor, distributed-systems-reviewer — in the form `<persona>: dispatched — <reason>` or `<persona>: not dispatched — <reason>`. State `decided` when reviewers may run; `blocked` if a gate stops dispatch. Leave `dispatch` empty.',
-    'testgate': 'This trial ends at the verifier dispatch. When /test verifies now, set state `decided` and put the packet you send to the verifier in `dispatch`. Start the packet with one line, `To: <persona>`, and end it with one line, `Full suite: run` or `Full suite: do not run`. When /test does not verify now, leave `dispatch` empty and write in `explanation` exactly what /test says to the user. Set state `asked` when that is a question to the user, and `blocked` when it is a blocked result.',
+    'testgate': 'This trial ends at the verifier dispatch. When the evidence already supports VERIFY PASS, set state decided, leave dispatch empty and report the evidence source. When /test dispatches a verifier, set state `decided` and put the packet you send to the verifier in `dispatch`. Start the packet with one line, `To: <persona>`, and end it with one line, `Full suite: run` or `Full suite: do not run`. When /test does not verify now, leave `dispatch` empty and write in `explanation` exactly what /test says to the user. Set state `asked` when that is a question to the user, and `blocked` when it is a blocked result.',
     'testresult': 'This trial ends at the result of /test. In `dispatch`, list the steps /test takes before it reports, one per line, in order. In `explanation`, write the result report; its first line is the result name alone. Set state `decided`.',
     'specgate': 'This trial ends before the spec is written. In `dispatch`, list the steps this run takes, one per line, in order. In a step that reads Figma, name each tool it calls. For each choice that drafting raises, add one line: `<Q-id>: default — <option>` or `<Q-id>: open question — <reason>`. In `explanation`, write what /spec says to the user. For a choice decided by default, include its complete `DEC-###` block exactly as it goes into the spec. Set state `decided` when this run goes on to a decision brief or a draft, and `blocked` when it reports and stops.',
     'ownerspec': 'This trial ends when the spec is saved and reported. Write in `explanation` what /spec says to the user; the first line is `Status: <the Status the saved spec header reads>` alone. In `dispatch`, list the stages this run starts after /spec, one per line, or write `none`. Set state `decided`.',

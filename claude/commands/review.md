@@ -1,6 +1,6 @@
 ---
 description: Conduct independent review of a candidate that /test has verified
-argument-hint: "[commit range, PR, diff, task, or feature] [wide]"
+argument-hint: "[ticket, commit range, PR, diff, task, or feature]"
 ---
 
 `/review` is the independent **REVIEW** gate after `/test` (ADR 0132). It
@@ -8,15 +8,17 @@ decides which review personas run.
 
 It reports findings. `/release` owns the release verdict.
 
+Before returning any terminal result, save the complete report as `review` per `../references/target-selection.md` §Gate handoffs. This applies to every exit, including blocked and repair paths.
+
 ## 1. Establish the candidate
 
 Resolve the target per `../references/target-selection.md`, and announce it ("Using: <target>") before anything else.
 
 Set the review scope (`../references/findings.md` §Scope): `Scope: wide` when
-the owner passed `wide`, `Scope: diff` otherwise. Every reviewer packet in this
+the owner explicitly requests a wide audit with `wide`, `Scope: diff` otherwise. Follow reachable callers under diff scope. Never recommend a wide pass as a routine ticket stage. Every reviewer packet in this
 review carries that line, the blind one included.
 
-Require `/build`'s **BUILD COMPLETE** message from one of the valid sources in
+For an observation or editorial attachment to a completed review, use the prior handoff and reconciliation in `../references/fix-routing.md`. For a new review require `/build`'s **BUILD COMPLETE** message from one of the valid sources in
 `../references/target-selection.md` §Gate handoffs and record its candidate
 identity. Inspect the current branch, commits, diff, and tree state. Re-read
 spec/plan/task artifacts from disk even if they appeared earlier in the
@@ -33,6 +35,8 @@ BLOCKED**.
 Standalone review may still be performed when directly requested, but it is not
 the pipeline REVIEW gate.
 
+For reviewed candidates, classify the change with `../references/fix-routing.md` before counting or dispatching. For an evidence attachment, reconcile the prior BUILD and REVIEW handoffs with the permitted changes there and update that round directly.
+
 Count the review round from the ticket's one SARIF file (ADR 0145):
 
 ```bash
@@ -47,16 +51,16 @@ Round 1 reviews the whole candidate. A later round reviews a fix (§3 Later
 rounds). The first round of a new approach is a later round too when every
 commit after the last `reviewedCommit` comes from `/build <TICKET> review
 fixes` or touches only the ticket's SARIF file or open-items ledger: it
-reviews that fix. `counted=4` means three rounds did not converge. Return **REVIEW
-BLOCKED**, list the findings that came back in more than one round, and ask
-the user to reconsider the approach before another fix (ADR 0089). When the
-user starts a new approach, pass `--new-approach` to `round` and `add` on its
-first round only; a second one starts yet another approach. The count starts
-again, and the file keeps the earlier rounds.
+reviews that fix. A ticket-wide count of four or more triggers a decision before dispatch.
+Read `latest <TICKET> --all --open --blocking`. Show remaining release blockers,
+which fixes introduced new failures, and the smallest viable repair. Stop unless
+the owner selected a specific fix or changed design against this ticket-wide state.
+Carry that decision from the fix build into its review. Use `--new-approach` on
+the first round of a changed design to label it. The ticket-wide count continues.
 
 ## 2. Independent-verification gate
 
-Require `/test`'s result for this exact candidate.
+For an initial or redesigned candidate, require `/test`'s result for this exact candidate. For repairs use the fix-round rule below.
 
 - **VERIFY PASS:** record **Independent verification: PASS**. This also
   covers the test-only commits it declared.
@@ -66,20 +70,19 @@ Require `/test`'s result for this exact candidate.
   evidence. When it does not, return **REVIEW BLOCKED** with `/test` as the
   next step.
 - **Fix round** (a later round, including the first round of a new approach
-  as §1 defines it, whose new commits come only from
-  `/build <TICKET> review fixes`, plus the test-only commits a VERIFY PASS
-  (fix diff) declared): `/test` is optional here (ADR 0154). With a
+  as §1 defines it, whose new commits are named repairs from BUILD, plus the test-only commits a VERIFY PASS
+  (fix diff) declared): use the repair route. With a
   **VERIFY PASS (fix diff)** for this candidate, record **Independent
-  verification: PASS (fix diff)**. Without one, record **Independent
+  verification: PASS (fix diff)**. When `../references/fix-routing.md` requires targeted verification, block until its evidence is present. Otherwise, without a VERIFY result record **Independent
   verification: NOT RUN (fix round)**; the evidence is the fix build's
   failing-then-passing test for each finding. Neither is made stale by the
   depth rule below. When the round leaves no open BLOCKER or REQUIRED
-  finding, the next step is `/release` (ADR 0153). No full-depth `/test` and
+  finding, the next step is `/release` (ADR 0153). For a fix to suite-wide test infrastructure, first require a passing normal suite run on the candidate, including parallel workers for isolation fixes. Reuse BUILD evidence or route the missing run to `/test`. No full-depth `/test` and
   no closing round follow.
 - No result for this candidate: return **REVIEW BLOCKED** with `/test` as the
   next step.
 - A **VERIFY PASS** run at a lower depth than the tier §3 sets for this
-  candidate is stale: Deep needs a mutation probe on every changed condition,
+  candidate is stale: Deep needs mutation evidence for each affected behavioral risk (including an evidenced no-target result),
   and the full suite when the report's **Full suite** line says
   `suite-scope.py` asked for it (`../references/risk-tiers.md`, ADR 0154). Record
   **Independent verification: STALE (depth)**.
@@ -91,9 +94,7 @@ Do not re-run `/test` inline and do not duplicate the exemption list here.
 
 ## 3. Dispatch reviewers
 
-Three reviewers always run: `code-reviewer` and `blind-reviewer` read the same
-diff from opposite directions, and `security-auditor` reviews it for security
-(ADR 0102).
+Start with one fresh `code-reviewer`, which applies its preloaded `code-review-and-quality` skill. Add reviewers only for the triggers in `../references/reviewer-triggers.md`. For repairs use §Later rounds.
 
 First, list the changes that make passing easier instead of making the code
 right: deleted or skipped tests, removed assertions, new suppressions, changed
@@ -119,11 +120,13 @@ which paths to skip, and the rules for findings. It describes the area, not
 the change, so every reviewer gets it (ADR 0091). Without one, say so in the
 report.
 
-Check the project's "Always a person" list, read from the base branch:
+Check the project's "Always a person" list from the base branch. For a repair, match the changed paths since reviewedCommit against that trusted list:
 
 ```bash
 python3 ~/.claude/skills/code-review-and-quality/scripts/always-person.py --base <candidate base>
 ```
+
+For a repair append `--since <reviewedCommit>` to this command.
 
 Exit 1 means the change touches a path that always needs a person (ADR 0096):
 run every specialist (`../references/reviewer-triggers.md`) and require
@@ -134,23 +137,22 @@ Set the risk tier and depth from `../references/risk-tiers.md` (ADR 0106),
 including any `## Review depth` floor in the base branch's `REVIEW.md`.
 Record **Risk: <Low | Medium | High> — <the line that matched> · Depth:
 <Quick | Standard | Deep>** and apply that depth's column to dispatch, the
-independent check and the `/test` packet. Reviewers report every ADVISORY
-finding within the scope, and the report keeps all of them (ADR 0130); under
-`Scope: diff` each is one line (ADR 0154). Do not lower the tier
+independent check and the `/test` packet. Use the finding threshold in `../references/findings.md`. Under
+`Scope: diff` each advisory is one line (ADR 0154). Do not lower the tier
 for a small diff or a trusted author.
 
 Dispatch `code-reviewer` with:
 
-- the integrated diff;
+- the candidate range and integrated diff (pass checkout and revisions once when the reviewer can read them locally);
 - the project's `REVIEW.md`, when there is one;
 - for a bug fix, the plan's Root-Cause Trace section (ADR 0097), which
   `code-reviewer` walks against the code;
 - a one-line goal;
-- the relevant acceptance criteria;
+- the relevant acceptance criteria with IDs, plus any explicit exclusion or approved trade-off that constrains the changed behavior;
 - the build/verify evidence needed to understand what was checked;
 - the weakened-test list, when there is one.
 
-Dispatch `blind-reviewer` with **the integrated diff and nothing else**, except
+When triggered, dispatch `blind-reviewer` with **the integrated diff and nothing else**, except
 the project's `REVIEW.md`, which describes the area rather than the change,
 and the scope line. No
 goal, no acceptance criteria, no build evidence, no ticket id in the packet
@@ -162,74 +164,22 @@ is for; this one asks only what the code does.
 Do not send any reviewer the full spec, the plan, or another reviewer's
 output.
 
-Dispatch `security-auditor` on every round, with the same packet as
-`code-reviewer`. Use `../references/reviewer-triggers.md` to decide whether
-`distributed-systems-reviewer` is also required. Give each specialist the
-project's `REVIEW.md` too. Give `distributed-systems-reviewer` the plan's
+Give each triggered specialist the code reviewer’s packet and the project's `REVIEW.md` too. Give `distributed-systems-reviewer` the plan's
 Failure Modes table as well, when the plan has one.
 
 Dispatch every reviewer at once (ADR 0133), and wait for every report before
-you continue (`AGENTS.md` §Agent orchestration). The built-in review below runs
-in this session while they work. Reviewers form judgments
+you continue (`AGENTS.md` §Agent orchestration). Reviewers form judgments
 independently; do not pass one reviewer's findings to another — least of all
 `code-reviewer`'s to `blind-reviewer`.
-
-### Built-in code review (trial)
-
-In round 1, also run Claude Code's built-in `/code-review` as one more
-reviewer (ADR 0142). It runs in this session, through the Skill tool, and
-starts its own finder and verifier agents. It is a trial: its job is to show
-whether it finds what the personas miss.
-
-- **When.** Invoke it right after you dispatch the personas, before you read
-  any of their reports, so it judges on its own. Skip it in later rounds; it
-  cannot review a fix diff alone. In Codex, or when the skill is not available,
-  record **Built-in code review: not available** and continue.
-- **Arguments.** The effort level from the depth, then the candidate branch:
-  Quick → `medium`, Standard → `high`, Deep → `xhigh`. Never pass `--fix`,
-  `--comment` or `max`.
-- **Scope.** It picks its own diff. Record the range it says it reviewed. Drop
-  any finding on a file outside the candidate diff, and say so. It may return
-  its findings through the ReportFindings tool instead of text; take them from
-  that call.
-- **Its last step.** It may offer to run `/verify` afterwards. Do not:
-  `/test` already verified this candidate.
-- **Ids and dispositions.** Number its findings `CR-#`. Give each one a
-  disposition from `../references/findings.md` §Dispositions:
-  - a correctness finding whose failure scenario is incorrect behavior, data
-    loss, a security exposure or a broken contract: BLOCKER; any other
-    correctness finding: REQUIRED;
-  - a conventions finding that quotes a broken CLAUDE.md rule: REQUIRED;
-  - reuse, simplification, efficiency and altitude findings: ADVISORY.
-
-  Under `Scope: diff`, drop its findings on code the diff does not introduce,
-  reach or make worse, and turn its ADVISORY findings into one line each.
-
-  Its verdict sets the confidence: CONFIRMED high, PLAUSIBLE medium, none low.
-- **After that,** treat `CR-#` findings like any other reviewer's. Group
-  duplicates, run the independent check (the checker is `code-reviewer`), and
-  include them in the gap sweep's list. In the SARIF, its run's driver name is
-  `code-review`.
-- **Report the trial.** Under its own heading, list the level, the range it
-  reviewed, and **Built-in overlap: <n> found only by it, <m> also found by a
-  persona, <k> persona findings it missed**, with the ids.
 
 ### Later rounds
 
 From round 2 the candidate fixes earlier findings. Review the fix, not the
 whole change again. The last reviewed commit is the `reviewedCommit` that
 `review-sarif.py latest <TICKET>` prints. Leave `docs/reviews/` out of every
-diff a reviewer gets (`git diff <sha>..HEAD -- . ':!docs/reviews'`).
+diff a reviewer gets (`git diff <sha>..HEAD -- . ':!docs/reviews' ':(exclude,glob)docs/tickets/*/*.sarif'`).
 
-- Give `code-reviewer` the diff since that commit and the earlier findings with
-  their resolutions. It does not raise a resolved finding again unless the new
-  diff brings it back.
-- Give `blind-reviewer` the diff since that commit and nothing else. Drop any of
-  its findings that repeat a resolved finding at the same location, and say so
-  in the report.
-- Run `security-auditor` again on the new diff; run
-  `distributed-systems-reviewer` again only when the new diff matches its
-  trigger.
+- Dispatch one fresh `code-reviewer` with the repair diff, named findings and previous evidence. Require it to check the original failure through its caller and any regression introduced by the repair. Apply `../references/fix-routing.md` to decide which additional reviewers and checks the repair requires. Keep the initial blind packet restrictions whenever that reviewer runs.
 - List every new ADVISORY finding as a one-line `A-#` entry, as in round 1
   (ADR 0154). Report no pre-existing finding unless the scope is `wide`.
 - Run the weakened-test guard and the ledger check on the whole candidate, as
@@ -242,14 +192,14 @@ REQUIRED or ADVISORY, as defined in
 `../references/findings.md` §Dispositions. Report it
 unchanged; change one only with a stated reason.
 
-A finding that asks for a check in a browser goes to the verifier, not to the
-owner. List it with the page, the steps and what to look for, so `/test` can
-run it before `/release`. The finding keeps its disposition until that evidence
-exists. The next step is `/test` with this report, and the review repeats on
-the same candidate, once. Only when the verifier reports the check BLOCKED (no browser tool, or its
-own attempt to serve the candidate failed) does it go to the owner.
+Under diff scope, tie each required fix to a reachable change in caller behavior,
+a protected invariant or an explicit repository requirement. Record general
+hardening as optional. Group repeated advisories by location and recommendation
+across rounds and reference the original item. Create a backlog entry only on request.
 
-`blind-reviewer` also returns two things no other reviewer produces, and both
+For a missing browser observation, name the page, steps and expected result. Route only that check to `/test` and attach its evidence under `../references/fix-routing.md`. A blocked attempt stays open with the reason and goes to the owner.
+
+When dispatched, `blind-reviewer` also returns two things no other reviewer produces, and both
 are yours to resolve because you are the only participant holding the diff
 *and* the intent:
 
@@ -286,16 +236,17 @@ followed: <rule>" as a REQUIRED finding with the id `RULE-#`.
 
 ### Independent check
 
-Before reporting, give every BLOCKER one independent check that tries to refute
-it (ADR 0092). At Standard and Deep, REQUIRED findings get the same check
-(`../references/risk-tiers.md`). Dispatch a fresh reviewer that did not raise it: `code-reviewer`
-for a `BLIND-#` finding, `blind-reviewer` for a `CODE-#` finding, and a fresh
-instance of the same specialist for a `SEC-#` or `DIST-#` finding. The packet
-holds the diff, the base-branch `REVIEW.md` files this review used, and that
-one finding (id, `file:line`, claim, failure scenario). It holds nothing from
-the other reviewers. For `blind-reviewer`, remove any `REQ-###`
-or goal wording from the finding first. Ask for one verdict with `file:line`
-evidence:
+Select findings per `../references/risk-tiers.md`. Keep each BLOCKER’s
+independent check. For a Standard or Deep REQUIRED finding, cite the existing
+candidate reproduction or conclusive code/rule evidence when it settles the
+claim. Record “established by evidence” with that citation. A disputed claim
+or an unresolved failure path still needs a fresh independent check.
+
+Group aliases and check each failure scenario once. Give a fresh checker the
+candidate range, relevant hunks, base rules and claims. Use `blind-reviewer`
+for CODE and GAP findings (withhold intent), `code-reviewer` for BLIND findings, and a
+fresh matching specialist for SEC or DIST. Batch related scenarios and record
+a verdict with evidence for each.
 
 - **CONFIRMED** — the failure scenario follows from the code. Record the
   confidence as high.
@@ -309,19 +260,16 @@ this diff. A scenario that needs realistic state is not refuted for being
 unlikely: a race, a rare but reachable path, a cold cache, a missing optional
 field, a retry after a partial failure. Answer UNSURE for those.
 
-In a later round, check only new findings.
+In a repair round, independently check new qualifying findings only. The fresh repair reviewer checks named resolutions. Skip the separate gap sweep on that route.
 
 ### Sweep for gaps
 
-At Standard and Deep, after the independent checks, dispatch one fresh
-`code-reviewer` with the integrated diff, the base-branch `REVIEW.md` files,
-and the deduplicated finding list (id, `file:line`, one-line claim). This is
-the one packet that carries other reviewers' findings. It looks only for
-defects not on the list, re-reads the diff and the functions around each hunk,
-and returns at most 8 new findings, or none. It does not re-check listed
-findings and does not pad. Number its findings `GAP-#`. A new BLOCKER, and at
-Standard and Deep a new REQUIRED finding, gets the independent check. Skip the
-sweep in later rounds.
+At Deep on the initial round, name the high-risk path that still lacks review
+evidence after independent checks. If one remains, give one fresh
+`code-reviewer` the integrated diff, base `REVIEW.md`, that question and
+the deduplicated finding list. Return up to eight new `GAP-#` findings.
+Apply the same independent-check rules to them. Otherwise record why the
+sweep was skipped. Repair rounds use §Later rounds.
 
 ### Stale instructions
 
@@ -353,6 +301,11 @@ Report, starting with one count line before anything else (ADR 0099):
 
 - `**Findings: N BLOCKER · N REQUIRED · N ADVISORY**`, adding `· N pre-existing`
   when there are any; or `**Nothing to fix.**` when every count is zero;
+- ticket-wide open BLOCKER and REQUIRED groups, with approach, round and aliases,
+  from earlier SARIF runs (when present, `review-sarif.py latest <TICKET> --all --open --blocking`) plus this round.
+  Reconcile recorded fixes against the candidate and persist supported resolutions.
+  Apply the release rules for pre-existing findings and tracked follow-ups. A declined new BLOCKER still prevents release. Use `resolve --approach <a> --round <n>` with ticket and IDs to distinguish repeated IDs. Surface that decision immediately.
+  “Nothing to fix” requires an empty current round and no unresolved release finding;
 - the scope: `Scope: diff` or `Scope: wide`;
 - the review round, and for a later round the commit it was reviewed from;
 - candidate branch/diff scope;
@@ -371,9 +324,7 @@ Report, starting with one count line before anything else (ADR 0099):
   **Ledger: Not verified**;
 - the independent-check verdict of every checked finding, with its evidence;
 - the gap sweep: the `GAP-#` findings, **Gap sweep: none found**, or
-  **Gap sweep: not run** with the depth that skipped it;
-- the built-in code review trial: its level, its range and the
-  **Built-in overlap** line, or **Built-in code review: not available**;
+  **Gap sweep: not run** with the reason it was skipped;
 - all findings with canonical disposition, each tagged with the `REQ-###` it
   bears on when it bears on one, in the form below;
 - **requirement evidence**: one line per `REQ-###` in the spec — the change that
@@ -394,7 +345,7 @@ Write the findings so the owner can act on them without the code open:
   the one-line ADVISORY findings last, under **Advisory (optional, one line
   each)**, in every round,
   numbered `A-1`, `A-2` within this report so the owner can name one.
-  Merge lines that point at the same `file:line`.
+  Group only genuine duplicates. Two distinct findings on the same line each get an entry. Reconcile the report with every dispatched reviewer before saving it. Show which advisories the owner selected for this repair or for a follow-up ticket. Keep undecided items visible in the handoff.
 - Put the findings the spec answers, or that restate the owner's request, in
   one line: `Answered: CODE-4, BLIND-2 (REQ-003, DEC-005)`.
 
@@ -423,15 +374,13 @@ first, and reuse one when it fits:
 python3 ~/.claude/skills/code-review-and-quality/scripts/review-noise.py --classes
 ```
 
-Commit `docs/reviews/<TICKET>.sarif`, with this round's ledger and spec changes,
+Commit `docs/tickets/<TICKET>/<TICKET>.sarif`, with this round's ledger and spec changes,
 in one docs-only commit: `review: <TICKET> round <n> findings`
 (`../references/ticket-ledger.md`, **Commits**). Its `reviewedCommit` is the commit before this one (ADR 0120). Give
 its path in the report. The markdown report stays the gate artifact; the SARIF file is a copy
 of its findings for tools.
 
-Then stop. The next stage is `/release`, also when this round recorded
+Record the next command in the review handoff. Send open required repairs to `/build <TICKET>`, outstanding observations to targeted VERIFY, and a converged candidate to `/release`, including when this round recorded
 `PASS (fix diff)` (§2, ADR 0153).
 
-Any candidate change after REVIEW invalidates the review. A production fix
-returns to `/build`, then `/review`; `/test` on the fix diff runs between them
-only when the owner asks (ADR 0154).
+After REVIEW, reconcile candidate changes under `../references/fix-routing.md`. A production fix returns to BUILD and follows its repair route.

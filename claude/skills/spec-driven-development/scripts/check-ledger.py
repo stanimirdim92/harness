@@ -28,8 +28,8 @@ Warnings:
 
 Usage:
     check-ledger.py LD-123 [--ship] [--base origin/main]
-Run from the project root. It reads docs/specs/LD-123-SPEC.md and
-docs/tasks/LD-123-{plan,todo,open}.md; a missing plan, todo or open file is
+Run from the project root. It reads docs/tickets/LD-123/LD-123-SPEC.md and
+docs/tickets/LD-123/LD-123-{plan,todo,open}.md; a missing plan, todo or open file is
 treated as empty.
 """
 import argparse
@@ -37,6 +37,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'references'))
+from ticket_paths import ticket_file
 
 SPEC_ID = re.compile(r'^###\s+(?:Requirement:\s+)?((?:REQ|DEC)-\d{3})\b', re.M)
 DEC_HEADING = re.compile(r'^###\s+(DEC-\d{3})\b.*$', re.M)
@@ -165,7 +168,7 @@ def git(*args):
 def branch_commits(ticket, base):
     """The ticket's commits in base..HEAD (named in the subject or a Refs:
     trailer) that change more than its own docs and review file, with their task id."""
-    ours = (f'docs/specs/{ticket}-', f'docs/tasks/{ticket}-', f'docs/reviews/{ticket}.sarif')
+    ours = (f'docs/tickets/{ticket}/', f'docs/specs/{ticket}-', f'docs/tasks/{ticket}-', f'docs/reviews/{ticket}.sarif')
     out = []
     for row in git('log', '--format=%H%x1f%s%x1f%(trailers:key=Task,valueonly,separator=%x2C)'
                    '%x1f%(trailers:key=Refs,valueonly,separator=%x2C)', f'{base}..HEAD').splitlines():
@@ -187,8 +190,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     t = args.ticket
-    paths = {'spec': Path(f'docs/specs/{t}-SPEC.md'), 'plan': Path(f'docs/tasks/{t}-plan.md'),
-             'todo': Path(f'docs/tasks/{t}-todo.md'), 'open': Path(f'docs/tasks/{t}-open.md')}
+    paths = {'spec': ticket_file(t, '-SPEC.md', 'specs'), 'plan': ticket_file(t, '-plan.md', 'tasks'),
+             'todo': ticket_file(t, '-todo.md', 'tasks'), 'open': ticket_file(t, '-open.md', 'tasks')}
     read = lambda p: p.read_text(encoding='utf-8') if p.exists() else None
     spec = read(paths['spec'])
     if spec is None:

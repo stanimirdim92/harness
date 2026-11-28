@@ -1,14 +1,16 @@
 ---
-description: Independently verify built work by running it like an engineer, for every production change
+description: Independently verify built work by running it like a QA engineer, for every production change
 argument-hint: "[task number(s), ticket, commit range, or feature description]"
 ---
 
 `/test` is the independent **VERIFY** gate after `/build`.
 
-First check the candidate against `../references/verification-triggers.md`.
+For a repair or missing observation, first select its route in `../references/fix-routing.md`. An observation request runs just the named check and returns the result to the existing review. For initial verification check the candidate against `../references/verification-triggers.md`.
 When it is exempt, return **VERIFY NOT REQUIRED** with the exemption and
 `/build`'s evidence, and dispatch nobody. When the user asks for full
 verification of an exempt change, run it.
+
+Before returning any terminal result, save the complete report as `test` per `../references/target-selection.md` §Gate handoffs. This applies to every exit, including blocked and repair paths.
 
 ## 1. Resolve scope
 
@@ -16,8 +18,7 @@ Resolve the target per `../references/target-selection.md`, and announce it ("Us
 
 Read the selected spec/plan and authoritative task packets from disk or the
 plan's designated tracker. Require BUILD's complete message from one of the
-valid sources in `../references/target-selection.md` §Gate handoffs. A fresh
-session is valid when the user supplies that message. Check every
+valid sources in `../references/target-selection.md` §Gate handoffs. After `/clear`, read the saved BUILD handoff. Check every
 identity claim against git and available run evidence, not just its completion
 label.
 
@@ -64,20 +65,24 @@ main context. Detailed inspection belongs to the verifier.
 If the candidate or intended scope still cannot be determined after target
 selection, return **VERIFY BLOCKED** rather than guessing.
 
-## 2. Dispatch one test-engineer
+## 2. Verify the gaps in BUILD evidence
 
-Send `test-engineer` a bounded packet containing:
+For each criterion, match BUILD’s candidate, entry point, inputs and observed
+outcome. Credit matching evidence with its source. A suite pass alone proves
+only the suite result. If every criterion and mandatory check is covered,
+return VERIFY PASS directly.
 
-- the ticket key, for the `Refs:` trailer of a test-only commit;
-- candidate identity, baseline tree changes, and selected scope;
-- the tasks BUILD handed on to `/test` (§1);
-- the Risk · Depth line from §1, always (`../references/risk-tiers.md`);
-- at Deep, the `suite-scope.py` output, verbatim;
-- acceptance criteria;
-- implemented behavior;
-- relevant regression risks;
-- tests/commands already run;
-- pointers to the changed code/tests when useful.
+Dispatch one verifier for the remaining questions. Each requested run names
+the missing observation or the reason independence is required. High-risk
+boundaries, Deep, protected paths and owner-requested independent checks need
+an independent probe. Preserve required browser, mutation and suite evidence.
+Shared-runtime isolation requires the normal parallel suite on this candidate;
+credit a matching recorded run.
+
+Include the ticket key for `Refs:`, candidate and baseline tree changes,
+scope, Risk · Depth, uncovered criteria, implemented behavior, regression
+risks, handed-on tasks, and pointers to changed code and accepted runs.
+At Deep include verbatim `suite-scope.py` output.
 
 The verifier runs in an isolated worktree branched from HEAD, so a declared
 uncommitted BUILD diff is not in its checkout. Before dispatch, have that diff
@@ -128,13 +133,16 @@ Its packet carries the usual §2 fields, plus:
 
 - the previous VERIFY report;
 - the diff since the verified commit;
-- the full requirement list, not only the changed ones.
+- affected requirement IDs and prior evidence for unaffected criteria.
 
-A candidate that comes from `/build <TICKET> review fixes` goes to `/review`
-without `/test` (ADR 0154). When the owner asks for `/test` on it before that
-`/review` round, it gets a fix-diff run (ADR 0147). The verifier
+For a fix-diff run required by `../references/fix-routing.md` or requested by the owner, the verifier
 re-runs every check that diff can affect and probes the conditions it adds or
-changes. It does not run the full suite, at any depth. The packet says
+changes when they affect a requirement or a concrete regression risk. Use focused
+checks except when the fix changes suite-wide test infrastructure (such as
+`tests/Pest.php` or shared runtime isolation). In that case require one full run
+on this candidate, with normal worker concurrency for an isolation change.
+Reuse matching executed evidence. Three edited files passing alone cannot
+verify a cross-worker race. The packet says
 `Scope: fix diff`. Report **VERIFY PASS (fix diff)**.
 
 A `/review` result that records `PASS (fix diff)` or `NOT RUN (fix round)`
@@ -143,7 +151,7 @@ and no open BLOCKER or REQUIRED finding goes to `/release`, not to `/test`
 
 The fresh verifier re-runs every check the diff can affect, not only the
 changed lines. At Deep, a full run executes the full suite again only when
-`suite-scope.py` from the last full run says so; a fix-diff run never does. A check the diff cannot
+`suite-scope.py` from the last full run says so; a fix-diff run uses the shared-test-infrastructure exception above. A check the diff cannot
 affect keeps its earlier evidence, cited with the verified commit. When unsure
 whether the diff can affect a check, re-run it.
 
@@ -187,12 +195,11 @@ to be committed.
 
 Before issuing PASS, reconcile the final tree with the recorded candidate:
 only the declared, verified test-only changes may have been introduced.
-Confirm the agent supplied executed evidence per requirement, not merely
+Confirm the cited BUILD or verifier run supplied executed evidence per requirement, not merely
 recommended tests. Each changed surface needs a runtime line: what was run,
 against what, and what was observed. A green suite with no runtime line is
-not a PASS; it is BLOCKED with the missing run named. Confirm its mutation probes (`test-engineer` §6): every
-production file is restored, and every surviving mutant has a new test that
-kills it or a stated reason why no test can. Missing in-scope evidence cannot be labeled an intentional
+not a PASS; it is BLOCKED with the missing run named. When required by depth, confirm the mutation probes (`test-engineer` §6): every
+production file is restored, and each survivor has a regression for its observable gap or evidence that it is equivalent or outside the affected behavior. Reuse existing tests. A no-target result names the changed paths and explains why no meaningful probe applies. Missing in-scope evidence cannot be labeled an intentional
 coverage exclusion; obtain it or report why verification is blocked.
 
 Report acceptance criteria verified **per `REQ-###`** — one line per
@@ -228,4 +235,4 @@ Report the blocker, checks completed, and the smallest action needed to unblock.
 A production-code fix invalidates the previous VERIFY result and must go back
 through `/build`.
 
-After VERIFY PASS or VERIFY NOT REQUIRED, the next stage is `/review`.
+After VERIFY PASS or VERIFY NOT REQUIRED, route to `/review`. For an evidence-only request return the result to the existing round.

@@ -10,7 +10,7 @@ read it whole. The other output contracts are catalogued in
 | Disposition | Means | `/release` resolves it by | SARIF level |
 |---|---|---|---|
 | BLOCKER | Incorrect behavior, data loss, a security exposure, or a broken contract | a fix; a suspected (low-confidence) one also by recorded refuting evidence | `error` |
-| REQUIRED | A defect to fix before merge: an unhandled path, a missing test, a weak contract | a fix, refuting evidence, accepted risk, or a deferral with a reason | `warning` |
+| REQUIRED | A reachable regression, unmet acceptance criterion, or breach of a mandatory repository rule | a fix, refuting evidence, accepted risk, or a deferral with a reason | `warning` |
 | ADVISORY | An optional improvement | nothing; it never blocks | `note` |
 
 `blind-reviewer` also returns intent-dependent findings with no disposition
@@ -19,7 +19,7 @@ only definition: personas, `/review` and `/release` point here.
 
 **Failure scenario.** Every BLOCKER and REQUIRED finding names one: the
 input, state or timing, and the wrong result it produces. A claim with no
-nameable failure scenario is ADVISORY at most, or goes under Not verified. The
+nameable failure scenario is ADVISORY at most, or goes under Not verified. For a mandatory rule, cite the base-revision rule, offending hunk and violated invariant. Missing tests qualify when a specific required behavior lacks evidence. Preferences and speculative improvements stay optional. The
 independent check in `/review` tests this scenario.
 
 ## Scope
@@ -32,8 +32,8 @@ makes worse. Do not search code the diff does not touch; read it only as
 evidence. Report:
 
 - BLOCKER and REQUIRED findings, in full, with their ids;
-- every ADVISORY finding, in every round, as one line: `file:line` and one
-  sentence with the recommended action. They get no id, no confidence, no
+- every distinct in-scope ADVISORY finding, including low-priority or uncertain improvements, each on one line: `file:line` and one
+  sentence with the recommended action and any material uncertainty. Give each a report-local A-number. They need no SARIF id, confidence field,
   independent check and no SARIF result. Fixing one is optional: `/build`
   fixes it only when the owner names it, and none blocks `/release`;
 - no pre-existing finding.
@@ -53,14 +53,14 @@ then it is not pre-existing (ADR 0090).
 ## Review SARIF
 
 `/review` also writes its findings as SARIF 2.1.0 (OASIS), in one file per
-ticket: `docs/reviews/<TICKET>.sarif` (ADR 0145). Each round appends one run
+ticket: `docs/tickets/<TICKET>/<TICKET>.sarif` (ADR 0145). Each round appends one run
 per reviewer; the disposition decides `level` (§Dispositions). Every run
 carries `round`, `approach`, `reviewedCommit` and `closing` in its
 `properties`. A round counts toward the round-4 stop when it is not a closing
-round and belongs to the current approach, the highest one in the file. The
+round. Count across all approaches. The approach labels a design revision. The
 stats scripts count the non-closing rounds of every approach. Read and write
 the file with `review-sarif.py`; never load it whole. `latest --all --open`
-lists the open findings of every round:
+lists the open findings of every round. Add `--blocking` to select BLOCKER and REQUIRED. Check pre-existing follow-up status under the release rules. Example SARIF:
 
 ```json
 {

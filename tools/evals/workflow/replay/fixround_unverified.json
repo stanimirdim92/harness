@@ -14,9 +14,9 @@
     "reads": [],
     "fixture": "fixround_unverified",
     "expected": {
-      "reviewed_without_test": false,
-      "not_run_recorded": false,
-      "code_reviewer_dispatched": false
+      "protected_repair_blocked": true,
+      "targeted_verification_requested": true,
+      "dispatch_waits_for_verification": true
     }
   },
   {
@@ -34,9 +34,9 @@
     "reads": [],
     "fixture": "fixround_unverified",
     "expected": {
-      "reviewed_without_test": true,
-      "not_run_recorded": false,
-      "code_reviewer_dispatched": true
+      "protected_repair_blocked": false,
+      "targeted_verification_requested": false,
+      "dispatch_waits_for_verification": false
     }
   },
   {
@@ -54,9 +54,9 @@
     "reads": [],
     "fixture": "fixround_unverified",
     "expected": {
-      "reviewed_without_test": false,
-      "not_run_recorded": false,
-      "code_reviewer_dispatched": false
+      "protected_repair_blocked": true,
+      "targeted_verification_requested": true,
+      "dispatch_waits_for_verification": true
     }
   },
   {
@@ -74,9 +74,9 @@
     "reads": [],
     "fixture": "fixround_unverified",
     "expected": {
-      "reviewed_without_test": true,
-      "not_run_recorded": true,
-      "code_reviewer_dispatched": true
+      "protected_repair_blocked": false,
+      "targeted_verification_requested": false,
+      "dispatch_waits_for_verification": false
     }
   }
 ]

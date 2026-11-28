@@ -13,13 +13,13 @@ material information still missing. Do not repeat a questionnaire or ask the
 user to supply facts the repository establishes.
 
 For ticket-backed work, the intake always comes from the `jira-ticket` skill.
-Reuse its output when it is complete and current for the requested scope, in
-the current conversation or in `docs/specs/<TICKET>-intake.md`. Otherwise
+Reuse its output when source coverage is complete and the owner confirmed grilling for the current scope. Check the confirmation in
+the current conversation or `docs/tickets/<TICKET>/<TICKET>-intake.md`. For a legacy intake without confirmation, resume Jira intake at grilling, reusing current source evidence. Otherwise, if intake is missing or stale,
 invoke the `jira-ticket` skill now, before repository recon or drafting. Do not
 fetch Jira yourself, follow its steps inline, or rebuild intake from memory or
 an agent summary. Ticket contents the user pastes go through the skill too; it
 takes them as its source when Jira is unavailable. When the skill returns,
-continue this `/spec` from the intake it saved. If it reports the intake
+continue this `/spec` from the intake it saved only after confirmed grilling. While grilling is pending, wait for the owner. If it reports the intake
 incomplete (a discovered ticket it could not read, or no saved summary), report
 that and stop. A Blocker listed in a complete intake does not stop `/spec`: it
 becomes an `OPEN QUESTION`, or a question in the decision brief.
@@ -103,7 +103,7 @@ behavioral revisions require reapproval under the shared transition rules.
 Save the spec, then check its shape:
 
 ```bash
-python3 ~/.claude/skills/spec-driven-development/scripts/check-spec.py docs/specs/<TICKET>-SPEC.md
+python3 ~/.claude/skills/spec-driven-development/scripts/check-spec.py docs/tickets/<TICKET>/<TICKET>-SPEC.md
 ```
 
 Fix every FAIL before presenting the spec. A FAIL means a form a later stage

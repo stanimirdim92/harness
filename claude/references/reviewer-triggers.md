@@ -1,18 +1,14 @@
 # Reviewer trigger matrix
 
-Single source of truth for `/review` specialist dispatch.
+Initial panel and specialist responsibilities. For subsequent repairs use `fix-routing.md` and match these responsibilities to the repair diff.
 
 - **`code-reviewer`** — always.
-- **`blind-reviewer`** — always. The same diff read with no intent at all; see
-  the packet rule below, which is what makes it a second opinion rather than a
-  second copy.
-- **`security-auditor`** — always, on every review round (ADR 0102). It
-  goes deepest where the diff changes a security boundary:
+- **`blind-reviewer`** — for incompatible contract changes, data migrations, or an explicitly requested blind pass. Send only the diff, scope and trusted repository rules.
+- **`security-auditor`** — when the diff changes a trust boundary:
   authentication/authorization, permissions, tenant isolation,
   secrets/credentials, cryptography, untrusted-input handling, sensitive data
   exposure, dependency/supply-chain trust, or security-sensitive infrastructure
-  / third-party integration behavior. On a diff that touches none of these, it
-  says so in one line and stops.
+  / third-party integration behavior.
 - **`distributed-systems-reviewer`** — only when the diff materially changes
   distributed failure semantics. These are retries, idempotency, ordering,
   delivery guarantees, concurrency, timeout/failover behavior, queue
@@ -20,7 +16,7 @@ Single source of truth for `/review` specialist dispatch.
   a process/network boundary.
 
 A change that touches a path in the project's "Always a person" list
-(`always-person.py`, ADR 0096) runs `distributed-systems-reviewer` too,
+(`always-person.py`, ADR 0096) runs all four reviewers,
 whatever the diff's content.
 
 A generic config edit, ordinary HTTP call, existing worker touch, or third-party

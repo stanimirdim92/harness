@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count how review findings ended, per reviewer, from the review SARIF files.
 
-/review appends each round to one SARIF file per ticket, docs/reviews/<TICKET>.sarif
+/review appends each round to one SARIF file per ticket, docs/tickets/<TICKET>/<TICKET>.sarif
 (ADR 0145; older tickets have one file per round, ADR 0120), and /release writes each finding's resolution into it (ADR 0093). A finding that
 ends `fixed` was worth raising. One that ends `refuted` was noise: the code was
 already right. `answered` is a question the approved spec already answers, or
@@ -179,6 +179,9 @@ def main(argv=None):
     files = sorted(directory.glob(f'{args.ticket}-*.sarif') if args.ticket else directory.glob('*.sarif'))
     if args.ticket and (directory / f'{args.ticket}.sarif').exists():
         files.append(directory / f'{args.ticket}.sarif')
+    if args.dir is None:
+        files.extend(path for path in (directory.parent / 'tickets').glob('*/*.sarif')
+                     if not args.ticket or path.parent.name == args.ticket)
     if not files:
         print(f'review-noise: no review files in {directory}', file=sys.stderr)
         return 1

@@ -55,9 +55,9 @@ class AlwaysPerson(unittest.TestCase):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text)
 
-    def run_script(self):
+    def run_script(self, *args):
         with redirect_stdout(io.StringIO()) as out:
-            rc = ap.main(['--base', 'main'])
+            rc = ap.main(['--base', 'main', *args])
         return rc, out.getvalue()
 
     def commit(self, *files):
@@ -112,6 +112,16 @@ class AlwaysPerson(unittest.TestCase):
         rc, out = self.run_script()
         self.assertEqual(rc, 1)
         self.assertIn('auth.py', out)
+
+    def test_fix_scope_uses_only_new_paths_but_reads_rules_from_main(self):
+        self.commit('database/migrations/initial.php', 'REVIEW.md')
+        self.git('tag', 'reviewed')
+        self.commit('test.py')
+        self.assertEqual(self.run_script('--since', 'reviewed')[0], 0)
+        self.assertEqual(self.run_script()[0], 1)
+        self.commit('database/migrations/fix.php')
+        self.assertEqual(self.run_script('--since', 'reviewed')[0], 1)
+        self.assertEqual(self.run_script('--since', 'missing')[0], 2)
 
     def test_no_list(self):
         self.assertEqual(ap.globs_in('# REVIEW.md\n\n## Cap the nits\n'), [])

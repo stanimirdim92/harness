@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One review SARIF file per ticket: docs/reviews/<TICKET>.sarif (ADR 0145).
+"""One review SARIF file per ticket: docs/tickets/<TICKET>/<TICKET>.sarif (ADR 0145).
 
 Each /review round appends its runs. Every run carries properties.round,
 properties.approach, properties.reviewedCommit and properties.closing.
@@ -10,8 +10,7 @@ properties.approach, properties.reviewedCommit and properties.closing.
     review-sarif.py resolve TICKET ID=RESOLUTION... [--round N]
     review-sarif.py merge TICKET                      # fold old <TICKET>-<sha>.sarif files in
 
-A round counts toward the round-4 stop when it is not a closing round and
-belongs to the current approach. The current approach is the highest one in
+A round counts toward the round-4 stop when it is not a closing round across all approaches. The current approach is the highest one in
 the file. Old per-round files must be merged first; every command except
 merge refuses to run while they exist.
 """
@@ -22,14 +21,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'references'))
+from ticket_paths import review_directory
+
 RESOLUTIONS = ('open', 'fixed', 'refuted', 'answered', 'accepted', 'deferred', 'follow-up', 'declined')
 
 
-def review_dir():
+def review_dir(ticket):
     out = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
     if out.returncode:
         raise SystemExit('review-sarif: not in a git repository; pass --dir')
-    return Path(out.stdout.strip()) / 'docs' / 'reviews'
+    return review_directory(ticket, Path(out.stdout.strip()))
 
 
 def old_files(directory, ticket):
@@ -75,10 +77,10 @@ def next_round(data, new_approach=False):
     """(approach, round label, rounds that count toward the stop including this one)."""
     rs = rounds(data)
     approach = max((a for a, *_ in rs), default=1)
+    counted = len({(a, r) for a, r, closing, _ in rs if not closing})
     if new_approach and rs:
-        return approach + 1, 1, 1
+        return approach + 1, 1, counted + 1
     mine = [r for a, r, _, _ in rs if a == approach]
-    counted = len({r for a, r, closing, _ in rs if a == approach and not closing})
     return approach, max(mine, default=0) + 1, counted + 1
 
 
@@ -137,11 +139,11 @@ def cmd_latest(args, directory):
     for k in keys:
         approach, rnd, closing, commit = k
         print(f'approach={approach} round={rnd} closing={str(closing).lower()} reviewedCommit={commit}')
-        print_findings(data, k, args.open)
+        print_findings(data, k, args.open, args.blocking)
     return 0
 
 
-def print_findings(data, key, only_open):
+def print_findings(data, key, only_open, blocking=False):
     for run in data['runs']:
         if not in_round(run, key):
             continue
@@ -150,7 +152,9 @@ def print_findings(data, key, only_open):
             res = p.get('resolution', 'open')
             if only_open and res != 'open':
                 continue
-            loc = r.get('locations', [{}])[0].get('physicalLocation', {})
+            if blocking and p.get('disposition') not in ('BLOCKER', 'REQUIRED'):
+                continue
+            loc = (r.get('locations') or [{}])[0].get('physicalLocation', {})
             where = loc.get('artifactLocation', {}).get('uri', '')
             if loc.get('region', {}).get('startLine'):
                 where += f":{loc['region']['startLine']}"
@@ -163,19 +167,27 @@ def cmd_resolve(args, directory):
     refuse_old(directory, args.ticket)
     path = directory / f'{args.ticket}.sarif'
     data = load(path)
+    if args.evidence and (args.approach is None or args.round is None or len(args.pairs) != 1):
+        raise SystemExit('review-sarif: evidence needs one finding, --approach and --round')
     for pair in args.pairs:
         rid, _, res = pair.partition('=')
         if res not in RESOLUTIONS:
             raise SystemExit(f'review-sarif: {pair}: resolution must be one of {", ".join(RESOLUTIONS)}')
         hits = [(run, r) for run in data['runs'] for r in run.get('results', []) if r.get('ruleId') == rid
-                and (args.round is None or run.get('properties', {}).get('round') == args.round)]
+                and (args.round is None or run.get('properties', {}).get('round') == args.round)
+                and (args.approach is None or run.get('properties', {}).get('approach', 1) == args.approach)]
         if not hits:
             raise SystemExit(f'review-sarif: {rid} not found' + (f' in round {args.round}' if args.round else ''))
         last = max(hits, key=lambda h: data['runs'].index(h[0]))[0]
         key = next(k for k in rounds(data) if in_round(last, k))
         for run, r in hits:
             if in_round(run, key):
-                r.setdefault('properties', {})['resolution'] = res
+                properties = r.setdefault('properties', {})
+                properties['resolution'] = res
+                if args.evidence:
+                    history = properties.setdefault('resolutionEvidence', [])
+                    if args.evidence not in history:
+                        history.append(args.evidence)
         print(f'{rid}: {res} (approach {key[0]}, round {key[1]})')
     save(path, data)
     return 0
@@ -230,13 +242,16 @@ def main(argv=None):
     p.add_argument('--commit', required=True); p.add_argument('--closing', action='store_true')
     p.add_argument('--new-approach', action='store_true')
     p = sub.add_parser('latest'); p.add_argument('ticket'); p.add_argument('--open', action='store_true')
+    p.add_argument('--blocking', action='store_true', help='show BLOCKER and REQUIRED findings only')
     group = p.add_mutually_exclusive_group()
     group.add_argument('--round', type=int); group.add_argument('--all', action='store_true')
     p = sub.add_parser('resolve'); p.add_argument('ticket'); p.add_argument('pairs', nargs='+')
     p.add_argument('--round', type=int)
+    p.add_argument('--approach', type=int)
+    p.add_argument('--evidence', help='candidate revision, check and observed result for this finding')
     p = sub.add_parser('merge'); p.add_argument('ticket')
     args = parser.parse_args(argv)
-    directory = args.dir or review_dir()
+    directory = args.dir or review_dir(args.ticket)
     return {'round': cmd_round, 'add': cmd_add, 'latest': cmd_latest,
             'resolve': cmd_resolve, 'merge': cmd_merge}[args.cmd](args, directory)
 

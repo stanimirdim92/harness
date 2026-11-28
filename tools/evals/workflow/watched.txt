@@ -8,6 +8,7 @@ claude/commands/review.md
 claude/commands/spec.md
 claude/commands/test.md
 claude/references/findings.md
+claude/references/fix-routing.md
 claude/references/plan-quality-gates.md
 claude/references/repository-precedent.md
 claude/references/reviewer-triggers.md
@@ -25,3 +26,4 @@ claude/skills/executor-development-discipline/SKILL.md
 claude/skills/jira-ticket/SKILL.md
 claude/skills/planning-and-task-breakdown/SKILL.md
 claude/skills/spec-driven-development/SKILL.md
+claude/skills/ticket-grilling/SKILL.md

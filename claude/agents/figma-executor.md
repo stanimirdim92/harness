@@ -133,7 +133,7 @@ A stop condition the plan pre-authorizes in a `TD-###` is not a stop: follow
 the recorded answer and cite the TD in the report. Any other stop condition
 stays a stop.
 
-Do not re-check a blocker the plan or `docs/tasks/<TICKET>-open.md` already
+Do not re-check a blocker the plan or `docs/tickets/<TICKET>/<TICKET>-open.md` already
 records. Cite it and report it.
 
 Do not blind-retry an unchanged failure.

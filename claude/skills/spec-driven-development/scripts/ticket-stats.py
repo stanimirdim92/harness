@@ -7,10 +7,10 @@ from what the pipeline already records, and prints the row for the
 "Per ticket" table in the harness's observation-log.md:
 
 - decisions: `### DEC-###` headings in the spec, each one a choice a person made;
-- open items: `OPEN-###` ids in docs/tasks/<TICKET>-open.md, raised after the plan;
+- open items: `OPEN-###` ids in docs/tickets/<TICKET>/<TICKET>-open.md, raised after the plan;
 - approvals: commits that set an `Approved at:` line in the spec or plan,
   so a reapproval counts again;
-- review rounds: the non-closing rounds in docs/reviews/<TICKET>.sarif, or the
+- review rounds: the non-closing rounds in docs/tickets/<TICKET>/<TICKET>.sarif, or the
   ticket's old per-round files (ADR 0145);
 - findings: how review findings ended (fixed, refuted, other).
 
@@ -70,6 +70,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'references'))
+from ticket_paths import ticket_file, review_directory
+
 PRICES = Path(__file__).resolve().with_name('model-prices.json')
 IDLE_CAP_MIN = 30
 # Prompts the harness writes into the user turn, not a person.
@@ -88,9 +91,9 @@ def git(*args):
 
 
 def stats(ticket, review_dir):
-    spec = Path(f'docs/specs/{ticket}-SPEC.md')
-    plan = Path(f'docs/tasks/{ticket}-plan.md')
-    open_items = Path(f'docs/tasks/{ticket}-open.md')
+    spec = ticket_file(ticket, '-SPEC.md', 'specs')
+    plan = ticket_file(ticket, '-plan.md', 'tasks')
+    open_items = ticket_file(ticket, '-open.md', 'tasks')
     text = spec.read_text()
     found = {
         'ticket': ticket,
@@ -98,6 +101,7 @@ def stats(ticket, review_dir):
         'open_items': len(set(re.findall(r'\bOPEN-\d{3}\b', open_items.read_text()))) if open_items.exists() else 0,
     }
     paths = [str(p) for p in (spec, plan) if p.exists()]
+    paths += [f'docs/specs/{ticket}-SPEC.md', f'docs/tasks/{ticket}-plan.md']
     _, out = git('log', '--format=%H', r'-G^Approved at:\s*[0-9]', '--', *paths)
     found['approvals'] = len(out.split())
     rounds, endings = 0, {'fixed': 0, 'refuted': 0, 'other': 0}
@@ -420,11 +424,11 @@ def main(argv=None):
     if rc:
         print('ticket-stats: not in a git repository', file=sys.stderr)
         return 2
-    if not Path(f'docs/specs/{args.ticket}-SPEC.md').exists():
-        print(f'ticket-stats: no docs/specs/{args.ticket}-SPEC.md', file=sys.stderr)
+    if not ticket_file(args.ticket, '-SPEC.md', 'specs').exists():
+        print(f'ticket-stats: missing spec for {args.ticket}', file=sys.stderr)
         return 1
     common = Path(common.strip())
-    s = stats(args.ticket, args.review_dir or Path('docs/reviews'))
+    s = stats(args.ticket, args.review_dir or review_directory(args.ticket))
     s['spend'] = spend(args.ticket, common.parent, args.projects_dir, args.idle_cap, extra_min=args.extra)
     if args.json:
         print(json.dumps(s, indent=2))

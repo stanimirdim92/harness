@@ -1,6 +1,6 @@
 ---
 description: Dispatch implementation for one or more planned tasks by workstream
-argument-hint: "[task number(s) from docs/tasks/[TICKET]-todo.md, a description naming planned task(s), <TICKET> review fixes, or <TICKET> verify fixes]"
+argument-hint: "[ticket, planned task(s), or ticket verify fixes]"
 ---
 
 Dispatch `executor` agents for implementation.
@@ -8,14 +8,23 @@ Dispatch `executor` agents for implementation.
 `/build` owns orchestration and integration. The executor owns implementation
 discipline, tests, verification, and scoped local commits.
 
+Before returning any terminal result, save the complete report as `build` per `../references/target-selection.md` §Gate handoffs. This applies to every exit, including blocked and repair paths.
+
 ## 1. Resolve scope before dispatch
 
 Resolve the target per `../references/target-selection.md`, and announce it ("Using: <target>") before anything else.
 
+For a bare ticket key, read the latest REVIEW handoff for this worktree under `../references/target-selection.md` §Gate handoffs before selecting planned tasks.
+
+- With no review history, continue the approved plan. An explicit task selection or explicit repair mode still selects that path.
+- When a completed ticket review matches the candidate, reconcile its next step with all open ticket findings. If the next step is BUILD, enter §Review fixes for the eligible BLOCKER and REQUIRED repairs. Announce the IDs. A bare ticket selects no advisory. The round limit and owner decisions still apply.
+- When that review requires only an observation or is ready for release, report the pending command and stop. Preserve the existing BUILD handoff on this no-op. If an already-completed repair BUILD matches HEAD, repeat its recorded next step instead of fixing the same IDs again.
+- With a blocked or stale review, missing handoff for recorded findings, or conflicting candidate or route, report what needs reconciliation before dispatch. For a partial repair use the resume checks in §Review fixes. An explicitly approved new plan superseding an old review follows the planned-task path.
+
 Read the selected plan's header, task index, dependencies/checkpoints, and
 Verification Strategy. Resolve full task packets from its designated local
 todo or external tracker, honoring project artifact locations; default to
-`docs/tasks/[TICKET]-todo.md` only when no alternative is designated. If the
+`docs/tickets/[TICKET]/[TICKET]-todo.md` only when no alternative is designated. If the
 authoritative packets cannot be read, report the missing source and stop;
 do not reconstruct them from summaries or a stale local copy.
 
@@ -343,20 +352,22 @@ Do not dispatch independent verifiers or reviewers here. The next stage is
 ## Review fixes
 
 `/build <TICKET> review fixes` fixes what the last `/review` found, instead of
-planned tasks (ADR 0108). It is how a finding goes back to `/build`.
+planned tasks (ADR 0108). This explicit spelling remains an alias for the repair path selected by a bare ticket.
 The plan checks in §1 still apply; task resume does not.
 
 1. Run `review-sarif.py latest <TICKET> --open` (`/review` §1). It prints the
-   newest round's `reviewedCommit` and its open findings. After that commit,
-   HEAD may add only commits that touch `docs/reviews/<TICKET>.sarif` or
-   `docs/tasks/<TICKET>-open.md` (`git diff --name-only <sha> HEAD`). Any
+   newest round's `reviewedCommit`. Before every fix dispatch, run
+   `latest <TICKET> --all --open --blocking`. Show the oldest open release blocker (or none), its approach, round and consequence. Inspect every intervening commit against the review handoff. Allow the ticket's SARIF and open ledger, its recorded editorial spec correction and the matching pin-only plan update after the §1 pin check. Any
    other change means the candidate changed after the review: review it again
    first, never fix it blind. After a BUILD BLOCKED fix run, a rerun also
    accepts that run's fix commits (each `Task:` trailer names finding ids)
    and leaves out the findings they name. Run `review-sarif.py round <TICKET>`. When it
-   prints `counted=4`, stop and report that the approach needs the user
-   (ADR 0089).
-2. The scope is every finding still `open` that is BLOCKER or REQUIRED and not
+   reports a fourth or later ticket round, reconcile open findings across all rounds
+   with `latest <TICKET> --all --open --blocking`. Show the oldest unresolved blocker,
+   including the release consequence of declining it. Continue only on a named fix
+   or changed design the owner selected with those findings visible. Verify that fix
+   in a scoped review. An approach label alone never authorizes another cycle.
+2. At the ticket-wide stop, dispatch only the owner-selected repair. Keep the other unresolved findings visible for release. Before that stop, include unresolved release findings from earlier rounds. The scope is every finding still `open` that is BLOCKER or REQUIRED and not
    pre-existing (`baselineState` is not `unchanged`), plus any ADVISORY the user
    named: a SARIF id, or an `A-#` line from the review report, which the packet
    carries verbatim. Nothing else: no refactor, no plan task, no other finding.
@@ -364,34 +375,30 @@ The plan checks in §1 still apply; task resume does not.
    first: its fix changes behavior outside the ticket and gives the next round
    new code to review. Include it only when the user confirms after that
    warning.
+   When a prior fix causes a new finding, check whether removing its mechanism
+   satisfies the approved behavior. Choose the smallest fix that covers the failure.
 3. Group findings that touch the same files into one workstream. Dispatch a
    fresh executor per workstream; never resume a build executor. Its packet
    carries, for each finding: id, `file:line`, claim, failure scenario and
-   recommendation. A class finding lists every instance. It also carries the
-   workstream's previous handoff report and the candidate diff (`git diff
-   <candidate base>...HEAD`). When this session has no handoff report, pass
-   the ticket's commit log instead.
-4. The executor fixes test-first: a test that fails on the finding, then the
-   fix (Prove-It). If the code is already right, it changes nothing and
+   recommendation. A class finding lists every instance. Pass the checkout path, candidate range and relevant handoff evidence.
+   The executor can read further hunks and callers from that checkout.
+4. The executor fixes test-first: reuse a failing regression or extend the closest behavior test.
+   One reproduction may cover multiple finding IDs. For documentation-only fixes,
+   verify the corrected reference directly. If the code is already right, it changes nothing and
    reports the finding as disputed, with `file:line` evidence; the next
    `/review` round decides. Each commit carries a `Task:` trailer naming the
    finding ids (`Task: CODE-2, SEC-1`) and the `Refs:` trailer.
-   Before it reports, the executor looks for the same failure next to each
-   fix: the rest of the function, its callers, and code that copies the
-   pattern. It also checks that its own fix adds no new case of it. It fixes
-   each new instance the same way, test-first, and lists it under the finding
-   (ADR 0144).
+   Inspect callers and nearby copies to establish reachability. Change a second site only when needed for the named failure or its acceptance criterion. Report unrelated occurrences as optional follow-up.
 5. Report one line per finding: fixed (commit), disputed (evidence), or
    blocked (why). With no blocked finding, report BUILD COMPLETE; the next
-   stage is `/review`. `/test` on the fix diff runs first only when the owner
-   asks for it (ADR 0154). Otherwise report BUILD BLOCKED, with the stage each
+   stage follows `../references/fix-routing.md` for the actual fix diff. Otherwise report BUILD BLOCKED, with the stage each
    blocker routes to. The plan and todo do not change.
 
 ## Verify fixes
 
 `/build <TICKET> verify fixes` fixes the production defects the last `/test`
 proved, instead of planned tasks. Use it after a **VERIFY FAIL** routed to
-`/build`, with the VERIFY report pasted verbatim. The plan checks in §1 still apply; task resume
+`/build`, with the complete VERIFY report from the gate handoff. The plan checks in §1 still apply; task resume
 does not.
 
 1. The scope is each `REQ-###` the VERIFY FAIL names, with its reproduction:
@@ -411,7 +418,7 @@ does not.
    plan and todo do not change.
 4. Report one line per defect: fixed (commit) or blocked (why). With no
    blocked defect, report **BUILD COMPLETE**; the next stage is `/test`
-   again, on the new candidate, at the depth of the failed run or higher.
+   again, targeting the reproduced defect and affected checks on the new candidate per `../references/fix-routing.md`. Complete any outstanding initial verification before the initial review.
    Otherwise report **BUILD BLOCKED**, with the stage each blocker routes to.
 
 ## 4. Work outside `/build`
@@ -420,7 +427,7 @@ A fix or change made in conversation on a ticket branch skips this command,
 so none of its records update. Record it in the same session:
 
 - For a commit that changes more than the ticket's docs, add an
-  `unplanned commit` item to `docs/tasks/<TICKET>-open.md` that names its
+  `unplanned commit` item to `docs/tickets/<TICKET>/<TICKET>-open.md` that names its
   short sha (`../references/ticket-ledger.md`).
 - For a behavior change, also add a `DEC-###` to the spec. Add an `Amends:`
   line when it changes an earlier rule, and set the plan to `Needs replan`.

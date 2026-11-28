@@ -21,8 +21,8 @@ def drifted(text):
 class CanonicalPathsPass(unittest.TestCase):
     def test_every_canonical_form_is_allowed(self):
         text = '\n'.join([
-            'Save the spec as docs/specs/[TICKET]-SPEC.md.',
-            'Plan: docs/tasks/[TICKET]-plan.md; tasks: docs/tasks/[TICKET]-todo.md.',
+            'Save the spec as docs/tickets/[TICKET]/[TICKET]-SPEC.md.',
+            'Plan: docs/tickets/[TICKET]/[TICKET]-plan.md; tasks: docs/tickets/[TICKET]/[TICKET]-todo.md.',
         ])
         self.assertEqual(drifted(text), [])
 
@@ -40,15 +40,15 @@ class CanonicalPathsPass(unittest.TestCase):
 
 class DriftIsCaught(unittest.TestCase):
     def test_lowercase_spec_drift_the_bug_we_shipped(self):
-        self.assertEqual(drifted('Single-capability spec: `docs/specs/[TICKET]-spec.md`'), ['docs/specs/[TICKET]-spec.md'])
+        self.assertEqual(drifted('Single-capability spec: `docs/tickets/[TICKET]/[TICKET]-spec.md`'), ['docs/tickets/[TICKET]/[TICKET]-spec.md'])
 
     def test_bare_ticket_drift(self):
         self.assertEqual(drifted('write [TICKET]-spec.md next to it'), ['[TICKET]-spec.md'])
 
     def test_separate_map_and_module_spec_files_are_retired(self):
         # adr/0065: the capability map is a section of the one spec.
-        self.assertEqual(drifted('`docs/specs/[TICKET]-CAPABILITY-MAP.md` and `[TICKET]-SPEC-identity.md`'),
-                         ['docs/specs/[TICKET]-CAPABILITY-MAP.md', '[TICKET]-SPEC-identity.md'])
+        self.assertEqual(drifted('`docs/tickets/[TICKET]/[TICKET]-CAPABILITY-MAP.md` and `[TICKET]-SPEC-identity.md`'),
+                         ['docs/tickets/[TICKET]/[TICKET]-CAPABILITY-MAP.md', '[TICKET]-SPEC-identity.md'])
 
     def test_module_spec_without_ticket_prefix(self):
         self.assertEqual(drifted('named by module id (`SPEC-identity.md`, `SPEC-billing.md`)'), ['SPEC-identity.md', 'SPEC-billing.md'])
@@ -58,14 +58,14 @@ class DriftIsCaught(unittest.TestCase):
                          ['docs/spec/[TICKET]-SPEC.md', 'docs/features/[name]/spec.md'])
 
     def test_plan_and_todo_drift(self):
-        self.assertEqual(drifted('docs/tasks/[TICKET]-PLAN.md, docs/plans/[TICKET]-plan.md, docs/tasks/[TICKET]-tasks-todo.md'),
-                         ['docs/tasks/[TICKET]-PLAN.md', 'docs/plans/[TICKET]-plan.md'])
+        self.assertEqual(drifted('docs/tickets/[TICKET]/[TICKET]-PLAN.md, docs/plans/[TICKET]-plan.md, docs/tickets/[TICKET]/[TICKET]-tasks-todo.md'),
+                         ['docs/tickets/[TICKET]/[TICKET]-PLAN.md', 'docs/plans/[TICKET]-plan.md'])
 
     def test_root_level_upstream_convention_is_not_ours(self):
         self.assertEqual(drifted('Save as SPEC.md in the project root'), ['SPEC.md'])
 
     def test_line_numbers_are_reported(self):
-        self.assertEqual(vap.find_violations('fine\n\ndocs/specs/[TICKET]-spec.md\n'), [(3, 'docs/specs/[TICKET]-spec.md')])
+        self.assertEqual(vap.find_violations('fine\n\ndocs/tickets/[TICKET]/[TICKET]-spec.md\n'), [(3, 'docs/tickets/[TICKET]/[TICKET]-spec.md')])
 
 
 class GuardedFilesExist(unittest.TestCase):

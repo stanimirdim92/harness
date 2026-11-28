@@ -33,7 +33,7 @@ A recon packet naming:
 
 - the feature or change area under consideration;
 - whether the caller is specifying (`/spec`) or planning (`/plan`);
-- the report path, `docs/specs/[TICKET]-recon-[area].md`;
+- the report path, `docs/tickets/[TICKET]/[TICKET]-recon-[area].md`;
 - specific questions to answer when the caller has them.
 
 The packet does not change the report. Always use the template in §Report and
@@ -74,7 +74,7 @@ decisions to the caller.
 
 Write the full report to the packet's report path with Write. A hook denies
 every other path. If the packet gives no path, use
-`docs/specs/NOTICKET-recon-[area].md`.
+`docs/tickets/NOTICKET/NOTICKET-recon-[area].md`.
 
 Then reply with a short summary only:
 

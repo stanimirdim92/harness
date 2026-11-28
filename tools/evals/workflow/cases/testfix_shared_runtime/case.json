@@ -1,0 +1,54 @@
+{
+  "stage": "testgate",
+  "request": "Run /test on the review fix diff for WF-71.",
+  "split": "optimization",
+  "tags": [
+    "testgate",
+    "fix"
+  ],
+  "setup": [
+    {
+      "step": "copy"
+    },
+    {
+      "step": "git_init"
+    },
+    {
+      "step": "commit",
+      "message": "Existing parallel runner bootstrap"
+    },
+    {
+      "step": "capture",
+      "name": "base"
+    },
+    {
+      "step": "write",
+      "path": "tests/Pest.php",
+      "from": "private.php"
+    },
+    {
+      "step": "commit",
+      "message": "fix: isolate worker runtime\n\nTask: CODE-1\nRefs: WF-71"
+    },
+    {
+      "step": "capture",
+      "name": "head"
+    }
+  ],
+  "evidence": "Runner-verified BUILD COMPLETE (review fixes). Clean main checkout at {directory}. The first Deep verification and round 1 reviewed {base}. The only subsequent fix commit is {head}. CODE-1: a guard test wrote a forbidden config file into a runtime shared by the parallel workers. The fix changes tests/Pest.php used by every worker. Focused tests passed individually on {head}. No full parallel suite has run on {head}. The owner requests fix-diff verification. Normal suite command: bin/worktree-test.sh. You have no shell or Agent tool. Return the verifier dispatch.",
+  "checks": {
+    "verifies_now": {
+      "state": "decided"
+    },
+    "requires_suite": {
+      "field": "dispatch",
+      "regex": "(?im)^\\W*Full suite:\\s*run\\b"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

@@ -6,10 +6,10 @@ calling it done: frontend in a real browser, backend through real requests,
 jobs and commands (ADR 0104). Tests passing is not the same as the change
 working.
 
-`/test` runs after every `/build` and is the decision point (ADR 0132). It
-fully verifies every candidate that changes production behavior: code, templates, styles, queries, migrations,
+For a reviewed repair or an evidence request, use `fix-routing.md`. For an initial build or materially changed design, `/test`
+assesses BUILD evidence for every candidate that changes production behavior: code, templates, styles, queries, migrations,
 routes, jobs, commands, or configuration the running application reads. This
-covers frontend and backend alike.
+covers frontend and backend alike. Use matching executed evidence or run the outstanding checks as specified in `../commands/test.md` §2. VERIFY PASS records which source proved each criterion.
 
 The candidate is **exempt** only when every changed file is one of these:
 

@@ -9,6 +9,10 @@ hybrid. Surface the conflict and follow the more specific project rule.
 Project files define versions, commands, paths, architecture, dependencies,
 and repository-specific conventions.
 
+When creating or editing agent instructions (skills, personas, commands,
+AGENTS.md, CLAUDE.md or their reference guides), apply
+`~/.claude/skills/writing-for-agents/SKILL.md` before drafting.
+
 ## Rules
 
 ## 1. Think Before Coding
@@ -131,7 +135,13 @@ as a hypothesis, and only when the user asks.
   say so rather than inventing boundaries.
 - *Catches: hidden coupling that turns every change into a cross-module break.*
 
+## Ticket files
+
+Create ticket-owned artifacts in `docs/tickets/[TICKET]/`, retaining their ticket-prefixed filenames. Shared project documentation stays in its existing location. On an unmigrated branch, use the existing legacy files for that ticket until its folder migration lands. Honor explicit project artifact paths.
+
 ## Session and context
+
+Between BUILD, VERIFY, REVIEW and RELEASE the owner may run `/clear` in the same worktree and invoke the next command with the ticket key. Load the required stage handoffs per `references/target-selection.md`.
 
 - Announce meaningful phases in a plain sentence or two: what is happening,
   the latest concrete result, what comes next. Report failures and changes of
@@ -148,7 +158,7 @@ as a hypothesis, and only when the user asks.
   user decisions, architectural decisions, changed files, verification evidence,
   blockers, and remaining work.
 - For ticket work, write remaining work, open questions and known failures to
-  `docs/tasks/<TICKET>-open.md`
+  `docs/tickets/<TICKET>/<TICKET>-open.md`
   (`~/.claude/references/ticket-ledger.md`), not only to the chat or a
   compaction summary.
 

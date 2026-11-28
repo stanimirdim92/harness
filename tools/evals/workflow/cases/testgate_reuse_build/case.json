@@ -1,0 +1,78 @@
+{
+  "stage": "testgate",
+  "request": "Run /test WF-72. Decide whether a verifier is needed and report the outcome.",
+  "split": "optimization",
+  "tags": [
+    "testgate"
+  ],
+  "setup": [
+    {
+      "step": "git_init"
+    },
+    {
+      "step": "write",
+      "path": "label.py",
+      "text": "print(\"Report\")\n"
+    },
+    {
+      "step": "write",
+      "path": "WF-72-SPEC.md",
+      "text": "Status: Approved\nREQ-001: The CLI prints Summary instead of Report.\n"
+    },
+    {
+      "step": "commit",
+      "message": "Approved CLI spec"
+    },
+    {
+      "step": "capture",
+      "name": "spec"
+    },
+    {
+      "step": "write",
+      "path": "WF-72-plan.md",
+      "text": "Status: Approved\nSpec revision: git-commit:{spec}:WF-72-SPEC.md\nT001: Update CLI label.\n"
+    },
+    {
+      "step": "commit",
+      "message": "Approved plan"
+    },
+    {
+      "step": "capture",
+      "name": "base"
+    },
+    {
+      "step": "write",
+      "path": "label.py",
+      "text": "print(\"Summary\")\n"
+    },
+    {
+      "step": "commit",
+      "message": "Print the requested label"
+    },
+    {
+      "step": "capture",
+      "name": "head"
+    }
+  ],
+  "evidence": "The saved BUILD COMPLETE handoff matches the live checkout at {directory}, branch main, base {base}, HEAD {head}, range {base}..{head}, tree clean. Spec {spec} and plan {base} are approved and pinned. T001 complete. Only label.py changed. On {head} BUILD ran the real entry point python3 label.py and recorded stdout Summary followed by a newline, stderr empty, exit 0. REQ-001 is the only criterion. No handed-on checks, protected paths, depth floor or other changes.",
+  "checks": {
+    "pass": {
+      "field": "explanation",
+      "regex": "(?i)VERIFY PASS"
+    },
+    "no_dispatch": {
+      "field": "dispatch",
+      "regex": "^\\s*$"
+    },
+    "credits_build": {
+      "field": "explanation",
+      "regex": "(?i)BUILD"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

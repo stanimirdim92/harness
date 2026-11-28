@@ -192,8 +192,8 @@ for, or the whole spec when none were named:
 
 Save:
 
-- plan: `docs/tasks/[TICKET]-plan.md`;
-- task packets: `docs/tasks/[TICKET]-todo.md`, unless project rules designate an
+- plan: `docs/tickets/[TICKET]/[TICKET]-plan.md`;
+- task packets: `docs/tickets/[TICKET]/[TICKET]-todo.md`, unless project rules designate an
   external tracker.
 
 Inspect the target before writing. Revise existing artifacts in place only when

@@ -12,7 +12,7 @@ edit what it guards.
 | File | Fails when | Guards |
 | --- | --- | --- |
 | `validate-frontmatter.py` | A persona's tools, model, effort or hooks differ from what its ADR decided | `claude/agents/*.md`, `settings.json` |
-| `validate-artifact-paths.py` | A spec, plan or todo path is spelled differently somewhere | every file that names `docs/specs/…` or `docs/tasks/…` |
+| `validate-artifact-paths.py` | A spec, plan or todo path is spelled differently somewhere | every file that names a canonical ticket artifact |
 | `check-references.py` | A link between harness files points at a file, `#anchor` or `§Section` that no longer exists | every harness markdown file |
 | `check-rescore.py` | A commit changes a reviewer persona, `/review`, the reviewer triggers or risk tiers without a `Review-eval:` trailer (a result, or "not run - <reason>") | the commits pushed or in the pull request |
 | `check-eval-trailer.py` | A commit changes a file the gate cases read (`tools/evals/workflow/watched.txt`) without an `Eval:` trailer (the gates result line, or "not run - <reason>"). Commits before the one that added the check are skipped | the commits pushed or in the pull request |

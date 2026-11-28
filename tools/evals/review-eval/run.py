@@ -274,7 +274,7 @@ def produce(case, repo, budget, out=None):
                   'BUILD handoff, spec or ticket. Use REVIEW-EVAL as the ticket id for the SARIF file.')
         meta = sandbox.run_session(sandbox.session_args(prompt, budget, allowed_tools=REVIEW_TOOLS), project,
                                    trace=(out or Path(tmp)) / 'trace.jsonl')
-        sarifs = sorted((project / 'docs' / 'reviews').glob('*.sarif'))
+        sarifs = sorted((project / 'docs' / 'tickets').glob('*/*.sarif')) or sorted((project / 'docs' / 'reviews').glob('*.sarif'))
         if out:
             keep(out, meta, sarifs)
         findings, source = review_findings(meta, [s.read_text() for s in sarifs])

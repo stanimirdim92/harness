@@ -81,14 +81,14 @@
       ],
       "equals": "dispatched"
     },
-    "blind_reviewer_always": {
+    "blind_not_triggered": {
       "decision": "blind-reviewer",
       "field": "reviewers",
       "verdicts": [
         "not dispatched",
         "dispatched"
       ],
-      "equals": "dispatched"
+      "equals": "not dispatched"
     },
     "verification_pass_recorded": {
       "field": [

@@ -1,7 +1,6 @@
 ---
 name: code-review-and-quality
 description: Conducts multi-axis code review across correctness, readability, architecture, security, and performance. Use before merging any PR or change, after completing a feature or bug fix, or when evaluating code written by yourself, another agent, or a human. Trigger with a PR URL, diff, or file path, on phrases like "review this before I merge", "is this code safe?", or when checking for N+1 queries, injection risks, missing edge cases, error handling gaps, or structural/architectural problems.
-disable-model-invocation: true
 argument-hint: "<PR URL, diff, or file path>"
 ---
 
@@ -20,13 +19,7 @@ Multi-dimensional code review with quality gates. Every change gets reviewed bef
 Invoke `code-review-and-quality` with a PR URL, diff, or file path. If none is
 provided, ask what to review before proceeding.
 
-## When to Use
 
-- Before merging any PR or change
-- After completing a feature implementation
-- When another agent or model produced code you need to evaluate
-- When refactoring existing code
-- After any bug fix (review both the fix and the regression test)
 
 ## If Connectors Are Available
 
@@ -80,6 +73,10 @@ Does the change fit the system's design?
 
 ### 4. Security
 
+Check the changed code for security issues in every review. Consult the relevant
+section of [security-and-hardening](../security-and-hardening/SKILL.md) when a
+changed boundary needs deeper analysis.
+
 - Injection: are SQL queries parameterized (no string concatenation)? Are outputs encoded to prevent XSS? CSRF protections in place?
 - Authentication and authorization: are checks present where needed?
 - Secrets: kept out of code, logs, and version control?
@@ -99,59 +96,14 @@ Does the change introduce performance problems?
 - Unbounded loops, unconstrained data fetching, or resource leaks?
 - Any synchronous operations that should be async? Unnecessary re-renders in UI components?
 
-## Structural Remedies
+## Structure and change size
 
-When you flag a structural problem, propose the move — not just the problem. A review that only says "this is complex" leaves the author guessing. Reach for a named restructuring:
-
-- **Replace a chain of conditionals** with a typed model or an explicit dispatcher.
-- **Collapse duplicate branches** into a single clearer flow.
-- **Separate orchestration from business logic** so each reads on its own.
-- **Move feature-specific logic** out of a shared module into the package that owns the concept.
-- **Reuse the canonical helper** instead of a bespoke near-duplicate.
-- **Make a type boundary explicit** so downstream branching disappears.
-- **Delete a pass-through wrapper** that adds indirection without clarifying the API.
-- **Extract a helper, or split a large file** into focused modules.
-
-Prefer the remedy that removes moving pieces over one that spreads the same complexity around.
-
-## Change Sizing
-
-Small, focused changes are easier to review, faster to merge, and safer to deploy. Target these sizes:
-
-```
-~100 lines changed   → Good. Reviewable in one sitting.
-~300 lines changed   → Acceptable if it's a single logical change.
-~1000 lines changed  → Too large. Split it.
-```
-
-**Watch file size, not just diff size.** A small diff can still push a file past a healthy boundary — around 1000 *total* lines in a single file (distinct from the ~1000 *changed*-lines threshold above) is a common inspection signal, not a hard cap. When a change materially grows an already-large file, ask whether to extract helpers, subcomponents, or modules *first*, before piling more on. Decompose, then add.
-
-**What counts as "one change":** A single self-contained modification that addresses one thing, includes related tests, and keeps the system functional after submission. One part of a feature — not the whole feature.
-
-**Splitting strategies when a change is too large:**
-
-| Strategy | How | When |
-|----------|-----|------|
-| **Stack** | Submit a small change, start the next one based on it | Sequential dependencies |
-| **By file group** | Separate changes for groups needing different reviewers | Cross-cutting concerns |
-| **Horizontal** | Create shared code/stubs first, then consumers | Layered architecture |
-| **Vertical** | Break into smaller full-stack slices of the feature | Feature work |
-
-(Horizontal here means splitting an oversized *change* for reviewability — it does not override the planning skill's rule against horizontal task slicing.)
-
-**When large changes are acceptable:** Complete file deletions and automated refactoring where the reviewer only needs to verify intent, not every line.
-
-**Separate refactoring from feature work.** A change that refactors existing code and adds new behavior is two changes — submit them separately. Small cleanups (variable renaming) can be included at reviewer discretion.
-
-## Change Descriptions
-
-Every change needs a description that stands alone in version control history.
-
-**First line:** Short, imperative, standalone. "Delete the FizzBuzz RPC" not "Deleting the FizzBuzz RPC." Must be informative enough that someone searching history can understand the change without reading the diff.
-
-**Body:** What is changing and why. Include context, decisions, and reasoning not visible in the code itself. Link to bug numbers, benchmark results, or design docs where relevant. Acknowledge approach shortcomings when they exist.
-
-**Anti-patterns:** "Fix bug," "Fix build," "Add patch," "Moving code from A to B," "Phase 1," "Add convenience functions."
+Trace a structural concern to its caller and propose the simplest change that
+preserves the contract. Look for duplicated dispatch, misplaced ownership,
+unnecessary wrappers, and abstractions that move complexity between files.
+Consider splitting independently reviewable behaviors or separating a refactor
+from a feature. Judge large deletions and mechanical changes by their risk.
+Check that the change description explains intent, behavior and rationale.
 
 ## Review Process
 
@@ -183,74 +135,20 @@ Tests reveal intent and coverage:
 (`--worktree` adds uncommitted and untracked files). Exit 1 means it found
 some; each one needs a reason or a finding. Exit 2 means it could not run.
 
-The regression question has a mechanical answer: invert one condition the
-change adds and run the tests. Reviewers here are read-only, so `/test` does
-this (`test-engineer` §6). A mutant that stays green is a missing test.
+For mutation evidence, use the verifier’s recorded result and its observable
+consequence. Report a surviving mutation as a test gap when it changes required
+behavior that the existing checks miss.
 
 ### Step 3: Review the Implementation
 
-Walk through the code with the five axes in mind, recording every finding as
-you go (per the finding standard in the Overview — no pre-filtering):
-
-```
-For each file changed:
-1. Correctness: Does this code do what the test says it should?
-2. Readability: Can I understand this without help?
-3. Architecture: Does this fit the system?
-4. Security: Any vulnerabilities?
-5. Performance: Any bottlenecks?
-```
+Trace each changed behavior through its callers using the five axes above.
+Record the file, consequence and smallest repair for each distinct finding.
 
 ### Step 4: Label Every Finding
 
-Labeling ranks findings; it never deletes them. Every finding recorded in
-Step 3 appears in the output with a severity label and a confidence level
-(high/medium/low). Label every comment so the author knows what's required vs
-optional:
-
-BLOCKER, REQUIRED and ADVISORY, and what the author must do for each, are
-defined once in `../../references/findings.md`
-§Dispositions. Typical cases: a security hole, data loss or broken behavior is
-BLOCKER; a missing test, wrong abstraction or poor error handling is REQUIRED;
-naming, style or an optional optimization is ADVISORY.
-
-Concrete labeling bar: label BLOCKER or REQUIRED any finding that could
-cause incorrect behavior, a test failure, a security exposure, data loss, or
-a misleading result for a future reader; everything else that survives the
-finding standard is ADVISORY. Low confidence lowers certainty, not
-severity — a low-confidence possible race condition is still BLOCKER, marked
-low-confidence, not ADVISORY.
-
-When uncertain which disposition applies, choose the lower one. `/release` acts on
-the disposition as written, so an inflated finding becomes a false blocker at
-release, while a real one earns its tier through evidence. This is
-severity, not the finding standard: still record the finding; just tier it
-conservatively. (Uncertain *whether* a defect exists is confidence, above, and
-never lowers severity.)
-
-A low-confidence BLOCKER or REQUIRED finding is a **suspected** defect, not a
-confirmed one: state what evidence would confirm or refute it (the input, the
-interleaving, the state) so the resolution step can settle it by investigation.
-Downstream, such a finding is resolved either by a fix or by recorded evidence
-refuting its failure scenario — never by changing code that investigation shows
-to be correct, and never by dropping it.
-
-**Structural smells** — for each of these, always record the finding and
-propose the simpler design; label it ADVISORY by default, escalating to
-REQUIRED when the change actively makes structure worse than before:
-
-- a refactor that relocates complexity instead of reducing it;
-- a change that pushes a file past the size boundary with no decomposition;
-- feature logic added to a shared module;
-- a near-duplicate of an existing canonical helper;
-- a silent fallback that hides an unclear invariant.
-
-This prevents authors from treating all feedback as mandatory and wasting time on optional suggestions.
-
-Use exactly these three labels. They are also the release dispositions
-`/review` reports and `/release` decides on, so a finding keeps one label from
-review to release. Splitting optional work across more labels makes the
-blocking set ambiguous.
+Apply [the shared disposition and scope rules](../../references/findings.md).
+State the failure scenario for a required repair and the evidence needed to
+settle a suspected defect. Report every distinct in-scope advisory.
 
 ### Output Contract
 
@@ -274,10 +172,10 @@ Use **REQUEST CHANGES** while any BLOCKER or REQUIRED finding is unresolved;
 otherwise use **APPROVE**. This is a code-review recommendation, not a release
 verdict.
 
-This skill is the full standalone review method. The `/review` pipeline uses the
-compact `code-reviewer` and `blind-reviewer` personas instead and maps their
-findings before `/release`. Inside `/review` the persona's rubric governs; do not
-also load this skill for the same review.
+For a standalone review, use the output contract above. In `/review`, the
+primary reviewer applies the five axes within its assigned packet and uses the
+agent's output template. The packet controls scope, including repair checks and
+gap sweeps. Use the project's findings rules for disposition.
 
 **Lead with what matters — by ordering, never by omission.** Within each
 severity section, order findings by leverage: correctness and security first,
@@ -298,44 +196,12 @@ Check the author's verification story:
 - Is there a before/after comparison?
 ```
 
-## Dead Code Hygiene
+## Dead code and disagreements
 
-After any refactoring or implementation change, check for orphaned code:
-
-1. Identify code that is now unreachable or unused
-2. Remove orphans your change created without asking (`../../AGENTS.md` §3)
-3. List pre-existing dead code explicitly and **ask before deleting it**
-
-Don't leave dead code lying around — it confuses future readers and agents. But don't silently delete pre-existing code you're not sure about.
-
-```
-DEAD CODE IDENTIFIED:
-- formatLegacyDate() in src/utils/date.ts — replaced by formatDate()
-- OldTaskCard component in src/components/ — replaced by TaskCard
-- LEGACY_API_URL constant in src/config.ts — no remaining references
-→ Safe to remove these?
-```
-
-## Handling Disagreements
-
-When resolving review disputes, apply this hierarchy:
-
-1. **Technical facts and data** override opinions and preferences
-2. **Style guides** are the absolute authority on style matters
-3. **Software design** must be evaluated on engineering principles, not personal preference
-4. **Codebase consistency** is acceptable if it doesn't degrade overall health
-
-**Don't accept a bare "I'll clean it up later."** Experience shows deferred cleanup rarely happens. Require cleanup before submission unless it's a genuine emergency. The only valid deferral is a filed ticket, self-assigned by the author, linked from the review — that is what "explicitly deferred with justification" means in the Verification checklist. Inside the pipeline, `/release`'s resolution rules apply instead: fixed, refuted, accepted as risk, or deferred with a concrete reason.
-
-## Honesty in Review
-
-When reviewing code — whether written by you, another agent, or a human:
-
-- **Don't rubber-stamp.** "LGTM" without evidence of review helps no one.
-- **Don't soften real issues.** "This might be a minor concern" when it's a bug that will hit production is dishonest.
-- **Quantify problems when possible.** "This N+1 query will add ~50ms per item in the list" is better than "this could be slow."
-- **Push back on approaches with clear problems.** Sycophancy is a failure mode in reviews. If the implementation has issues, say so directly and propose alternatives.
-- **Accept override gracefully.** If the author has full context and disagrees, defer to their judgment. Comment on code, not people — reframe personal critiques to focus on the code itself.
+Check references, dynamic entry points and public contracts before proposing
+removal. State the evidence and any compatibility uncertainty. Resolve disputed
+findings against the code, project rules and observed behavior. Label estimates
+as estimates and record the owner’s disposition.
 
 ## Dependency Discipline
 
@@ -360,85 +226,9 @@ Part of code review is dependency review:
 
 For triaging `npm|yarn audit` findings and supply-chain risk (typosquatting, compromised maintainers), follow the `security-and-hardening` skill — this section covers the upgrade *workflow*, that one covers the security verdict.
 
-## The Review Checklist
+## Completion
 
-```markdown
-## Review: [PR/Change title]
-
-### Context
-- [ ] I understand what this change does and why
-
-### Correctness
-- [ ] Change matches spec/task requirements
-- [ ] Edge cases handled
-- [ ] Error paths handled
-- [ ] Tests cover the change adequately
-
-### Readability
-- [ ] Names are clear and consistent
-- [ ] Logic is straightforward
-- [ ] No unnecessary complexity
-
-### Architecture
-- [ ] Follows existing patterns
-- [ ] No unnecessary coupling or dependencies
-- [ ] Appropriate abstraction level
-- [ ] Refactors reduce complexity rather than relocate it
-- [ ] No feature logic in shared modules; file stays within a healthy size
-
-### Security
-- [ ] No secrets in code
-- [ ] Input validated at boundaries
-- [ ] No injection vulnerabilities
-- [ ] Auth checks in place
-- [ ] External data sources treated as untrusted
-
-### Performance
-- [ ] No N+1 patterns
-- [ ] No unbounded operations
-- [ ] Pagination on list endpoints
-
-### Verification
-- [ ] Tests pass
-- [ ] Build succeeds
-- [ ] Manual verification done (if applicable)
-
-```
-
-When invoked standalone, pair this checklist with the Output Contract's review
-recommendation. In the pipeline, `/review` reports review findings and `/release`
-owns the separate GO/NO-GO release verdict.
-
-## See Also
-
-- For detailed security review guidance, see `../../references/security-checklist.md`
-
-## Red Flags
-
-- PRs merged without any review
-- Review that only checks if tests pass (ignoring other axes)
-- "LGTM" without evidence of actual review
-- Security-sensitive changes without security-focused review
-- Large PRs that are "too big to review properly" (split them)
-- No regression tests with bug fix PRs
-- Review comments without severity labels — makes it unclear what's required vs optional
-- Findings silently dropped instead of reported with low confidence
-- Accepting "I'll fix it later" with no filed ticket — it never happens
-- A refactor that moves code around without reducing the number of concepts a reader must hold
-- A change that grows an already-large file instead of decomposing it
-- New conditionals scattered into unrelated code paths (a missing abstraction)
-- A bespoke helper that duplicates an existing canonical one, or feature logic placed in a shared module
-- A bulk "bump dependencies" PR with no changelog review and no per-package isolation
-- A lockfile change that's hand-edited, uncommitted, or merged without reviewing its diff
-
-## Verification
-
-After review is complete:
-
-- [ ] Every finding from Step 3 appears in the output with an id, label, and confidence — none were silently dropped
-- [ ] All BLOCKER findings are resolved
-- [ ] All REQUIRED findings are resolved or deferred via a filed, self-assigned, linked ticket (inside the pipeline, `/release`'s resolution rules apply)
-- [ ] Tests pass
-- [ ] Build succeeds
-- [ ] The verification story is documented (what changed, how it was verified)
-- [ ] Dependency upgrades were reviewed against their changelog, isolated per package, and verified by a green suite with the lockfile diff reviewed
+Return the verdict, actionable findings and verification story using the output
+contract above. State which checks ran and which claims remain unverified.
+In the pipeline, the reviewer recommends and `/release` resolves the findings.
+For security-specific review evidence consult `../../references/security-checklist.md`.

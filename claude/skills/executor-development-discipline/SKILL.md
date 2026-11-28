@@ -58,7 +58,7 @@ Never guess a generic command when the project defines one.
 Work on the smallest complete observable behavior that advances the current
 task. Do not accumulate unrelated production code before testing it.
 
-Build each slice test-first, as `test-driven-development` describes. It is
+Find the closest existing assertion. Reuse its failing case or extend it when it exercises the same contract. Build each slice test-first, as `test-driven-development` describes. It is
 preloaded beside this skill: red, green, refactor, and for a bug, a failing
 reproduction test before the fix.
 

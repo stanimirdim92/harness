@@ -27,6 +27,11 @@ Start from the committed spec's repository pointers: `/plan` runs in a fresh
 context and does not see `/spec`'s recon report (ADR 0084). Follow
 `../references/repository-precedent.md` §1 for missing or stale evidence.
 
+Before approving module ownership, check the existing owner, callers and repository rules.
+For a new resolver, cache protocol or retry mechanism, name the observable failure
+the simplest existing design leaves open. Prefer removing the failure point.
+Ask for a decision when the choices change a guarantee such as freshness or delivery.
+
 Before a task reverses or removes existing code, read why it was added:
 `git log --format='%h %s' -- <path>` and the commit message that added it. Record
 the reason in the task. A deliberate fix needs a stated reason to undo it.
@@ -64,7 +69,7 @@ plan covers the spec and every packet is complete:
 
 ```bash
 python3 ~/.claude/skills/planning-and-task-breakdown/scripts/check-plan.py \
-    docs/tasks/<TICKET>-plan.md --todo docs/tasks/<TICKET>-todo.md --spec docs/specs/<TICKET>-SPEC.md
+    docs/tickets/<TICKET>/<TICKET>-plan.md --todo docs/tickets/<TICKET>/<TICKET>-todo.md --spec docs/tickets/<TICKET>/<TICKET>-SPEC.md
 ```
 
 Leave out `--todo` when project rules keep the task packets in an external

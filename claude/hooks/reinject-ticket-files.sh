@@ -20,7 +20,8 @@ ticket="$(grep -oE '[A-Z][A-Z0-9]+-[0-9]+' <<<"$branch" | head -1)"
 
 files=()
 for kind in open todo plan; do
-  f="docs/tasks/$ticket-$kind.md"
+  f="docs/tickets/$ticket/$ticket-$kind.md"
+  [ -f "$root/$f" ] || f="docs/tasks/$ticket-$kind.md"
   [ -f "$root/$f" ] && files+=("$f")
 done
 [ "${#files[@]}" -gt 0 ] || exit 0

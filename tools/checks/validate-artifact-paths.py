@@ -34,10 +34,10 @@ HARNESS = ROOT / 'claude'
 # carries its capability map as a section, so a separate map file or per-module
 # spec file is drift (docs/adr/0065).
 ALLOWED = [re.compile(p + r'\Z') for p in (
-    r'docs/specs/\[TICKET\]-SPEC\.md',
-    r'docs/tasks/\[TICKET\]-plan\.md',
-    r'docs/tasks/\[TICKET\]-todo\.md',
-    r'docs/tasks/\[TICKET\]-open\.md',
+    r'docs/tickets/\[TICKET\]/\[TICKET\]-SPEC\.md',
+    r'docs/tickets/\[TICKET\]/\[TICKET\]-plan\.md',
+    r'docs/tickets/\[TICKET\]/\[TICKET\]-todo\.md',
+    r'docs/tickets/\[TICKET\]/\[TICKET\]-open\.md',
 )]
 
 # Every file that produces, consumes, or describes a pipeline artifact path.

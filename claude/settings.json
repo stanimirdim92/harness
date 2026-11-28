@@ -261,6 +261,9 @@
     }
   },
   "outputStyle": "Concise",
+  "skillOverrides": {
+    "code-review": "off"
+  },
   "subagentPromptCacheTtl": "1h",
   "effortLevel": "medium",
   "modelSettings": {

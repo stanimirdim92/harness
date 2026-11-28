@@ -37,7 +37,7 @@ Use the first adequate option:
    a source-supported command or precedent; or a prior report is stale or marked
    **Not surveyed** where evidence is now needed.
    The packet names the area, the caller (`/spec` or `/plan`), the
-   questions and the report path `docs/specs/[TICKET]-recon-[area].md`. It
+   questions and the report path `docs/tickets/[TICKET]/[TICKET]-recon-[area].md`. It
    never sets the report format or a length limit:
    `../agents/repo-recon.md` §Report owns both. Recon writes the full report
    to that file and replies with a short summary. Read only the report
