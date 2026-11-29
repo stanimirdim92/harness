@@ -61,6 +61,15 @@ select,input[type=search]{font:inherit;color:var(--ink);background:var(--surface
 .node.full{background:var(--route);color:var(--surface)}
 .stage{padding-bottom:36px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .stage-head{display:flex;flex-direction:column;gap:4px;padding-top:8px}
+.fold-btn{all:unset;cursor:pointer;display:inline-flex;gap:10px;align-items:center;border-radius:6px}
+.fold-btn:focus-visible{outline:2px solid var(--route);outline-offset:3px}
+.fold-btn::before{content:"\25BE";font:700 .8em var(--f-mono);color:var(--route);display:inline-block;width:1em;transition:transform .2s}
+.fold-btn[aria-expanded="false"]::before{transform:rotate(-90deg)}
+.fold-btn:hover{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.stop.folded .stage{padding-bottom:18px}
+.fold-all{display:flex;gap:14px;justify-content:flex-end;font-size:.88rem;margin-bottom:8px}
+.fold-all button{font:inherit;color:var(--route);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.fold-btn::before{transition:none}}
 .eyebrow{font:500 .78rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .eyebrow .deep-tag{color:var(--core)}
 .goal{margin:0;max-width:66ch}
@@ -570,7 +579,7 @@ const byId=Object.fromEntries(R.map(x=>[x.id,x]));
 
 /* ---------- state ---------- */
 const LS="ai-route-v1";
-let state={track:"builder",pace:10,view:"route",showDeep:false,status:{}};
+let state={track:"builder",pace:10,view:"route",showDeep:false,status:{},fold:{}};
 /* older versions stored {done:{id:true}}; fold that into status */
 function migrate(status,done){const o={};for(const k in (status||{}))if(status[k]==="doing"||status[k]==="done")o[k]=status[k];for(const k in (done||{}))if(done[k]&&!o[k])o[k]="done";return o}
 let stored=null;try{stored=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
@@ -648,7 +657,7 @@ function routeView(){
   const doing=R.filter(x=>st(x.id)==="doing"), doingT=TECH.filter(t=>st(t.id)==="doing");
   let html=`<div class="legend"><span><i class="st st-todo"></i>Not started</span><span><i class="st st-doing"></i>In progress</span><span><i class="st st-done"></i>Done</span><span>Click the circle to move an item to the next status.</span></div>`;
   if(doing.length+doingT.length)html+=`<section class="now" aria-label="In progress"><h3>In progress now (${doing.length+doingT.length})</h3>${doing.map(x=>resHTML(x,{flat:true,stage:true})).join("")}${doingT.map(techHTML).join("")}</section>`;
-  html+=`<div class="route">`;
+  html+=`<div class="fold-all"><button type="button" data-foldall="1">Fold all stages</button><button type="button" data-foldall="0">Unfold all</button></div><div class="route">`;
   let hiddenShown=false,sideShown=false;
   STAGES.forEach(st=>{
     if(st.side&&!sideShown){sideShown=true;
@@ -669,16 +678,19 @@ function routeView(){
     const doingN=items.filter(x=>state.status[x.id]==="doing").length;
     const pct=core.length?Math.round(doneN/core.length*100):100;
     const h=hours(st.n);
-    html+=`<section class="stop ${st.deep||st.side?"deep":""}" id="stage-${st.n}">
+    const folded=!!(state.fold||{})[st.n];
+    html+=`<section class="stop ${st.deep||st.side?"deep":""}${folded?" folded":""}" id="stage-${st.n}">
       <div class="rail"><div class="node ${pct===100?"full":""}" style="--p:${pct}" title="${pct}% of core done">${st.n}</div></div>
       <div class="stage">
         <div class="stage-head"><span class="eyebrow">${stageLabel(st.n)}${st.deep?` · <span class="deep-tag">Full track</span>`:""} · ~${h} h · ${fmtW(weeks(h))} at your pace · ${doneN}/${core.length} core done${doingN?` · ${doingN} in progress`:""}</span>
-        <h2>${esc(st.title)}</h2><p class="goal">${esc(st.goal)}</p></div>
+        <h2><button type="button" class="fold-btn" data-fold="${st.n}" aria-expanded="${!folded}" aria-controls="stage-body-${st.n}">${esc(st.title)}</button></h2>${folded?"":`<p class="goal">${esc(st.goal)}</p>`}</div>
+        ${folded?"":`<div id="stage-body-${st.n}" class="stack">
         ${groups.core.length?`<div class="group"><h3>Do these</h3>${groups.core.map(x=>resHTML(x)).join("")}</div>`:""}
         ${groups.alt.length?`<details class="more"><summary>Alternatives: same ground, pick at most one (${groups.alt.length})</summary><div class="group">${groups.alt.map(x=>resHTML(x)).join("")}</div></details>`:""}
         ${groups.opt.length?`<details class="more"><summary>Optional depth (${groups.opt.length})</summary><div class="group">${groups.opt.map(x=>resHTML(x)).join("")}</div></details>`:""}
         ${groups.ref.length?`<details class="more"><summary>Keep open as reference (${groups.ref.length})</summary><div class="group">${groups.ref.map(x=>resHTML(x)).join("")}</div></details>`:""}
         <div class="outcome"><div><h3>Build</h3><p>${esc(st.project)}</p></div><div><h3>Move on when</h3><p>${esc(st.check)}</p></div></div>
+        </div>`}
       </div></section>`;
   });
   return html+`</div>`;
@@ -795,6 +807,11 @@ document.addEventListener("click",e=>{
   if(t.dataset.track){state.track=t.dataset.track;saveLocal();queueRemote();render()}
   else if(t.dataset.view){state.view=t.dataset.view;saveLocal();render()}
   else if(t.id==="show-deep"){state.showDeep=true;render()}
+  else if(t.dataset.fold!==undefined){const n=t.dataset.fold;state.fold={...(state.fold||{})};
+    if(state.fold[n])delete state.fold[n];else state.fold[n]=true;
+    saveLocal();render();
+    const b=[...document.querySelectorAll("[data-fold]")].find(e=>e.dataset.fold===n);b&&b.focus();}
+  else if(t.dataset.foldall!==undefined){state.fold={};if(t.dataset.foldall==="1")STAGES.forEach(s=>state.fold[s.n]=true);saveLocal();render()}
   else if(t.dataset.st){const id=t.dataset.st,n=ST_NEXT[st(id)];
     if(n)state.status[id]=n;else delete state.status[id];
     saveLocal();queueRemote();render();
