@@ -235,8 +235,9 @@ than overwriting it. New specs use the selected template's Draft header.
 
 ### Handoff after specification
 
-Save and present the spec, then stop for human approval.
-Follow `../../commands/spec.md` §Approval and handoff.
+Save the spec. Follow `../../commands/spec.md` §Independent specification
+review. Then present the reviewed spec and stop for human approval
+(§Approval and handoff).
 
 The saved spec owns requirements and sources, accepted material decisions,
 constraints, preserved behavior, and the relevant repository/verification

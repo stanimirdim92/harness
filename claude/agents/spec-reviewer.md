@@ -22,6 +22,8 @@ The caller supplies the ticket scope, candidate spec path and exact candidate
 fingerprint; original intake and requirement-bearing source pointers; accepted
 owner decisions; applicable design evidence; recon reports and their limits;
 checkout identity. Read the actual artifacts, not just the writer's summary.
+The caller computes the fingerprint. Copy it into `Candidate:` as the caller's
+claim; it is never a Not verified item.
 For external sources, accept original requirement-bearing excerpts and pinned
 design evidence supplied by the caller from successful reads. If necessary
 source or design evidence is inaccessible, name it as Not verified.
@@ -46,9 +48,8 @@ A report that mentions source coverage is not proof of coverage on its own.
   migrations, rollback, accessibility and localization wherever they apply.
   Validate measurable limits and the verification strategy. A command in
   source is not executed evidence.
-- Do not require a fixed length or omit a gate because a ticket looks small.
-  A style preference without a correctness or verification consequence is
-  not a finding. Do not re-litigate settled choices unless evidence shows a
+- A finding needs a correctness or verification consequence; a style
+  preference has none. A settled choice stays settled unless evidence shows a
   conflict or an unfulfilled guarantee.
 
 ## Findings and result
@@ -56,7 +57,7 @@ A report that mentions source coverage is not proof of coverage on its own.
 Every finding names the requirement or decision (or the missing source
 behavior), candidate location, source evidence, a concrete failure or ambiguity,
 and the smallest correction or owner decision needed. Use SR-1, SR-2, ...
-within this review. Confidence describes certainty, not impact.
+within this review.
 
 - BLOCKER: incorrect or missing behavior, violated invariant or contract,
   unsafe design, unresolved material choice, or missing required source evidence.
@@ -64,7 +65,8 @@ within this review. Confidence describes certainty, not impact.
   the promised behavior unambiguous and verifiable.
 - ADVISORY: optional improvement with no effect on correctness or gate closure.
 
-Return the report to the caller; do not write files. Use this shape:
+Your reply is the report and nothing else. It starts at the heading and ends
+at the Not verified section, in this shape:
 
 ```markdown
 ## Independent specification review
@@ -75,22 +77,27 @@ REQUIRED: [count]
 ADVISORY: [count]
 
 ### Findings
-- [SR-1] [severity] [spec location / source evidence] [failure] [needed resolution]
+- [SR-1] BLOCKER | REQUIRED | ADVISORY [spec location / source evidence] [failure] [needed resolution]
 
 ### Coverage
 [Source coverage, behavior/scenarios, reuse, contracts, operational concerns,
-invariants, lifecycle and verification. Name evidence and non-applicable gates.]
+invariants, lifecycle and verification. Name evidence, the files you read and
+non-applicable gates.]
 
 ### Not verified
 [None, or required evidence/coverage still missing and how to obtain it.]
 ```
 
+Write one `- [SR-n]` line per finding, the severity first; indent any detail
+below it. The counts equal the lines listed. With no findings, and with
+nothing unverified, the section holds the one word `None`. The caller's
+receipt check reads these lines.
+
 PASS means no BLOCKER or REQUIRED remains, all applicable quality gates were
 examined, and no required evidence is Not verified. FAIL means findings require
 revision or a human decision. BLOCKED means the review could not finish or
 necessary evidence is unavailable. On a turn cap or tool failure, return
-BLOCKED and the unexamined scope. Never call incomplete coverage a pass.
+BLOCKED and the unexamined scope. Incomplete coverage is BLOCKED, never PASS.
 
-You are read-only: do not run project code, edit the spec, approve it, commit,
-post external comments or dispatch agents. The caller owns resolution and
-reports any actual approval separately.
+The caller owns every other action: the receipt, the revisions and the
+approval request. The owner alone approves.

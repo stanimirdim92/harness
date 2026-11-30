@@ -1,64 +1,72 @@
 # Independent specification review gate
 
-The command owns this gate. `spec-reviewer` supplies independent semantic
-judgment; the existing Approval Check, shape check and human approval remain.
-Evaluate every applicable quality gate, regardless of ticket size.
+`/spec` owns this gate. A fresh `spec-reviewer` judges the candidate; the
+Approval Check, the shape check and the owner's approval stay as they are.
+The gate applies to every candidate, whatever the ticket's size.
 
 ## 1. Candidate
 
-Complete intake, owner decisions, applicable capability-map review, recon,
-Approval Check and shape check first. A blocked or open-question draft is not
-approvable; finish its outstanding work before independent review.
+A candidate is a saved draft with no `OPEN QUESTION` block that has passed
+intake, owner decisions, any capability-map review, recon, the Approval Check
+and the shape check. Finish that work before the review.
 
-Resolve the actual spec path (including project overrides). Keep the review
-receipt beside that file: replace the final `-SPEC.md` with `-definition-review.md`.
-For other project-defined spec filenames append `.definition-review.md`.
-This is specification evidence, not the implementation review handoff or SARIF.
+The receipt sits beside the spec. For `<name>-SPEC.md` it is
+`<name>-definition-review.md`. For any other project-defined spec filename,
+append `.definition-review.md`.
 
-Use the installed `check-spec-review.py` in the specification skill's `scripts/`
-directory to fingerprint the candidate before dispatch:
+Fingerprint the candidate before dispatch:
 
 ```bash
 python3 ~/.claude/skills/spec-driven-development/scripts/check-spec-review.py fingerprint <SPEC_PATH>
 ```
 
-The fingerprint binds the exact file bytes to the current checkout HEAD. Record
-which intake, recon, owner decisions, design and source evidence the packet uses.
-Confirm those inputs are current; check relevant working-tree changes and
-untracked evidence as well as HEAD. If an input changes or its freshness cannot
-be established, treat the review as stale even if the spec fingerprint matches.
+The fingerprint binds the spec's bytes to the checkout HEAD. The other inputs
+are yours to track: the intake, recon reports, owner decisions, design and
+source evidence. List each input the packet uses; the list goes into the
+receipt (§3). An input that changes after dispatch, tracked or untracked,
+makes the review stale even when the fingerprint still matches.
 
 ## 2. Dispatch and disposition
 
-Start a fresh `spec-reviewer` with the candidate path and fingerprint, source
-and design pointers, recon paths and owner decisions. Supply original
-requirement-bearing excerpts and pinned design evidence from successful reads
-when the reviewer cannot access an external source. Do not include the
-writer's reasoning transcript or previous reviewer judgments. The reviewer
-reads the complete candidate and reports independently. Wait for its result.
+Dispatch a fresh `spec-reviewer` for each candidate and wait for its report.
+The packet holds:
 
-- PASS: accept only a complete review with zero BLOCKER and REQUIRED findings
-  and no required evidence left unverified. Confirm the fingerprint still
-  matches and inputs are unchanged. Save the actual reviewer report verbatim
-  below the receipt header. Review completion is not approval.
-- FAIL: retain the findings, resolve them in the draft or through an explicit
-  owner decision, reconcile affected sections, rerun the Approval Check and
-  shape check, and dispatch a fresh review for the revised candidate.
-- BLOCKED: report the missing evidence, unavailable agent or incomplete review.
-  Do not request approval. Recover the evidence and retry. Self-review is not
-  an independent result.
+- the candidate path and its fingerprint;
+- the intake and every requirement-bearing source pointer;
+- the accepted owner decisions;
+- the recon report paths and their stated limits;
+- the design evidence;
+- the checkout path.
 
-An advisory may be recorded without changing the spec. A BLOCKER or REQUIRED
-finding is not dismissed by the author alone: resolve it and obtain a fresh
-review PASS. Scope changes require the existing owner decision process.
-After three unsuccessful independent reviews in the current revision, stop and
-show the unresolved findings, their evidence and a proposed repair to the owner.
-The gate still applies on the next attempt.
+The reviewer cannot reach Jira or Figma. For each external source, copy the
+original requirement-bearing text and the pinned design evidence from your
+successful reads into the packet, word for word. Keep the packet to evidence.
+Your reasoning and earlier review reports stay out, so the judgment is
+independent.
+
+Act on the result:
+
+- **PASS** counts only when the report is complete: zero BLOCKER, zero
+  REQUIRED, and `None` under Not verified. Confirm the fingerprint and the
+  inputs are unchanged, then write the receipt (§3).
+- **FAIL**: resolve each BLOCKER and REQUIRED finding in the draft, or through
+  an owner decision recorded in the spec. Reconcile the affected sections and
+  rerun the Approval Check and the shape check. Then dispatch a fresh review
+  of the revised candidate.
+- **BLOCKED**: report the missing evidence, the unavailable agent or the
+  incomplete review. Recover it and dispatch again.
+
+Only a fresh reviewer PASS closes a BLOCKER or REQUIRED finding; your own
+re-read of the draft is not a review. An ADVISORY finding may stay open. A
+change of scope goes through the owner decision process.
+
+After three reviews of one revision without a PASS, stop. Show the owner the
+open findings, their evidence and a proposed repair. The next attempt starts
+this gate again.
 
 ## 3. Receipt and approval
 
-Save the latest result as a ticket document. Use this exact header followed by
-the actual report (including source pointers and any advisory findings):
+Write the latest result to the receipt path in this shape:
 
 ```markdown
 # Specification review receipt
@@ -69,28 +77,41 @@ BLOCKER: 0
 REQUIRED: 0
 Not verified: None
 
-[Actual independent reviewer report and reviewed input paths]
+## Independent specification review
+[the reviewer's report, copied from this heading to the end of its Not verified section]
+
+## Reviewed inputs
+- [one line per packet input: its path, or the source and the date you read it]
 ```
 
-Use the real result and counts for unsuccessful attempts, not the PASS example.
-The fingerprint includes HEAD and candidate content; it is not a signature or
-proof that the reviewer ran. The caller must record only real dispatch results.
-Before requesting approval and again immediately before recording approval:
+The header carries the real result and counts of the latest review, PASS or
+not. Copy the report byte for byte. When a PASS report fails the check on its
+shape, dispatch a fresh review; a retyped or repaired report is not the
+reviewer's.
+
+Run the check before you request approval, and again immediately before you
+record approval:
 
 ```bash
 python3 ~/.claude/skills/spec-driven-development/scripts/check-spec-review.py check <SPEC_PATH> <RECEIPT_PATH>
 ```
 
-Check the receipt's referenced inputs are still current. A missing, malformed,
-failed or stale receipt blocks approval. Re-review and present the new reviewed
-draft for explicit approval; do not reuse an approval from before that review.
-Once the owner approves the exact reviewed candidate, only the prescribed
-approval metadata and optional Jira comment ID may change without re-review.
-Behavioral edits require the normal revision and reapproval process. Commit
-this receipt with the ticket's other documents under the ticket ledger policy.
-The receipt records the preapproval fingerprint by design; do not rewrite it
-as though the reviewer saw the subsequently approved metadata or commit.
+Exit 0 means the receipt holds a complete PASS for these exact spec bytes at
+this HEAD. The check cannot tell whether a reviewer ran or whether the other
+inputs are current. Record only real dispatch results, and compare each line
+under Reviewed inputs with its source yourself. Any other exit, or a changed
+input, blocks approval: review again, then ask the owner to approve the newly
+reviewed draft. An approval given before that review does not carry over.
 
-Existing approved specs are not retroactively invalidated; any behavioral
-revision through the new command must pass this gate. `/plan` keeps its existing
-approved-committed-spec precondition. Do not invoke implementation review here.
+After the owner approves the reviewed candidate, the approval metadata and
+the Jira comment id are the only spec lines that change without a new review.
+An editorial edit under `spec-quality-gates.md` §2 needs none either. A
+behavioral edit follows the normal revision and reapproval process, with this
+gate. The receipt keeps the pre-approval fingerprint, because it records what
+the reviewer saw. Leave it as written; the check no longer passes on the
+approved spec, and that is expected. Commit the receipt with the ticket's
+other documents (the **Commits** rule in `ticket-ledger.md`).
+
+A spec approved before this gate existed stays approved; its next behavioral
+revision passes the gate. `/plan` keeps its precondition: an approved,
+committed spec.

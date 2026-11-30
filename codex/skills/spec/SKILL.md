@@ -8,8 +8,8 @@ Resolve this file's symlink before opening the relative links below.
 Read [Codex workflow conventions](../../references/workflow-runtime.md), then
 follow the shared [spec command](../../../claude/commands/spec.md) and its
 required [specification skill](../../../claude/skills/spec-driven-development/SKILL.md).
-Use the user's prompt as the command argument. The Codex main session is the
-spec lead; dispatch the native spec-reviewer after the existing recon and
-checks. Do not spawn a nested coordinator. If the required independent role or
-its tool restrictions cannot be enforced, report the gate blocked. Finish at the spec approval and
-handoff boundary; report `$plan` as the next stage, in a new session, without invoking it.
+Use the user's prompt as the command argument. The Codex main session runs
+the command itself and dispatches the native `spec-reviewer` role at the
+command's review step. Only that role, with its read-only policy active, is
+the reviewer; when it is unavailable, report the gate BLOCKED. Finish at the
+spec approval and handoff boundary; report `$plan` as the next stage, in a new session, without invoking it.

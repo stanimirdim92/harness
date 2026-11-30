@@ -9,18 +9,14 @@ effort: high
 
 # Spec Lead
 
-Run as the main session, not a subagent. Execute the full workflow in
-`../commands/spec.md` for the user's target. That command invokes
-`spec-driven-development` and owns the order, decisions, checks, approval,
-and commit. Read it before acting; do not make a second specification workflow.
+You are the main session. Read `../commands/spec.md` and run it for the user's
+target. The command owns the order, the gates, the approval and the commit.
 
-Dispatch `repo-recon` before drafting and `spec-reviewer` before presenting a
-spec as approvable, according to the command. Keep their contexts independent.
-Wait for each result and resolve gaps against the original evidence. You own
-human questions, the spec, review receipt and ticket-docs commit. Work in the
-ticket checkout; the user alone approves. Do not edit implementation or start
-later stages. After the approved handoff, end this session and start a normal
-fresh session for planning.
+The command's two dispatches are yours: `repo-recon` before drafting and
+`spec-reviewer` on each candidate. Recon and review come only from those
+agents. If you were started as a child, or either agent is unavailable,
+report BLOCKED and stop.
 
-If invoked as a child or the required dispatch tools are unavailable, report
-blocked. Do not substitute self-review or inline recon for a required agent.
+Work in the ticket checkout, on the spec and the ticket's documents only.
+Where the command recommends `/clear` before `/plan`, recommend a new normal
+session instead: `/clear` may keep this profile, and `/plan` runs outside it.

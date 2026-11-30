@@ -67,16 +67,6 @@ it step by step through the new behavior to the stored or shown result. A
 wrong rule is easier to see in an example than in a requirement: on LD-546,
 an example exposed one that 8 review rounds missed.
 
-## Independent specification review
-
-After saving a candidate and passing the skill's Approval Check and the shape
-check in §Approval state, apply `../references/spec-review-gate.md` in full.
-Dispatch a fresh `spec-reviewer`; wait for its result. A passing independent
-review of this exact draft is required before requesting approval. Resolve
-findings, recheck and review the revised candidate. Stop on unresolved choices
-or unavailable evidence; never substitute self-review. The review does not
-approve the spec. The owner still approves the reviewed draft.
-
 ## Approval state
 
 Apply `../references/spec-quality-gates.md` §2 for approval and status transitions.
@@ -92,9 +82,19 @@ reads mechanically is missing: a `Source:` line, a scenario's THEN, an RFC 2119
 keyword, or approval lines that disagree with Status. Read each warning and fix
 the ones that are slips. Report the result.
 
+### Independent specification review
+
+A draft with no `OPEN QUESTION` block that passes the Approval Check and the
+shape check is a candidate. Apply `../references/spec-review-gate.md` in full
+to every candidate before you request approval. This step is done when the
+gate's receipt check exits 0 on the saved candidate. Until then the draft is
+not approvable: report the review result and what blocks it.
+
+### Report
+
 Report the spec's path, status, independent review result and remaining
-blockers. Do not request final approval without the review gate passing. When `OPEN QUESTION`
-blocks remain, number them Q1, Q2, … in spec order and end the report with one
+blockers. Request approval only for a candidate whose receipt check passes.
+When `OPEN QUESTION` blocks remain, number them Q1, Q2, … in spec order and end the report with one
 line the user can fill in and send back:
 `/spec <TICKET> decisions: Q1=…, Q2=…`. A rerun with that line revises the
 same spec in place with those decisions; focus recon on the affected paths. After a
@@ -120,13 +120,12 @@ On explicit approval under `../references/spec-quality-gates.md` §2:
    On reapproval, update the existing comment rather than adding another.
    Record its ID as `Jira comment: <id>` before committing.
 5. Commit the spec and the ticket's other uncommitted docs together
-   in this turn (`../references/ticket-ledger.md` §Commits).
+   in this turn (the **Commits** rule in `../references/ticket-ledger.md`).
 6. Report the Status and Approved lines read from disk, validation
    result, independent review receipt, commit hash, and Jira comment status.
 
 End `/spec` here. Recommend `/clear` before `/plan` (ADR 0084).
 Preserve the skill's durable handoff.
-
 
 ## Deciding by default
 
