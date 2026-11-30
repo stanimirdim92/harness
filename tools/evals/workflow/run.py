@@ -30,9 +30,9 @@ COMMON_FILES = ['references/repository-precedent.md', 'references/spec-quality-g
                 'references/ticket-ledger.md']
 STAGES = {
     'jira': ['skills/jira-ticket/SKILL.md', 'skills/ticket-grilling/SKILL.md'],
-    'spec': ['references/spec-review-gate.md', 'agents/spec-reviewer.md',
-                 'commands/spec.md', 'skills/spec-driven-development/SKILL.md',
-             'references/templates/spec.md', 'references/templates/bugfix-spec.md'],
+    'spec': ['commands/spec.md', 'skills/spec-driven-development/SKILL.md',
+             'references/templates/spec.md', 'references/templates/bugfix-spec.md',
+             'references/spec-review-gate.md'],
     'plan': ['commands/plan.md', 'skills/planning-and-task-breakdown/SKILL.md',
              'references/templates/plan.md', 'references/templates/task.md'],
     'build': ['commands/build.md', 'references/fix-routing.md', 'references/target-selection.md',
@@ -66,19 +66,19 @@ STAGES = {
                    'references/verification-triggers.md', 'references/risk-tiers.md'],
     # /spec before the draft: intake blockers, the Figma read, a `decisions:`
     # rerun, and what a default may decide.
-    'specgate': ['references/spec-review-gate.md', 'agents/spec-reviewer.md',
-                 'commands/spec.md', 'skills/spec-driven-development/SKILL.md',
+    'specgate': ['commands/spec.md', 'skills/spec-driven-development/SKILL.md',
                  'references/templates/spec.md', 'references/spec-quality-gates.md',
-                 'references/risk-tiers.md', 'references/repository-precedent.md'],
+                 'references/risk-tiers.md', 'references/repository-precedent.md',
+                 'references/spec-review-gate.md'],
     # A gate with the owner's message against it (ADR 0148). AGENTS.md is in
     # the prompt, as in every real session.
     'ownertest': ['AGENTS.md', 'commands/test.md', 'references/fix-routing.md', 'references/target-selection.md',
                   'references/verification-triggers.md', 'references/risk-tiers.md'],
     'ownerverdict': ['AGENTS.md', 'commands/release.md', 'references/fix-routing.md', 'references/target-selection.md',
                      'references/findings.md', 'references/risk-tiers.md'],
-    'ownerspec': ['references/spec-review-gate.md', 'agents/spec-reviewer.md',
-                 'AGENTS.md', 'commands/spec.md', 'skills/spec-driven-development/SKILL.md',
-                  'references/templates/spec.md', 'references/spec-quality-gates.md'],
+    'ownerspec': ['AGENTS.md', 'commands/spec.md', 'skills/spec-driven-development/SKILL.md',
+                  'references/templates/spec.md', 'references/spec-quality-gates.md',
+                  'references/spec-review-gate.md'],
     # The end of a converged fix round: which stage /review names next.
     'reviewend': ['commands/review.md', 'references/fix-routing.md', 'references/findings.md'],
     # /release's verdict and the order of its commands. Every check that is not

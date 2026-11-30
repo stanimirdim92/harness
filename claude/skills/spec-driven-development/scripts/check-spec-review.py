@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Check a spec review receipt against the exact preapproval candidate and HEAD.
 
-This mechanical check cannot authenticate a model invocation, evaluate findings,
-or establish freshness of external sources. The command owns those checks.
+The receipt holds a header, one reviewer report that is a complete PASS (advisory
+findings only, coverage, nothing unverified) and the reviewed inputs. This
+mechanical check cannot authenticate a model invocation, evaluate findings, or
+establish freshness of the other inputs. The command owns those checks.
 """
 import argparse
 import hashlib
@@ -10,6 +12,10 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+REPORT = '## Independent specification review'
+INPUTS = '## Reviewed inputs'
+NONE = re.compile(r'None\.?')
 
 
 def fingerprint(spec: Path) -> str:
@@ -36,20 +42,34 @@ def verify(spec: Path, receipt: Path) -> list[str]:
               for key, value in expected.items() if fields.get(key) != value]
     if set(fields) != set(expected):
         errors.append('receipt header has missing or unexpected fields')
-    report = blocks[2]
-    lines = report.splitlines()
-    if not lines or lines[0] != '## Independent specification review':
-        errors.append('missing actual independent reviewer report')
-    report_header = report.split('### Findings', 1)[0].splitlines()
+    report, found, inputs = blocks[2].partition('\n' + INPUTS + '\n')
+    if not found or not inputs.strip() or INPUTS in inputs:
+        errors.append('missing reviewed inputs after the reviewer report')
+    if not report.startswith(REPORT + '\n') or len(re.findall(rf'^{REPORT}$', blocks[2], re.M)) != 1:
+        errors.append('receipt must hold exactly one actual independent reviewer report')
+    sections = re.fullmatch(r'(.*?)^### Findings\n(.*?)^### Coverage\n(.*?)^### Not verified\n(.*)',
+                            report, re.M | re.S)
+    if not sections:
+        return errors + ['missing findings, coverage or not-verified section in reviewer report']
+    report_header, findings, coverage, not_verified = (part.strip() for part in sections.groups())
     for key in ('Candidate', 'Result', 'BLOCKER', 'REQUIRED'):
-        matching = [line for line in report_header if line.startswith(key + ':')]
+        matching = [line for line in report_header.splitlines() if line.startswith(key + ':')]
         if matching != [key + ': ' + expected[key]]:
             errors.append(f'actual reviewer report disagrees on {key}')
-    if not re.search(r'^ADVISORY: [0-9]+$', '\n'.join(report_header), re.M):
+    advisory = re.search(r'^ADVISORY: ([0-9]+)$', report_header, re.M)
+    if not advisory:
         errors.append('missing advisory count in reviewer report')
-    if '### Findings' not in report or '### Coverage' not in report:
-        errors.append('missing findings or coverage in reviewer report')
-    if not re.search(r'^### Not verified\n(?:[ \t]*\n)?None[ \t]*$', report, re.M):
+    # A PASS report lists advisory findings only, one `- [SR-n] ADVISORY` line each.
+    listed = re.findall(r'^\s*[-*]\s*\**\[SR-\d+\]\W*(\w+)', findings, re.M)
+    if any(severity != 'ADVISORY' for severity in listed):
+        errors.append('reviewer report lists a finding that is not ADVISORY')
+    if advisory and len(listed) != int(advisory.group(1)):
+        errors.append('listed findings do not match the advisory count')
+    if not listed and not NONE.fullmatch(findings):
+        errors.append('findings must be None or [SR-n] lines')
+    if not coverage:
+        errors.append('reviewer report has no coverage')
+    if not NONE.fullmatch(not_verified):
         errors.append('reviewer did not report complete verification')
     return errors
 

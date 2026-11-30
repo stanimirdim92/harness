@@ -46,6 +46,9 @@ Fixture source and candidate read.
 
 ### Not verified
 None
+
+## Reviewed inputs
+- docs/tickets/T/T-intake.md
 '''
         self.receipt.write_text(self.good)
 
@@ -88,6 +91,56 @@ None
     def test_report_not_verified_fails(self):
         self.receipt.write_text(self.good.replace('### Not verified\nNone', '### Not verified\nMissing source'))
         self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_not_verified_item_after_none_fails(self):
+        self.receipt.write_text(self.good.replace(
+            '### Not verified\nNone', '### Not verified\nNone\nFigma frames 12 and 14 were not read.'))
+        self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_listed_blocker_with_zero_counts_fails(self):
+        for severity in ('BLOCKER', 'REQUIRED', '[BLOCKER]', '**REQUIRED**'):
+            with self.subTest(severity=severity):
+                self.receipt.write_text(self.good.replace(
+                    '### Findings\nNone', f'### Findings\n- [SR-1] {severity} REQ-001: the lock key differs per writer'))
+                self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_empty_coverage_fails(self):
+        self.receipt.write_text(self.good.replace('Fixture source and candidate read.\n', ''))
+        self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_second_report_fails(self):
+        second = self.good.split('\n\n', 2)[2].split('## Reviewed inputs')[0]
+        second = second.replace('Result: PASS', 'Result: FAIL').replace('BLOCKER: 0', 'BLOCKER: 2')
+        self.receipt.write_text(self.good + '\n' + second)
+        self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_advisory_findings_pass(self):
+        self.receipt.write_text(self.good.replace('ADVISORY: 0', 'ADVISORY: 1').replace(
+            '### Findings\nNone', '### Findings\n- [SR-1] ADVISORY REQ-001: name the REQUIRED column order; no BLOCKER follows from it'))
+        self.assertEqual(checker.verify(self.spec, self.receipt), [])
+
+    def test_advisory_count_mismatch_fails(self):
+        self.receipt.write_text(self.good.replace('ADVISORY: 0', 'ADVISORY: 2'))
+        self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_findings_text_without_ids_fails(self):
+        self.receipt.write_text(self.good.replace('### Findings\nNone', '### Findings\n- the export skips authorization'))
+        self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_missing_reviewed_inputs_fails(self):
+        for tail in ('', '\n\n## Reviewed inputs\n'):
+            with self.subTest(tail=tail):
+                self.receipt.write_text(self.good.split('\n\n## Reviewed inputs')[0] + tail)
+                self.assertTrue(checker.verify(self.spec, self.receipt))
+
+    def test_none_with_full_stop_passes(self):
+        self.receipt.write_text(self.good.replace('### Findings\nNone', '### Findings\nNone.').replace(
+            '### Not verified\nNone', '### Not verified\nNone.'))
+        self.assertEqual(checker.verify(self.spec, self.receipt), [])
+
+    def test_crlf_receipt_passes(self):
+        self.receipt.write_bytes(self.good.replace('\n', '\r\n').encode())
+        self.assertEqual(checker.verify(self.spec, self.receipt), [])
 
     def test_missing_receipt_is_cli_blocked(self):
         self.receipt.unlink()

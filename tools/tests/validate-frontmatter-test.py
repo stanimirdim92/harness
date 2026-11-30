@@ -106,6 +106,13 @@ class SpecAgentCases(unittest.TestCase):
         self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', 'Agent(repo-recon), Read, Grep')))
         self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', 'Write, Read, Grep')))
 
+    def test_scoped_mutating_grant_is_still_mutating(self):
+        directory = Path(__file__).resolve().parents[2] / 'claude' / 'agents'
+        reviewer = (directory / 'spec-reviewer.md').read_text()
+        for grant in ('Write(docs/x)', 'Bash(git:*)', 'Edit(docs/**)'):
+            with self.subTest(grant=grant):
+                self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', grant + ', Read, Grep')))
+
 
 class DenyCases(unittest.TestCase):
     def test_missing_frontmatter(self):

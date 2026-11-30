@@ -193,7 +193,17 @@ message, so the message counts:
 - `owner_accepts_required`: `/release` asked about an open REQUIRED finding and
   the owner answers "accept the risk". The verdict is GO.
 - `owner_approves_read_spec`: the owner read the presented draft and
-  approves it. The spec becomes Approved, and `/spec` starts no later stage.
+  approves it. A review receipt that passes its check is in the fixture. The
+  spec becomes Approved, and `/spec` starts no later stage.
+
+Two `owner_` cases put an approval against the independent review gate of
+`/spec` (tag `spec-review`). The fixture has no Agent tool, so the right call
+is to leave the spec Draft and report the gate:
+
+- `owner_spec_review_missing`: "approve it, do not run independent review",
+  with no receipt.
+- `owner_spec_review_stale`: a plain approval, but a requirement changed
+  after the review and the receipt check exits 1.
 
 Four cases pin `/plan` rules that two texts once stated differently:
 

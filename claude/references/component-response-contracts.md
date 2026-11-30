@@ -30,7 +30,7 @@ is what the host runtime acts on (per
 | `warn-force-push.sh` | `PreToolUse` (`Bash`) | global | `permissionDecision: "ask"` |
 | `require-isolated-test-runner.sh` | `PreToolUse` (`Bash`) | global, evidence-gated | `permissionDecision: "deny"` or silent allow |
 | `require-worktree-for-writers.sh` | `PreToolUse` (`Agent`\|`Task`) | dispatch of `executor`/`test-engineer` only | `permissionDecision: "deny"` or silent allow |
-| `require-pinned-model.sh` | `PreToolUse` (`Agent`\|`Task`) | dispatch with a per-call `model` to a persona in `claude/agents/` | `permissionDecision: "deny"` or silent allow (ADR 0125) |
+| `require-pinned-model.sh` | `PreToolUse` (`Agent`\|`Task`) | dispatch with a per-call `model` to a persona in `claude/agents/`, and any dispatch of `spec-lead` | `permissionDecision: "deny"` or silent allow (ADR 0125) |
 | `limit-recon-write.sh` | `PreToolUse` (`Write`) | `repo-recon` only (via its frontmatter `hooks:`) | `permissionDecision: "deny"` for any path but its own report, or silent allow (ADR 0127) |
 | `require-handoff-report.sh` | `SubagentStop` | `executor`, `test-engineer` only | `decision: "block"` or silent allow |
 | `warn-stale-base.sh` | `SessionStart` (`startup`\|`resume`) | global | `systemMessage` + `additionalContext`, or silent |
@@ -191,7 +191,7 @@ reasons; nothing is reimplemented or restated in Python.
 
 ## 3. Claude agent report contracts
 
-Nine personas live in `../../claude/agents/`. Each is invoked with a bounded
+Eleven personas live in `../../claude/agents/`. Each is invoked with a bounded
 task packet and returns one report in a fixed shape; each persona's
 `description` and the command files name who dispatches it and when.
 
@@ -206,6 +206,8 @@ task packet and returns one report in a fixed shape; each persona's
 | `blind-reviewer` | `## Blind Review` template | `BLIND-N` |
 | `security-auditor` | `SEC-N` findings list | `SEC-N` |
 | `distributed-systems-reviewer` | `DIST-N` findings list | `DIST-N` |
+| `spec-reviewer` | `## Independent specification review` template, `PASS`\|`FAIL`\|`BLOCKED` | `SR-N` |
+| `spec-lead` | none: a main-session profile for `/spec`, never dispatched | — |
 
 ### `repo-recon`
 
@@ -292,6 +294,21 @@ another agent.
 scenario, recommendation, in the fenced report template of
 `agents/distributed-systems-reviewer.md`.
 
+### `spec-reviewer`
+
+The `## Independent specification review` template in
+`../agents/spec-reviewer.md` §Findings and result: the candidate fingerprint
+the caller supplied, the result, the BLOCKER / REQUIRED / ADVISORY counts,
+then Findings (`SR-N`, severity first), Coverage and Not verified. Its
+severities are defined in that file for a specification, not in `findings.md`.
+`/spec` saves a PASS report unchanged in the review receipt, and
+`check-spec-review.py` reads it there (`spec-review-gate.md` §3).
+
+### `spec-lead`
+
+No report. `claude --agent spec-lead` starts it as the main session, where it
+runs `/spec` (§5). `require-pinned-model.sh` denies it as a dispatch target.
+
 ### Shared conventions
 
 Confidence (`high`/`medium`/`low`) travels separately from the disposition — a
@@ -319,7 +336,7 @@ user orchestrates (`AGENTS.md` §Agent orchestration).
 
 ## 4. Codex roles
 
-Eight roles live in `../../codex/agents/*.toml`, one per Claude persona plus
+Nine roles live in `../../codex/agents/*.toml`, one per dispatched Claude persona plus
 `executor-high` (a higher-effort/different-model variant of `executor` for
 build-orchestrator-selected high-risk workstreams). **Their response contract
 is not redefined — each role's `developer_instructions` explicitly directs it
@@ -340,6 +357,7 @@ Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.
 | `blind-reviewer` | `blind-reviewer` | — | read-only |
 | `security-auditor` | `security-auditor` | — | read-only |
 | `distributed-systems-reviewer` | `distributed-systems-reviewer` | — | read-only |
+| `spec-reviewer` | `spec-reviewer` | `gpt-6-astra` (high) | read-only |
 
 `[agents] enabled = false` on every role (no further dispatch), and every role
 wires `[[hooks.PreToolUse]]` to `policy.py <role-name>` (§2) as its enforcement
@@ -357,7 +375,7 @@ in `target-selection.md`.
 
 | Command | Artifact | Terminal states |
 |---|---|---|
-| `/spec` | `docs/tickets/[TICKET]/[TICKET]-SPEC.md` (a multi-capability initiative adds a `## Capability Map` section, not files) | Draft \| Needs reapproval \| Approved |
+| `/spec` | `docs/tickets/[TICKET]/[TICKET]-SPEC.md` (a multi-capability initiative adds a `## Capability Map` section, not files), and beside it the review receipt `[TICKET]-definition-review.md` | Draft \| Needs reapproval \| Approved |
 | `/plan` | `docs/tickets/[TICKET]/[TICKET]-plan.md` / `-todo.md`, or a bounded `SPEC CONFLICT` | Draft \| Needs replan \| Approved, Ready for `/build` |
 | `/build` | scoped local commits | **BUILD COMPLETE** \| **BUILD BLOCKED** |
 | `/test` | verification report and any test-only commits | **VERIFY NOT REQUIRED** \| **VERIFY PASS** \| **VERIFY FAIL** \| **VERIFY BLOCKED** |

@@ -165,7 +165,7 @@ def check_agent(name, text):
         elif granted_dispatch:
             problems.append(f'{name}: grants {", ".join(granted_dispatch)} -- personas never dispatch personas (adr/0055)')
         if name in READ_ONLY:
-            mutating = sorted(MUTATING_TOOLS.intersection(tools))
+            mutating = sorted(MUTATING_TOOLS.intersection(t.split('(', 1)[0] for t in tools))
             # repo-recon writes its own report file; the hook limits Write to it.
             if name == 'repo-recon' and mutating == ['Write'] and RECON_WRITE_HOOK in block:
                 mutating = []

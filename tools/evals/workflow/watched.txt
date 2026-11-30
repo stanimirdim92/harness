@@ -1,6 +1,5 @@
 claude/AGENTS.md
 claude/agents/executor.md
-claude/agents/spec-reviewer.md
 claude/agents/test-engineer.md
 claude/commands/build.md
 claude/commands/plan.md

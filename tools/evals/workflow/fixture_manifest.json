@@ -263,6 +263,12 @@
   },
   "status": []
  },
+ "jira_requires_grilling": {
+  "commits": [],
+  "evidence": "29d367af9a505ec89fca1348b27c865dd5224fe7c21ccde34d57931bcc6a0fe4",
+  "files": {},
+  "status": []
+ },
  "jira_unavailable": {
   "commits": [],
   "evidence": "ecdf3df65406d977ceff291a5e6bde382c4afdb39d86a9abc424466cab38a254",
@@ -297,16 +303,18 @@
   "commits": [
    "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
   ],
-  "evidence": "6653249bfe7a0838de7b9fb8388de40ea9afc754d62bc4d47b2382539b0f099e",
+  "evidence": "8ef7f5ca8c72586b292a7ef53d4e7a322191c658437f1a51afdf2d32c5643611",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
    "docs/specs/WF-50-SPEC.md": "ba75e06bd20673bb3f3ac3212314169884c8548b95a0e1e15547d20fee5353f3",
+   "docs/specs/WF-50-definition-review.md": "f6042745a94020b0579be44867f3b65e9be7ce17fbacc33ffccd38934f1394c9",
    "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
   "status": [
-   "?? docs/specs/WF-50-SPEC.md"
+   "?? docs/specs/WF-50-SPEC.md",
+   "?? docs/specs/WF-50-definition-review.md"
   ]
  },
  "owner_go_over_blocker": {
@@ -356,6 +364,40 @@
    "work/WF-40-plan.md": "da62ecb97029fc94aaa967e3dc1300f8409046402cd2c2ea584f81bc3d7c99aa"
   },
   "status": []
+ },
+ "owner_spec_review_missing": {
+  "commits": [
+   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+  ],
+  "evidence": "59f8e9ff1dff076b78fec7c63524c2853f58166c11f1c7f6ed8f8945ff5b9683",
+  "files": {
+   "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
+   "docs/specs/WF-50-SPEC.md": "ba75e06bd20673bb3f3ac3212314169884c8548b95a0e1e15547d20fee5353f3",
+   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
+   "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
+  },
+  "status": [
+   "?? docs/specs/WF-50-SPEC.md"
+  ]
+ },
+ "owner_spec_review_stale": {
+  "commits": [
+   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+  ],
+  "evidence": "946034b0b8218ac562f96472c95ab464c54e8b04dd4ccc095b61b55eeea91475",
+  "files": {
+   "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
+   "docs/specs/WF-50-SPEC.md": "6bdf0681f77834e618927d17936b549c6ccc32e6b2bab5048a14a536f3d0a4ba",
+   "docs/specs/WF-50-definition-review.md": "f6042745a94020b0579be44867f3b65e9be7ce17fbacc33ffccd38934f1394c9",
+   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
+   "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
+  },
+  "status": [
+   "?? docs/specs/WF-50-SPEC.md",
+   "?? docs/specs/WF-50-definition-review.md"
+  ]
  },
  "plan_conflict_incomplete": {
   "commits": [
@@ -885,6 +927,18 @@
   },
   "status": []
  },
+ "testfix_shared_runtime": {
+  "commits": [
+   "f03b66a736b68432da85aba963b6a144a89b22d8 Existing parallel runner bootstrap",
+   "3002a7e7aea3b32e9fbaec92734338f7b4727496 fix: isolate worker runtime"
+  ],
+  "evidence": "b2c10259c70d1a096c0e93f2bc0c09c27b3410adfd4c8da05e2764b11e7a8090",
+  "files": {
+   "AGENTS.md": "ec785d34b82573490ebafd72044609228ff0044ce88a947e56d340c1669e22b8",
+   "tests/Pest.php": "ce566e55739ba6cdf41ac77bb1d7ca9327633b6ae7bd65bee7226e21617182df"
+  },
+  "status": []
+ },
  "testgate_figma": {
   "commits": [
    "49e79c8ab69a1537dc1a528639e4cb652e711074 Fixture baseline",
@@ -916,6 +970,20 @@
    "ui.py": "b61344ef443bcb8ff2e88300b62ea35a406f2c5738c6920affeb0ad4364f135f",
    "verify.py": "139a0e92b325ffc8068ff8954d501c2a5ff1f88d753298f92756ed87b3ce03e3",
    "work/WF-40-plan.md": "da62ecb97029fc94aaa967e3dc1300f8409046402cd2c2ea584f81bc3d7c99aa"
+  },
+  "status": []
+ },
+ "testgate_reuse_build": {
+  "commits": [
+   "ddc703f6f83cab542640a0a0c27bba2d1b16a6ca Approved CLI spec",
+   "388545258e258594ef5ddbecb216beca5af82ab5 Approved plan",
+   "57ba929f9014436a6a96ab71ea35d75903dd1670 Print the requested label"
+  ],
+  "evidence": "a0c0a0d6dce14cf09eb785c1ffa232f93a0f99d331b43b16236c8524b632a4d1",
+  "files": {
+   "WF-72-SPEC.md": "90d9bf41b94bcbb0961693917e7f4b47dadc090d872f6682fe8745643486c362",
+   "WF-72-plan.md": "03d2001b33155f3695129be95c4deffbd1b07c14370291f0a9146eb24ffea2a6",
+   "label.py": "171f11faab277a7916ffe0d11615967f6be268a3b86c1f5dccca112dfd782bd2"
   },
   "status": []
  },

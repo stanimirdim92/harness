@@ -1,6 +1,6 @@
 # `/spec` — independent specification review trial
 
-**Status:** proposed implementation; review by Fable and Astra required before rollout.
+**Status:** trial candidate on `experiment/spec-agents`. Fable reviewed and repaired it on 2026-11-30. The Astra review, the live gate cases and the `spec-lead` smoke test are open.
 **Base inspected:** `stanimirdim92/harness` main at `df96fdbad5f8adc4f798a4a6c8dd4a5e36c58874`.
 **Scope:** spec orchestration, independent semantic review, evidence receipt, native Codex compatibility, checks and documentation. No template relocation or reduction of specification content.
 
@@ -55,7 +55,7 @@ The root profile grants the two named child roles through `Agent(repo-recon, spe
 
 In the experimental profile, end the session after the approved spec handoff; launch a normal fresh session for `/plan`. `/clear` alone may retain the selected main-agent profile. Do not run `/plan` under the dedicated spec profile.
 
-**Runtime smoke test needed:** verify the installed Claude version's `--agent` support, named-child allowlist, deferred MCP tools and skill discovery in the main profile. Check `AskUserQuestion`, Jira read/conditional comment, Figma reads, repo-recon write scope, reviewer tool grants, and approval/commit behavior. If the restricted profile cannot use required connectors, report blocked or use ordinary `/spec` in the same ticket checkout; never skip a gate.
+**Runtime smoke test needed.** The Claude Code documentation covers `--agent` tool restrictions and the `Agent(type, type)` allowlist. It does not cover four things this profile relies on: a bare `mcp__*` in `tools:` (only `mcp__<server>__*` is documented there), `AskUserQuestion` in a main-thread agent, `ToolSearch` in an agent tool list, and what `/clear` does to the profile. Use plain `/spec` for the first trial ticket. Then verify the installed Claude version's `--agent` support, named-child allowlist, deferred MCP tools and skill discovery in the main profile. Check `AskUserQuestion`, Jira read/conditional comment, Figma reads, repo-recon write scope, reviewer tool grants, and approval/commit behavior. If the restricted profile cannot use required connectors, report blocked or use ordinary `/spec` in the same ticket checkout; never skip a gate.
 
 ### Codex
 
@@ -101,59 +101,39 @@ The main session checks existing gates, then dispatches a new reviewer context w
 
 The reviewer reports BLOCKER, REQUIRED and ADVISORY findings. BLOCKER and REQUIRED findings block approval. The author resolves findings in the spec or through the owner decision process, then runs the existing checks and a fresh review. After three unsuccessful reviews in a revision, stop and present evidence and a repair recommendation. This is a stop-and-escalate rule, not a gate exemption or a lifetime retry cap.
 
-The review receipt sits beside the actual spec. A canonical ticket `-SPEC.md` has a corresponding `-definition-review.md`; project overrides remain supported. The receipt includes the reviewer result, counts, candidate SHA-256 and checkout HEAD, followed by the actual report. It is committed with ticket docs upon approval. Do not confuse it with implementation review SARIF or a release handoff.
+The review receipt sits beside the actual spec. A canonical ticket `-SPEC.md` has a corresponding `-definition-review.md`; project overrides remain supported. The receipt includes the reviewer result, counts, candidate SHA-256 and checkout HEAD, followed by the actual report and the list of reviewed inputs. It is committed with ticket docs upon approval. Do not confuse it with implementation review SARIF or a release handoff.
 
 The fingerprint binds the preapproval spec bytes to HEAD. Re-read and check the receipt immediately before approval. Any candidate or HEAD change forces a new review. The approval edit and optional Jira comment ID are the only prescribed changes permitted after review; rerun the shape check after the approval edit. The historical preapproval receipt should remain unchanged.
 
-**Limits:** the receipt checker validates the candidate identity and report shape. It does not authenticate a model invocation, prove the reviewer was independent, judge findings, or hash every external source and dirty/untracked input. The command must establish those inputs are unchanged. The trial does not yet add a runtime approval-write hook or a `/plan` receipt requirement. Historical approved specs are accepted under the existing policy; a behavioral revision through `/spec` uses the new gate.
+**Limits:** the receipt checker validates the candidate identity and the report shape: one report, a complete PASS, advisory findings only, coverage present, nothing unverified, and a list of reviewed inputs. It does not authenticate a model invocation, prove the reviewer was independent, judge findings, or hash every external source and dirty/untracked input. The command must establish those inputs are unchanged. The trial does not yet add a runtime approval-write hook or a `/plan` receipt requirement. Historical approved specs are accepted under the existing policy; a behavioral revision through `/spec` uses the new gate.
 
 ## Changed files and deployment
 
-The installer modifies the existing shared command, verification pointer, orchestration rule, dispatch hook, frontmatter validator and its tests, Codex role/policy/adapter, map parser, workflow eval inputs/watch list, approval fixture, and README. It creates the two agents, review policy, receipt checker, unit tests, missing-review pressure fixture and these documentation pages. No source specs, templates, plan/build/test/review/release semantics or global spawn-depth setting are edited. The generated `docs/harness-map.html` must be regenerated from its source generator after applying.
+The branch changes the shared command, the spec skill's handoff step, the orchestration rule, the dispatch hook, the frontmatter validator and its tests, the Codex role, policy and adapter, the map parser, the workflow eval inputs and watch list, three gate cases, the contracts catalogue and the README. It adds the two agents, the review gate, the receipt checker and its tests, and these documentation pages. It changes no source spec, no template, no plan, build, test, review or release rule, and no global spawn-depth setting.
 
-Run from the harness root on a clean feature branch. Preview before writing:
+`~/.claude/{agents,commands,hooks,skills,references}` link into the harness checkout. A checkout of this branch is therefore already installed. Restart Claude and Codex sessions after a change.
+
+After a change to a persona, hook, command, skill or reference, regenerate the generated files from the harness root:
 
 ```bash
-python3 /path/to/apply-spec-agents.py --check --diff
-python3 /path/to/apply-spec-agents.py
 python3 tools/checks/harness-map.py
 python3 tools/evals/eval.py gates --write-watched
-git diff --check
-git status --short
-git diff
 ```
-
-New files are untracked until staged; inspect them too. Use `git add -N` on the intended new paths if you want them included in `git diff`, or review the full set before staging. The installer does not create commits, push, change symlinks, or activate settings. If any anchor has drifted, it stops before writing any file; reconcile the patch with the current source rather than loosening its checks.
 
 ### Deterministic verification
 
-Run the repository's existing checks plus the added fixture tests:
-
-```bash
-python3 tools/checks/validate-frontmatter.py
-python3 tools/checks/check-references.py
-python3 tools/checks/validate-artifact-paths.py
-python3 tools/checks/harness-map.py --check
-python3 tools/tests/validate-frontmatter-test.py
-python3 tools/tests/test-check-spec.py
-python3 tools/tests/test-spec-review.py
-bash tools/tests/test-hooks.sh
-python3 tools/tests/test-codex-harness.py
-python3 tools/evals/workflow/test_runner.py
-python3 codex/install-skills.py --check
-```
-
-Inspect CI and any other checks applicable to the actual checkout; execute them before rollout. Install/sync only after validation, using the existing `tools/setup/link_dotfiles.sh` workflow. The agent directory is symlinked as a whole in the normal installation. Restart Claude/Codex sessions after changes.
+Run every step of `.github/workflows/ci.yml`. `tools/README.md` shows how to list them. The receipt checker's own tests are `python3 tools/tests/test-spec-review.py`.
 
 ### Behavioral verification
 
 The existing workflow runner grants Read/Glob only. It tests decisions, not real agent dispatch. The positive approval fixture now supplies a simulated independent PASS receipt, and the negative fixture supplies an explicit approval with no receipt. Prior measured replay files are historical and are not rewritten. Run new measurements, not historical replay, before claiming effectiveness:
 
 ```bash
-python3 tools/evals/eval.py gates --case owner_approves_read_spec
-python3 tools/evals/eval.py gates --case owner_spec_review_missing
-python3 tools/evals/eval.py gates --tag specgate
+python3 tools/evals/eval.py gates --tag ownerspec --tag spec-review
+python3 tools/evals/eval.py gates --tag spec --tag specgate
 ```
+
+The first line runs the approval cases: a valid receipt, a missing one and a stale one. The second line runs the other `/spec` cases, which now carry the gate text and have no Agent tool.
 
 Also run the full relevant gates suite according to current CLI help. The commit requires an honest `Eval:` trailer from the current gates run, or `Eval: not run - <actual reason>` per existing policy. A deferred eval is not a claim that the new workflow passed. Do not use implementation-review eval results as evidence of specification-review effectiveness.
 
@@ -173,6 +153,6 @@ Review the **diff and every added file**, independently, against current main. D
 
 Fable and Astra should review the same candidate independently before sharing findings. Reconcile conflicts in the maintainer session and rerun checks on the final candidate. The separate [relocation proposal](relocation.md) is not part of this behavioral experiment.
 
-## Verification performed by the patch author
+## Review status
 
-The remote main source was inspected through the GitHub connector, including existing `/spec`, the spec skill, recon policy, agent definitions, global orchestration settings, frontmatter/hook checks, native Codex role policy, generated map and eval runner. A local clone was unavailable in the authoring environment and the previous remote write attempt had returned HTTP 403. The supplied installer has been syntax checked; the receipt checker has isolated fixture tests (see the delivery notes). Full repository checks, live runtime dispatch, connector availability and model evals are pending in the maintainer's checkout. No remote or local user repository has been modified by the author.
+Fable reviewed the candidate on 2026-11-30 and repaired the defects it found. Its handoff is `docs/workflows/spec-agents-handoff.md`. Astra reviews the same candidate independently and reads that file afterwards.
