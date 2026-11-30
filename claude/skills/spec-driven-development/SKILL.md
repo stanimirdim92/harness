@@ -218,8 +218,7 @@ Before presenting a spec for human approval:
 - applicable checks in `../../references/spec-quality-gates.md` §1 and §4–5
   pass.
 
-Fix failures and rerun the check. Passing it does not grant approval; only the
-human can do that.
+Fix failures and rerun the check.
 
 ## Output Files
 
@@ -236,10 +235,8 @@ than overwriting it. New specs use the selected template's Draft header.
 
 ### Handoff after specification
 
-Save and present the spec, then stop for human approval. Approval completes
-this stage; the user invokes `/plan` separately, after `/clear` (ADR 0084).
-Each stage starts in a fresh context and works from the previous stage's
-committed file, not the conversation.
+Save and present the spec, then stop for human approval.
+Follow `../../commands/spec.md` §Approval and handoff.
 
 The saved spec owns requirements and sources, accepted material decisions,
 constraints, preserved behavior, and the relevant repository/verification
@@ -247,10 +244,9 @@ pointers. Record conclusions that constrain planning and link the recon report. 
 source evidence instead of copying transcripts or creating another handoff file.
 The plan and task packets own the later implementation handoff.
 
-Keep the spec in version control: `/plan` requires an approved, committed spec
-with no uncommitted edits to pin its revision. Report when that prerequisite
-is pending. Do not plan tasks, write production code, dispatch executors, or
-invoke later stages from this skill.
+Report pending handoff prerequisites under
+`../../references/spec-pin.md`. Do not plan tasks, write production code,
+dispatch executors, or invoke later stages.
 
 ## Keeping the Spec Alive
 
@@ -271,12 +267,6 @@ spec sections from later PRs so the behavior remains traceable.
 
 ## Verification
 
-Verification is a human gate. The agent runs the Approval Check before presenting
-the draft but cannot self-certify approval:
-
-- [ ] The human has reviewed and approved the capability map (when one exists)
-- [ ] The human has reviewed and explicitly approved this exact spec
-- [ ] The header records `Status: Approved`, `Approved by`, and `Approved at`,
-  set in one edit and read back from disk
-
-The spec is not ready for `/plan` until all applicable items pass.
+The Approval Check and any applicable human capability-map review must
+pass before requesting approval. Follow `../../commands/spec.md`
+§Approval and handoff.

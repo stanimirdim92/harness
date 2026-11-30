@@ -151,11 +151,5 @@ lifecycle state exists.]
 
 ## Status header rules
 
-`Status` is the durable record of approval — it survives the session boundary
-that conversation history does not. Transitions, who may set them, and how
-`Approved by` / `Approved at` are recorded: `../spec-quality-gates.md` §2.
-Requirement-id rules and the per-stage trace: §3 of the same file.
-
-The one rule worth repeating here, because it is the one a drafting agent is
-most tempted to break: `Approved` is the human's to grant. Leave the header at
-`Draft` and ask.
+Follow `../spec-quality-gates.md` §2 for status transitions and approval
+metadata, and §3 for requirement-id rules and traceability.

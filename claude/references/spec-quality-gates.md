@@ -69,10 +69,11 @@ in the conversation where approval happened.
 | `Superseded` | Replaced by a later spec, which names it in `Supersedes` | the superseding spec's `/spec` run |
 
 - `/spec` never sets `Approved` on its own judgment. Explicit human approval is
-  the only thing that moves `Draft` → `Approved`. A passing approval check is not
+  the only thing that moves `Draft` or `Needs reapproval` → `Approved`. A passing approval check is not
   approval; neither is silence, nor an instruction to continue, nor the absence
   of objections.
-- Record `Approved by` as the human identified themselves and `Approved at` as
+- Set `Status: Approved`, `Approved by`, and `Approved at` in one edit.
+  Record `Approved by` as the human identified themselves and `Approved at` as
   the date approval was given. Never invent a name — when none was given, write
   `human (this session)`.
 - Any behavioral edit to an approved spec — requirement, scenario, schema,

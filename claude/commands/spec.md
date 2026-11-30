@@ -69,10 +69,7 @@ an example exposed one that 8 review rounds missed.
 
 ## Approval state
 
-New specs start as Draft. Only explicit human approval sets Approved and its
-approval metadata; passing the check, silence, or an instruction to continue
-does not grant approval. Editorial revisions retain existing approval;
-behavioral revisions require reapproval under the shared transition rules.
+Apply `../references/spec-quality-gates.md` §2 for approval and status transitions.
 
 Save the spec, then check its shape:
 
@@ -95,17 +92,26 @@ spec with those decisions.
 
 ### Approval and handoff
 
-On explicit user approval:
+On explicit approval under `../references/spec-quality-gates.md` §2:
 
-1. If on the main checkout's default branch, warn that ticket work belongs in its worktree (`AGENTS.md` §Worktrees).
-2. Update `Status: Approved`, `Approved by`, and `Approved at` in one edit.
-3. Rerun the shape check. Block the handoff if validation fails.
-4. Draft a public-facing Jira comment containing the spec path and one line per `DEC-###`. Post only if `CLAUDE.md` contains the exact line `Jira decision comments: on`. On reapproval, update the existing comment. Record its ID as `Jira comment: <id>` in the spec header. Otherwise, include the draft in the report.
-5. Commit the spec and the ticket's other uncommitted docs together, following `../references/ticket-ledger.md` §Commits.
-6. Read the header from disk and report the Status and Approved lines, validation result, commit hash, and Jira comment status.
+1. On the main checkout's default branch, first warn that ticket work
+   belongs in its worktree (`AGENTS.md` §Worktrees).
+2. Record approval under the shared policy. Read the header from disk
+   and rerun the shape check. Resolve failures before committing.
+3. For Jira-backed work, draft an externally visible decision summary
+   containing the spec path and one line per `DEC-###`.
+   Post only if the project's `CLAUDE.md` contains the exact line
+   `Jira decision comments: on`. Otherwise include the draft in the report.
+   On reapproval, update the existing comment rather than adding another.
+   Record its ID as `Jira comment: <id>` before committing.
+4. Commit the spec and the ticket's other uncommitted docs together
+   in this turn (`../references/ticket-ledger.md` §Commits).
+5. Report the Status and Approved lines read from disk, validation
+   result, commit hash, and Jira comment status.
 
-End `/spec` here. Recommend `/clear` before `/plan` (ADR 0084). 
-The committed spec is the durable handoff; planning must not depend on the conversation transcript.
+End `/spec` here. Recommend `/clear` before `/plan` (ADR 0084).
+Preserve the skill's durable handoff.
+
 
 ## Deciding by default
 
