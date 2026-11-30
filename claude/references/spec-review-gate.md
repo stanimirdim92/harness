@@ -2,7 +2,8 @@
 
 `/spec` owns this gate. A fresh `spec-reviewer` judges the candidate; the
 Approval Check, the shape check and the owner's approval stay as they are.
-The gate applies to every candidate, whatever the ticket's size.
+The gate applies to every candidate, and every applicable quality gate is
+evaluated, whatever the ticket's size.
 
 ## 1. Candidate
 
@@ -10,7 +11,8 @@ A candidate is a saved draft with no `OPEN QUESTION` block that has passed
 intake, owner decisions, any capability-map review, recon, the Approval Check
 and the shape check. Finish that work before the review.
 
-The receipt sits beside the spec. For `<name>-SPEC.md` it is
+Resolve the spec's actual path first; a project may override the default.
+The receipt sits beside that file. For `<name>-SPEC.md` it is
 `<name>-definition-review.md`. For any other project-defined spec filename,
 append `.definition-review.md`.
 
@@ -24,7 +26,8 @@ The fingerprint binds the spec's bytes to the checkout HEAD. The other inputs
 are yours to track: the intake, recon reports, owner decisions, design and
 source evidence. List each input the packet uses; the list goes into the
 receipt (§3). An input that changes after dispatch, tracked or untracked,
-makes the review stale even when the fingerprint still matches.
+or that you cannot show unchanged, makes the review stale even when the
+fingerprint still matches.
 
 ## 2. Dispatch and disposition
 

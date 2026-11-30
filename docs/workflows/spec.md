@@ -155,4 +155,4 @@ Fable and Astra should review the same candidate independently before sharing fi
 
 ## Review status
 
-Fable reviewed the candidate on 2026-11-30 and repaired the defects it found. Its handoff is `docs/workflows/spec-agents-handoff.md`. Astra reviews the same candidate independently and reads that file afterwards.
+Fable reviewed the candidate on 2026-11-30 and repaired the defects it found. Astra reviews the same candidate independently, before it reads Fable's findings.
