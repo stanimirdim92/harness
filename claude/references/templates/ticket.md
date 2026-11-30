@@ -110,6 +110,7 @@ A ticket is agent-ready only when every item is true:
 - [ ] No "TBD", "etc." or "same as before" without a link.
 - [ ] Every technical pointer names a real path, confirmed in the repository.
 - [ ] Open questions are "None.", or each one has an owner.
-- [ ] One `/spec` can hold it: about 8 acceptance criteria or fewer.
+- [ ] One `/spec` can hold it: its capabilities and their order are named,
+      unrelated work is out, and no needed acceptance criterion was dropped.
 - [ ] Bug only: "Actual" is quoted or measured, not described.
 - [ ] Bug only: one acceptance criterion names behavior that must stay the same.
