@@ -203,3 +203,12 @@ Deliberately **not** synced:
   transcripts and local SQLite/vector index. Rebuilds itself from `~/.claude/projects`
   and `~/.codex/sessions` on each machine; nothing here is worth carrying over, and
   transcripts can hold anything that was ever pasted into a session.
+
+## Specification agent trial
+
+The existing `/spec` command remains the shared workflow for Claude and Codex.
+For a dedicated Claude main session, start `claude --agent spec-lead` in the
+selected ticket checkout and run `/spec`. The profile dispatches repository
+recon and independent specification review; it is not a nested worker.
+See [the specification workflow and maintainer handoff](docs/workflows/spec.md)
+and [the separate file-relocation proposal](docs/workflows/relocation.md).

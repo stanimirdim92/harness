@@ -21,6 +21,7 @@ fields="$(jq -er '
 ' <<<"$input" 2>/dev/null)" || deny "Cannot verify the agent model override: invalid dispatch input."
 agent="${fields%% *}"
 requested="${fields#* }"
+[ "$agent" != spec-lead ] || deny "spec-lead is a main-session-only profile; start claude --agent spec-lead instead."
 [ -n "$requested" ] || exit 0
 
 file="$(dirname "$0")/../agents/$agent.md"

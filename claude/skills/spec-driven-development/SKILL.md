@@ -268,5 +268,5 @@ spec sections from later PRs so the behavior remains traceable.
 ## Verification
 
 The Approval Check and any applicable human capability-map review must
-pass before requesting approval. Follow `../../commands/spec.md`
-§Approval and handoff.
+pass before independent specification review. Follow `../../commands/spec.md`
+§Independent specification review and §Approval and handoff.

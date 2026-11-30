@@ -95,6 +95,18 @@ class AllowCases(unittest.TestCase):
         self.assertEqual(vf.check_agent('blind-reviewer', agent('blind-reviewer', REVIEWER)), [])
 
 
+class SpecAgentCases(unittest.TestCase):
+    def test_main_profile_and_read_only_reviewer(self):
+        directory = Path(__file__).resolve().parents[2] / 'claude' / 'agents'
+        lead = (directory / 'spec-lead.md').read_text()
+        reviewer = (directory / 'spec-reviewer.md').read_text()
+        self.assertEqual(vf.check_agent('spec-lead', lead), [])
+        self.assertEqual(vf.check_agent('spec-reviewer', reviewer), [])
+        self.assertTrue(vf.check_agent('spec-lead', lead.replace('spec-reviewer),', 'executor),')))
+        self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', 'Agent(repo-recon), Read, Grep')))
+        self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', 'Write, Read, Grep')))
+
+
 class DenyCases(unittest.TestCase):
     def test_missing_frontmatter(self):
         problems = vf.check_agent('executor', 'No fences here.\n')

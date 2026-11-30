@@ -217,6 +217,10 @@ model() { # subagent_type, model ("" = none), expected
   [ -n "$got" ] || got="allow"
   if [ "$got" = "$3" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); FAILED+=("[pinned-model] $1 model=$2 — expected $3, got $got"); fi
 }
+model spec-lead ""           deny    # main profile cannot be dispatched
+model spec-lead fable        deny    # upward override is not a bypass
+model spec-reviewer ""       allow
+model spec-reviewer sonnet   deny
 model code-reviewer ""       allow   # no override: the pin applies
 model code-reviewer sonnet   deny    # downgrade from opus
 model code-reviewer opus     deny    # same tier would drop the [1m] pin

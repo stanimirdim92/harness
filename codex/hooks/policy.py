@@ -17,7 +17,7 @@ import sys
 SHARED = Path(__file__).resolve().parents[2] / "claude" / "hooks"
 WRITERS = {"executor", "executor-high", "test-engineer"}
 READERS = {"repo-recon", "code-reviewer", "blind-reviewer", "security-auditor",
-           "distributed-systems-reviewer"}
+           "distributed-systems-reviewer", "spec-reviewer"}
 # MCP servers each persona may call, as the Claude frontmatter grants them.
 # Readers get none: a reviewer that can edit Jira is not read-only (ADR 0086).
 MCP_SERVERS = {"executor": {"figma"}, "executor-high": {"figma"},

@@ -1,5 +1,6 @@
 claude/AGENTS.md
 claude/agents/executor.md
+claude/agents/spec-reviewer.md
 claude/agents/test-engineer.md
 claude/commands/build.md
 claude/commands/plan.md
@@ -15,6 +16,7 @@ claude/references/reviewer-triggers.md
 claude/references/risk-tiers.md
 claude/references/spec-pin.md
 claude/references/spec-quality-gates.md
+claude/references/spec-review-gate.md
 claude/references/target-selection.md
 claude/references/templates/bugfix-spec.md
 claude/references/templates/plan.md

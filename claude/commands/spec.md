@@ -67,6 +67,16 @@ it step by step through the new behavior to the stored or shown result. A
 wrong rule is easier to see in an example than in a requirement: on LD-546,
 an example exposed one that 8 review rounds missed.
 
+## Independent specification review
+
+After saving a candidate and passing the skill's Approval Check and the shape
+check in §Approval state, apply `../references/spec-review-gate.md` in full.
+Dispatch a fresh `spec-reviewer`; wait for its result. A passing independent
+review of this exact draft is required before requesting approval. Resolve
+findings, recheck and review the revised candidate. Stop on unresolved choices
+or unavailable evidence; never substitute self-review. The review does not
+approve the spec. The owner still approves the reviewed draft.
+
 ## Approval state
 
 Apply `../references/spec-quality-gates.md` §2 for approval and status transitions.
@@ -82,7 +92,8 @@ reads mechanically is missing: a `Source:` line, a scenario's THEN, an RFC 2119
 keyword, or approval lines that disagree with Status. Read each warning and fix
 the ones that are slips. Report the result.
 
-Report the spec's path, status, and remaining blockers. When `OPEN QUESTION`
+Report the spec's path, status, independent review result and remaining
+blockers. Do not request final approval without the review gate passing. When `OPEN QUESTION`
 blocks remain, number them Q1, Q2, … in spec order and end the report with one
 line the user can fill in and send back:
 `/spec <TICKET> decisions: Q1=…, Q2=…`. A rerun with that line revises the
@@ -94,20 +105,24 @@ spec with those decisions.
 
 On explicit approval under `../references/spec-quality-gates.md` §2:
 
-1. On the main checkout's default branch, first warn that ticket work
+1. Re-read the exact candidate and verify the passing review receipt under
+   `../references/spec-review-gate.md`. If stale or absent, complete the gate
+   and present the reviewed draft for approval again; stop before editing
+   approval metadata. A preapproval is not approval of a newly reviewed draft.
+2. On the main checkout's default branch, first warn that ticket work
    belongs in its worktree (`AGENTS.md` §Worktrees).
-2. Record approval under the shared policy. Read the header from disk
+3. Record approval under the shared policy. Read the header from disk
    and rerun the shape check. Resolve failures before committing.
-3. For Jira-backed work, draft an externally visible decision summary
+4. For Jira-backed work, draft an externally visible decision summary
    containing the spec path and one line per `DEC-###`.
    Post only if the project's `CLAUDE.md` contains the exact line
    `Jira decision comments: on`. Otherwise include the draft in the report.
    On reapproval, update the existing comment rather than adding another.
    Record its ID as `Jira comment: <id>` before committing.
-4. Commit the spec and the ticket's other uncommitted docs together
+5. Commit the spec and the ticket's other uncommitted docs together
    in this turn (`../references/ticket-ledger.md` §Commits).
-5. Report the Status and Approved lines read from disk, validation
-   result, commit hash, and Jira comment status.
+6. Report the Status and Approved lines read from disk, validation
+   result, independent review receipt, commit hash, and Jira comment status.
 
 End `/spec` here. Recommend `/clear` before `/plan` (ADR 0084).
 Preserve the skill's durable handoff.

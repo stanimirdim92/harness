@@ -193,7 +193,10 @@ example to keep a condition next to its consequence.
 ## Agent orchestration
 
 - Delegate bounded outcomes with acceptance criteria and verification.
-- Commands/user orchestrate; personas do not dispatch personas.
+- Commands/user orchestrate; personas do not dispatch personas. The
+  `spec-lead` profile is a main-session command coordinator only, launched
+  with `claude --agent spec-lead`, not a dispatched persona. It follows
+  `/spec` and dispatches only `repo-recon` and `spec-reviewer`.
 - Give subagents small task packets: outcome, criteria, relevant rules,
   precedents, contracts, and verification. Prefer file pointers over copied docs.
 - Parallel writers need separate worktrees and isolated runtimes. Speed never

@@ -50,7 +50,7 @@ SONNET = 'claude-sonnet-5-5'
 SESSION_MODELS = (OPUS, 'opus[1m]')
 
 REVIEWERS = {'code-reviewer', 'blind-reviewer', 'security-auditor',
-             'distributed-systems-reviewer'}
+             'distributed-systems-reviewer', 'spec-reviewer'}
 SONNET_PERSONAS = {'repo-recon', 'executor', 'test-engineer', 'figma-executor', 'figma-test-engineer'}
 
 # A subagent has no tool search, so every MCP tool its `tools:` grants loads in
@@ -79,6 +79,11 @@ RECON_WRITE_HOOK = 'limit-recon-write.sh'
 # Tools that would let a persona dispatch or talk to another one. Depth is
 # pinned to 1 in settings, but an explicit grant is a second way in.
 DISPATCH_TOOLS = {'Agent', 'Task', 'SendMessage'}
+MAIN_PROFILES = {'spec-lead'}
+SPEC_LEAD_TOOLS = {
+    'Agent(repo-recon, spec-reviewer)', 'Read', 'Grep', 'Glob', 'LSP',
+    'Bash', 'Edit', 'Write', 'Skill', 'AskUserQuestion', 'ToolSearch', 'mcp__*',
+}
 
 # Claude Code silently ignores a frontmatter key it does not know, so a typo
 # (`maxturns`, `isolaton`) quietly drops a gate. This is the documented field
@@ -119,7 +124,7 @@ def tool_list(block):
     raw = scalar(block, 'tools')
     if raw is None:
         return None
-    return [t.strip() for t in re.split(r'[,\s]+', raw) if t.strip()]
+    return re.findall(r'[^,\s()]+(?:\([^()]*\))?', raw)
 
 
 def check_agent(name, text):
@@ -153,8 +158,11 @@ def check_agent(name, text):
     if tools is None:
         problems.append(f'{name}: no explicit `tools:` -- inherits every tool, including Agent and Bash (adr/0055)')
     else:
-        granted_dispatch = sorted(DISPATCH_TOOLS.intersection(tools))
-        if granted_dispatch:
+        granted_dispatch = sorted(t for t in tools if t.split('(', 1)[0] in DISPATCH_TOOLS)
+        if name in MAIN_PROFILES:
+            if set(tools) != SPEC_LEAD_TOOLS or len(tools) != len(SPEC_LEAD_TOOLS):
+                problems.append(f'{name}: main profile must grant only the exact spec tools and two named children')
+        elif granted_dispatch:
             problems.append(f'{name}: grants {", ".join(granted_dispatch)} -- personas never dispatch personas (adr/0055)')
         if name in READ_ONLY:
             mutating = sorted(MUTATING_TOOLS.intersection(tools))
@@ -330,7 +338,7 @@ def main():
     print(f'  {"FAIL" if found else "ok  "} {SETTINGS.relative_to(ROOT)}')
     problems += found
 
-    known = WRITERS | READ_ONLY
+    known = WRITERS | READ_ONLY | MAIN_PROFILES
     present = {p.stem for p in AGENTS.glob('*.md')}
     for missing in sorted(known - present):
         problems.append(f'{missing}: persona named in this check no longer exists -- update the check or restore it')
