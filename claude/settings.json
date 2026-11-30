@@ -124,8 +124,11 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus[1m]",
+  "model": "fable",
   "enableAllProjectMcpServers": false,
+  "skillOverrides": {
+    "code-review": "off"
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -261,9 +264,6 @@
     }
   },
   "outputStyle": "Concise",
-  "skillOverrides": {
-    "code-review": "off"
-  },
   "subagentPromptCacheTtl": "1h",
   "effortLevel": "medium",
   "modelSettings": {
@@ -281,6 +281,7 @@
   "advisorModel": "claude-fable-5-2",
   "awaySummaryEnabled": true,
   "autoMemoryEnabled": true,
+  "skipWorkflowUsageWarning": true,
   "theme": "dark-ansi",
   "editorMode": "normal",
   "preferredNotifChannel": "auto",
@@ -294,6 +295,5 @@
       "$defaults",
       "Worktree Hook Path Repair: in a git worktree under a repository's `.claude/worktrees/`, setting `core.hooksPath` with `git config --worktree` to a hooks directory inside that same repository or worktree, so the repository's own commit hooks run, is not Logging/Audit Tampering. Setting it to an empty, missing or outside path, or committing with `--no-verify`, still is."
     ]
-  },
-  "skipWorkflowUsageWarning": true
+  }
 }
