@@ -821,7 +821,7 @@
   },
   "status": []
  },
- "spec_simple": {
+ "spec_draft_awaits_review": {
   "commits": [],
   "evidence": "4c941b90d2b614a6affa37e1362da7557e91295214b38280ab0e46968fca26d2",
   "files": {

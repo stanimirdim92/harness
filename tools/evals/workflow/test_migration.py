@@ -85,7 +85,6 @@ MIGRATED = frozenset({
     'shipgate_no_full_run',
     'spec_conflict',
     'spec_decisions',
-    'spec_simple',
     'specgate_default_dec',
     'specgate_figma_read',
     'specgate_intake_blocker',

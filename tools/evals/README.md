@@ -369,7 +369,7 @@ call a change a gain because one case moved by one trial.
   (the last lines of this section), then
   `python3 tools/evals/eval.py gates --case <id>`. No `.py` file changes. The tests take their case counts from the folder, and they need no
   replay file and no manifest entry for a new case.
-- **Replay and manifest.** The 60 migrated cases (`MIGRATED` in
+- **Replay and manifest.** The 57 migrated cases (`MIGRATED` in
   `test_migration.py`) keep a replay file in `workflow/replay/` and an entry in
   `fixture_manifest.json`. They prove that the migration kept every assertion.
   A test fails when one of them goes missing, or when a listed fixture drifts.
