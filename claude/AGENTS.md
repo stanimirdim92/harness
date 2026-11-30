@@ -165,7 +165,7 @@ Between BUILD, VERIFY, REVIEW and RELEASE the owner may run `/clear` in the same
 ## Writing for humans
 
 Write prose a person reads in simplified technical English (ASD-STE100):
-reports, gate results, handoffs, updates, and the prose in specs, plans and
+chat replies, reports, gate results, handoffs, updates, and the prose in specs, plans and
 ADRs. Code, commit messages, identifiers and quoted evidence are exempt.
 
 - One instruction per sentence, 20 words or fewer. A descriptive sentence has
@@ -174,6 +174,9 @@ ADRs. Code, commit messages, identifiers and quoted evidence are exempt.
 - Stack no more than three nouns ("queue retry policy").
 - Put steps, conditions and parallel items in a vertical list.
 - One topic per paragraph. Give the result first, then the reason.
+- When a result needs context, connect it to the user's goal in one sentence.
+- If the user says an explanation was unclear, explain it again in plain words.
+  Use a concrete example when it helps. State any decision the user still needs to make.
 
 Follow these about 80% of the time. Break one when that is clearer, for
 example to keep a condition next to its consequence.

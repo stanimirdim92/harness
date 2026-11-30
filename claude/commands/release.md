@@ -249,6 +249,9 @@ only when that is genuinely sufficient and safe.
 
 GO requires:
 
+- every outstanding static-analysis release check from the reviewed handoff
+  has a passing result for the release candidate. A remaining failure is
+  NO-GO even when the base is unchanged; missing proof is SHIP BLOCKED;
 - unchanged reviewed candidate (a ledger-only commit is reported, §1);
 - the current-base check passing, or the base unchanged;
 - independent verification satisfied exactly as REVIEW required;

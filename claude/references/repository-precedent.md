@@ -3,20 +3,23 @@
 Use this guide when a spec or plan relies on an existing convention, command
 or implementation. The spec skill defines which sources take precedence.
 
-## 1. Choose the smallest evidence path
+## 1. Run recon for each spec and plan
 
-1. **Reuse current evidence.** Check whether the relevant code, instructions,
-   ADRs or verification commands changed. Refresh the affected conclusion.
-2. **Inspect locally** for a bounded change in a familiar area. Read the
-   applicable rules, owner, closest sibling and relevant test or command
-   definition. Use project docs to find the source.
-3. **Dispatch `repo-recon`** for unfamiliar areas, module boundaries, schema,
-   public contracts, lifecycle or concurrency changes, or when a needed
-   precedent or exact command remains unresolved. Give the agent the calling
-   stage, area, questions and output path
-   `docs/tickets/[TICKET]/[TICKET]-recon-[area].md`. The
-   [recon agent](../agents/repo-recon.md) defines the report. Read the sections
-   that answer your questions.
+Dispatch `repo-recon` before drafting or revising either artifact. Give it
+the ticket scope, stage, existing report paths and a stage-specific report path
+under the project's ticket artifact directory. Wait for the report. If the
+agent returns it inline, save it in the ticket worktree.
+
+- For a spec, follow each requested behavior from its entry points through the
+  owning code to affected callers, data, tests and documentation. Link the report
+  from the spec and identify any unverified paths.
+- For a plan, give the agent the approved spec and its recon report. Check the
+  paths against the current checkout and trace any missing dependencies,
+  registrations, consumers and verification commands for the planned tasks.
+  Link the plan-stage report from the plan. Reconcile its affected callers and
+  tests with the task packets, including sibling test files for the same entry
+  point. Put each affected test in its task's verification scope. Distinguish
+  likely edits from paths used for reading or verification.
 
 Parallel surveys need disjoint areas with independently answerable questions.
 When one survey determines the next question, run them in order. Preserve each

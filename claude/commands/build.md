@@ -134,6 +134,25 @@ python3 ~/.claude/skills/executor-development-discipline/scripts/junit-diff.py <
 It exits 1 on a new failure, a newly skipped test, or a baseline test missing
 from the later run. Pass the baseline path to executors in the packet.
 
+### Existing static-analysis failures
+
+A completed static analyser may exit nonzero on the approved pre-build revision.
+For the handoff to independent testing, accept that check only when:
+
+- the base and candidate runs analysed the same scope with equivalent tool
+  versions, rules, configuration and environment;
+- each remaining diagnostic matches a base diagnostic by rule, source location
+  and message, accounting for moved lines and repeated occurrences; none is new
+  or worsened, and the change has not hidden diagnostics or reduced coverage;
+- the result leaves the ticket's acceptance criteria verifiable and no project
+  rule or checkpoint requires a clean result.
+
+Counts alone, tool crashes and incomplete runs cannot establish a match. Record
+the revisions, commands, exit codes, comparison evidence and remaining failures
+in the saved BUILD handoff. Identify each as an outstanding release check.
+On resuming a build blocked solely on these diagnostics, reconcile the candidate
+identity and reuse valid evidence before replacing the handoff.
+
 ### Checkpoints gate dependency-readiness
 
 Honor every checkpoint recorded in the plan. A task ordered after a checkpoint
@@ -290,8 +309,8 @@ existing blocker process rather than declaring the documentation complete.
   or a person are listed, not implemented);
 - all selected workstreams are integrated;
 - every plan checkpoint in the selected scope was executed and passed;
-- executor-required verification is green;
-- integrated verification is green and claimed outcomes have executed evidence;
+- executor and integrated checks pass or qualify under §Existing static-analysis
+  failures; claimed outcomes have executed evidence;
 - scoped local commits are complete, unless the user explicitly requested an
   uncommitted result (report that instruction and the remaining diff);
 - the tree is in the expected state.

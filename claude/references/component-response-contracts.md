@@ -369,7 +369,7 @@ in `target-selection.md`.
 **BUILD COMPLETE** only when every selected task `/build` owns is implemented
 (tasks handed on to `/test` or a person are listed, not implemented), every
 workstream integrated, every plan checkpoint in scope executed and passed,
-required verification is green with executed evidence, scoped local commits
+required verification meets `../commands/build.md` §3 with executed evidence, scoped local commits
 are complete (or the uncommitted exception was explicitly requested), and the
 tree is in the expected state. **BUILD BLOCKED** in every other terminal
 state — never reported with open blockers, skipped checkpoints, or unimplemented

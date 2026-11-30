@@ -60,6 +60,9 @@ the first round of a changed design to label it. The ticket-wide count continues
 
 ## 2. Independent-verification gate
 
+Carry outstanding static-analysis release checks from the BUILD and VERIFY
+handoffs into the saved review report, with their evidence.
+
 For an initial or redesigned candidate, require `/test`'s result for this exact candidate. For repairs use the fix-round rule below.
 
 - **VERIFY PASS:** record **Independent verification: PASS**. This also

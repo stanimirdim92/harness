@@ -23,6 +23,12 @@ from that source's own directory. Do not copy or rewrite the shared sources.
 
 ## Agent dispatch
 
+While a worker runs, do independent work or wait for its completion notification.
+When the runtime needs an explicit wait, use a long interruptible wait that
+returns on worker or user input. On a timeout, keep waiting unless there is
+evidence of a stall. Message a worker when a decision, new evidence or a recovery
+action changes its task.
+
 For independent top-level CLI sessions, run `codex-worktree <ticket>` from the
 project. The launcher creates/reuses `<main-checkout>/.codex/worktrees/<ticket>`
 on `codex/<ticket>`, copies matching ignored `.worktreeinclude` files, checks

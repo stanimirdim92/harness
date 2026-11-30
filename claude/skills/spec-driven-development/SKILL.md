@@ -139,10 +139,8 @@ two, not another questionnaire.
 
 ### Repository Evidence
 
-Before naming implementation details, choose the smallest adequate evidence path
-from `../../references/repository-precedent.md`: reuse a current recon report,
-perform a bounded check of named files, or dispatch `repo-recon` when its
-triggers match.
+Use the spec-stage recon from `../../references/repository-precedent.md` §1
+before naming implementation details.
 
 Apply evidence in this order: user decisions → project rules → owning-module
 precedent → repository convention → framework default. Distinguish verified
@@ -245,8 +243,7 @@ committed file, not the conversation.
 
 The saved spec owns requirements and sources, accepted material decisions,
 constraints, preserved behavior, and the relevant repository/verification
-pointers. Put every recon conclusion planning needs into the spec: `/plan`
-starts fresh and does not see the recon report. Link
+pointers. Record conclusions that constrain planning and link the recon report. Link
 source evidence instead of copying transcripts or creating another handoff file.
 The plan and task packets own the later implementation handoff.
 

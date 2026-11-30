@@ -31,11 +31,8 @@ required by the `/build` pipeline.
 2. Require the spec committed with no uncommitted edits. Record the commit that
    last touched it as `Spec revision: git-commit:<sha>:<spec path>` according to
    `../../references/spec-pin.md`.
-3. Start from the spec's repository pointers; a fresh `/plan` does not see the
-   spec's recon report (ADR 0084). Use
-   the smallest adequate evidence path in
-   `../../references/repository-precedent.md`; never guess a command or repeat
-   an unchanged survey. Evidence order is `spec-driven-development`'s
+3. Run plan-stage recon under `../../references/repository-precedent.md` §1.
+   Use its verified paths in each task packet. Evidence order is `spec-driven-development`'s
    (Repository Evidence); a plan does not re-rank the order `/spec` already
    applied.
 4. Reconcile the plan against the approved behavior. On a conflict (`/plan`
@@ -212,7 +209,8 @@ the same task packet into both. New plans start with `Status: Draft` and
 After explicit human approval, record
 `Status: Approved`, `Approved by`, `Approved at`,
 `Handoff: Ready for /build`, and a `TD-###` for each pre-authorization answer.
-Commit the plan and todo in one scoped commit with the `Refs:` trailer, then
+Commit the plan, its linked plan-stage recon and any local todo in one scoped
+commit with the `Refs:` trailer. Verify the linked report resolves at that commit, then
 stop. `/plan` does not implement or invoke
 `/build`.
 

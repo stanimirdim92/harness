@@ -141,7 +141,8 @@ blocker instead of looping.
 ## Commit Atomic Increments
 
 Commit a logical increment only when its intended behavior works, its required
-focused verification is green, and the tree is in a valid state. Use meaningful
+focused verification passes (apply `../../commands/build.md` §Existing static-analysis failures
+for a documented baseline), and the tree is in a valid state. Use meaningful
 messages that explain the change and follow the repository's commit convention,
 and end each message with the `Refs: <TICKET>` trailer, plus `Task: T###` when
 the commit belongs to a plan task (§Ticket trailers below).

@@ -22,6 +22,11 @@ valid sources in `../references/target-selection.md` §Gate handoffs. After `/cl
 identity claim against git and available run evidence, not just its completion
 label.
 
+For an outstanding static-analysis release check, validate BUILD's comparison
+under `./build.md` §Existing static-analysis failures. An unsupported comparison
+blocks pipeline verification. Carry supported outstanding checks into the saved
+VERIFY report with their evidence; verify the candidate's behavior independently.
+
 Before dispatch, record the selected scope, BUILD commit and any declared
 uncommitted BUILD diff, current HEAD/tree, base revision, and any pre-existing
 staged, unstaged, or untracked changes.

@@ -1,6 +1,6 @@
 ---
 name: repo-recon
-description: Read-only repository reconnaissance. Discovers a project's instruction sources, conventions, architectural chain, test setup, and closest precedents for one feature area, and reports pointers rather than file contents. Use before specifying or planning work in an unfamiliar area.
+description: Map a ticket's affected repository paths, callers, tests, and conventions for each spec and plan.
 tools: Read, Grep, Glob, Write, LSP
 model: claude-sonnet-5-5
 color: cyan
@@ -100,7 +100,7 @@ reply instead. Codex runs this persona in a read-only sandbox.
 - Repository-defined commands: [exact commands]
 
 ### Touch points
-[For `/plan`, or whenever the area's public surface may change. Each group with
+[For both stages. Each group with
 the search that found it, so `/plan` can record and rerun it. List every hit.]
 - Consumers of the area's public interfaces (`rg -n "..."`):
   - `path:line: [caller]`

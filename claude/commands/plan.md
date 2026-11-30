@@ -19,9 +19,8 @@ Read the selected spec from disk. Apply the skill's Preconditions: approved
 status, stable requirement ids, and a committed spec with no uncommitted edits.
 Record its commit pin under `../references/spec-pin.md`.
 
-Start from the committed spec's repository pointers: `/plan` runs in a fresh
-context and does not see `/spec`'s recon report (ADR 0084). Follow
-`../references/repository-precedent.md` §1 for missing or stale evidence.
+Dispatch `repo-recon` for the plan using the committed spec and existing ticket
+reports. Follow `../references/repository-precedent.md` §1 for the build handoff.
 
 Before approving module ownership, check the existing owner, callers and repository rules.
 For a new resolver, cache protocol or retry mechanism, name the observable failure
@@ -81,5 +80,5 @@ answer changes the plan materially.
 
 Only explicit human approval authorizes the skill’s Output and Handoff:
 record approved status, owner, time, Ready for /build, and a `TD-###` for each
-answer. Commit only the plan and local todo (plan alone for an external tracker)
+answer. Commit the plan, its linked plan-stage recon and any local todo together
 with `Refs: <TICKET>`. Recommend `/clear` before `/build`; end the planning stage.
