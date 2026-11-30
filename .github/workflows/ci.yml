@@ -126,6 +126,10 @@ jobs:
       - name: Weakened-test guard
         run: python3 tools/tests/test-weakened-tests.py
 
+      # The intake check: shape, derived handoff and scope identity (adr/0158).
+      - name: Intake check
+        run: python3 tools/tests/test-check-intake.py
+
       # /spec and /plan check their own output: spec shape, and a plan that
       # covers its spec with complete packets (adr/0081). /review and /release
       # check that spec, plan, todo and open items still agree (adr/0088).

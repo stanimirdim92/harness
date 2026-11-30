@@ -24,6 +24,7 @@ push.
 | `test-install-skills.py`, `test-codex-harness.py`, `test-codex-worktree.py` | The Codex side: skill install, roles and hook adapters, and the worktree launcher |
 | `test-weakened-tests.py` | The guard `/review` runs for deleted or weakened tests (the script lives in the code-review skill) |
 | `test-check-spec.py`, `test-check-plan.py` | The checks `/spec` and `/plan` run on their own output (the scripts live in those skills) |
+| `test-check-intake.py` | The intake check the `intake` skill and `/spec` run: shape, derived handoff, scope identity, legacy result (the script lives in the intake skill) |
 | `test-spec-review.py` | The receipt check `/spec` runs before it asks for approval (the script lives in the spec skill) |
 | `test-suite-scope.py` | The full-suite decision `/test` runs at Deep (the script lives in the code-review skill) |
 | `test-junit-diff.py` | The baseline comparison `/build` and `/test` run by test identity (the script lives in the executor discipline skill) |
