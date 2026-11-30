@@ -67,6 +67,10 @@ def verify(spec: Path, receipt: Path) -> list[str]:
         errors.append('listed findings do not match the advisory count')
     if not listed and not NONE.fullmatch(findings):
         errors.append('findings must be None or [SR-n] lines')
+    # Detail is indented. Any other top-level line could hold a finding the count above missed.
+    if listed and any(line[0] not in ' \t' and not re.match(r'[-*]\s*\**\[SR-\d+\]', line)
+                      for line in findings.splitlines() if line.strip()):
+        errors.append('every top-level findings line must be a `- [SR-n]` line')
     if not coverage:
         errors.append('reviewer report has no coverage')
     if not NONE.fullmatch(not_verified):

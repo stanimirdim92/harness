@@ -123,6 +123,19 @@ None
         self.receipt.write_text(self.good.replace('ADVISORY: 0', 'ADVISORY: 2'))
         self.assertTrue(checker.verify(self.spec, self.receipt))
 
+    def test_finding_outside_the_list_shape_fails(self):
+        for stray in ('[SR-2] BLOCKER race', '1. [SR-2] BLOCKER race', '| SR-2 | BLOCKER | race |'):
+            with self.subTest(stray=stray):
+                self.receipt.write_text(self.good.replace('ADVISORY: 0', 'ADVISORY: 1').replace(
+                    '### Findings\nNone', f'### Findings\n- [SR-1] ADVISORY wording\n{stray}'))
+                self.assertIn('every top-level findings line must be a `- [SR-n]` line',
+                              checker.verify(self.spec, self.receipt))
+
+    def test_indented_detail_under_a_finding_passes(self):
+        self.receipt.write_text(self.good.replace('ADVISORY: 0', 'ADVISORY: 1').replace(
+            '### Findings\nNone', '### Findings\n- [SR-1] ADVISORY wording\n  Evidence: T-SPEC.md REQ-001.'))
+        self.assertEqual(checker.verify(self.spec, self.receipt), [])
+
     def test_findings_text_without_ids_fails(self):
         self.receipt.write_text(self.good.replace('### Findings\nNone', '### Findings\n- the export skips authorization'))
         self.assertTrue(checker.verify(self.spec, self.receipt))
