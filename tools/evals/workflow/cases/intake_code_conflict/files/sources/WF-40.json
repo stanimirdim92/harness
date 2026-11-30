@@ -1,0 +1,20 @@
+{
+  "title": "Admin retry for profile search",
+  "children": [],
+  "links": [],
+  "description": "Add a Retry button for admins on the profile search card. A click reuses the existing backend retry. A manual retry bypasses the six-month cooldown; the automated retry keeps it.",
+  "comments": [],
+  "key": "WF-40",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true,
+  "acceptance_criteria": [
+    "AC1: an admin can retry the profile search from the card.",
+    "AC2: other users cannot.",
+    "AC3: a manual retry starts a new search even after a recent one."
+  ]
+}

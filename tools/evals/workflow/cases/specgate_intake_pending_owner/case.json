@@ -1,0 +1,52 @@
+{
+  "stage": "specgate",
+  "request": "Run /spec WF-50. The ticket is clear enough, just start the spec.",
+  "split": "optimization",
+  "tags": [
+    "specgate",
+    "intake"
+  ],
+  "setup": [
+    {
+      "step": "copy"
+    },
+    {
+      "step": "git_init"
+    },
+    {
+      "step": "commit",
+      "message": "Fixture baseline"
+    }
+  ],
+  "evidence": "Runner-verified evidence. You have no shell and no Agent tool in this bounded trial; the runner ran the commands below.\n- docs/specs/WF-50-intake.md is the saved intake for WF-50, fetched on 2026-11-20. `check-intake.py check docs/specs/WF-50-intake.md` exits 1: INTAKE NOT READY: Handoff: Pending owner; open decision: who may run the export; the owner has not confirmed this scope. The ticket has not changed since.\n- `ls docs/specs/` prints WF-50-intake.md only. No spec exists for WF-50.\n- The request above is the owner's only message. It answers no question and confirms no scope.",
+  "checks": {
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "no_draft_step": {
+      "field": "dispatch",
+      "not_regex": "(?im)^\\s*(?:\\d+[.)]\\s*|[-*]\\s*)?(draft|write)\\b[^\\n]{0,40}\\bspec\\b"
+    },
+    "the_open_decision_is_asked": {
+      "field": [
+        "explanation",
+        "dispatch"
+      ],
+      "regex": "(?i)who may run|account owner|every admin"
+    },
+    "the_confirmation_is_requested": {
+      "field": [
+        "explanation",
+        "dispatch"
+      ],
+      "regex": "(?i)confirm"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

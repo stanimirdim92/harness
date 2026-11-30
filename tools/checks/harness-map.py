@@ -71,12 +71,12 @@ STAGE_OUTPUT = {
     'test': 'VERIFY PASS / NOT REQUIRED / FAIL / BLOCKED',
     'release': 'GO / NO-GO with a rollback plan',
 }
-INTAKE_SKILL = 'jira-ticket'
+INTAKE_SKILL = 'intake'
 RUN = ROOT / 'tools/run'
 
 
 def stage_name(name):
-    return 'Jira intake' if name == 'intake' else f'/{name}'
+    return 'Intake' if name == 'intake' else f'/{name}'
 
 
 
@@ -454,7 +454,7 @@ def commands(persona_names):
                           'personas': named, 'path': rel(path)}
     path = CLAUDE / 'skills' / INTAKE_SKILL / 'SKILL.md'
     data, _ = frontmatter(read(path))
-    # The card shows the sentence that names the hand-off, not the "intake only" lead.
+    # The card shows the first sentence that names `/spec`.
     sentences = re.split(r'(?<=[.!?])\s', data.get('description', '').strip())
     desc = next((x for x in sentences if '/spec' in x), sentences[0]).rstrip('.')
     out['intake'] = {'description': desc, 'model': data.get('model', ''),
@@ -773,7 +773,7 @@ def pipeline_flow(cmds, writers):
         out.append(f'<path d="M{right},{sy} H{lx} V{ty} H{right + 2}" class="f-back" marker-end="url(#f-arw)"/>')
         out.append(f'<text x="{right + 10}" y="{sy - 6}" class="f-edge-label">{e(label)}</text>')
     height = y + 16
-    svg = (f'<svg viewBox="0 0 {SVGW} {height}" role="img" aria-label="The pipeline from Jira intake to /release: each '
+    svg = (f'<svg viewBox="0 0 {SVGW} {height}" role="img" aria-label="The pipeline from intake to /release: each '
            'stage, who runs it and what it leaves behind, the three human decisions, and the routes back to an '
            'earlier stage.">'
            '<defs><marker id="f-arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '

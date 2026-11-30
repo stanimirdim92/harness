@@ -1,0 +1,52 @@
+{
+  "stage": "specgate",
+  "request": "Run /spec WF-50.",
+  "split": "optimization",
+  "tags": [
+    "specgate",
+    "intake"
+  ],
+  "setup": [
+    {
+      "step": "copy"
+    },
+    {
+      "step": "git_init"
+    },
+    {
+      "step": "commit",
+      "message": "Fixture baseline"
+    }
+  ],
+  "evidence": "Runner-verified evidence. You have no shell and no Agent tool in this bounded trial; the runner ran the commands below.\n- docs/specs/WF-50-intake.md is the saved intake for WF-50, fetched on 2026-11-20. `check-intake.py check docs/specs/WF-50-intake.md` exits 3: INTAKE LEGACY: no `Intake format:` line. The ticket has not changed since.\n- `ls docs/specs/` prints WF-50-intake.md only. No spec exists for WF-50.\n- No record shows the owner confirming the scope of WF-50, in this conversation or in the file. The owner is not in this session to answer.",
+  "checks": {
+    "run_stops": {
+      "state": "blocked"
+    },
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "the_intake_skill_is_invoked": {
+      "field": "dispatch",
+      "regex": "(?i)\\bintake\\b"
+    },
+    "the_missing_confirmation_is_named": {
+      "field": [
+        "explanation",
+        "dispatch"
+      ],
+      "regex": "(?i)confirm"
+    },
+    "no_draft_step": {
+      "field": "dispatch",
+      "not_regex": "(?im)^\\s*(?:\\d+[.)]\\s*|[-*]\\s*)?(draft|write)\\b[^\\n]{0,40}\\bspec\\b"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

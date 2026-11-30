@@ -78,7 +78,7 @@ echo "==> Figma design-to-code skill"
 # The Figma MCP server is not added here: it comes from the claude.ai "Figma"
 # connector (Settings → Connectors on claude.ai), which Claude Code loads as
 # `mcp__claude_ai_Figma__*`. Without it the design-reference rule in
-# `skills/jira-ticket` §2 has nothing to open, and design-backed specs fall
+# `skills/intake/sources.md` has nothing to open, and design-backed specs fall
 # back to whatever the user pastes into the conversation.
 #
 # Figma's design-to-code skill is the workflow for these tools. It is fetched

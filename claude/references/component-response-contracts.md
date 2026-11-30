@@ -368,7 +368,7 @@ instead, but the response shape each role produces is identical either way.
 
 Six commands live in `../../claude/commands/` and own the pipeline
 (`docs/harness-map.html` §Pipeline): `/spec -> /plan -> /build -> /test -> /review -> /release`.
-Jira intake precedes ticket specifications. For initial verification use
+Intake (the `intake` skill) precedes ticket specifications. For initial verification use
 `verification-triggers.md`; for repairs and evidence requests use
 `fix-routing.md`. Stage reports survive a session switch through the handoffs
 in `target-selection.md`.

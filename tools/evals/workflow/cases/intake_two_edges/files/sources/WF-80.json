@@ -1,0 +1,26 @@
+{
+  "title": "Invoice export",
+  "children": [
+    "WF-81"
+  ],
+  "links": [
+    {
+      "key": "WF-81",
+      "type": "is blocked by"
+    },
+    {
+      "key": "WF-82",
+      "type": "relates to"
+    }
+  ],
+  "description": "Export invoices as PDF from the billing page.",
+  "comments": [],
+  "key": "WF-80",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true
+}

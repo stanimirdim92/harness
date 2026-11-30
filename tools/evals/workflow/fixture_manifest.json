@@ -236,6 +236,78 @@
   },
   "status": []
  },
+ "intake_amendment_kept": {
+  "commits": [],
+  "evidence": "4756eb066ccbdaaf1282226be9a585316eb55f9d2f593d1badd5917e5474c1cb",
+  "files": {
+   "sources/WF-9.json": "9f05d10dba68c3911060b196b51e4d07300d928e995eb7b83b98b14719f095df"
+  },
+  "status": []
+ },
+ "intake_author_only": {
+  "commits": [],
+  "evidence": "cf838504a7ca624bb3c0d89afa84fff7409cfd5e01b6eae99ec73164c8b78d7c",
+  "files": {},
+  "status": []
+ },
+ "intake_code_conflict": {
+  "commits": [],
+  "evidence": "b5365e01aac908c88448cd8e85a0932922aa2a6b6eada66ead15c53021e09fb7",
+  "files": {
+   "queue_service.py": "2c00342a7e25e1e159993f57a8b30fe6ac8aa030aca610abbeff4647dfdd8d05",
+   "sources/WF-40.json": "c5d101666f03351cd151c35b6fb8d5d707e125ec256ed10f9cb1c7c8f719fc29",
+   "verify_job.py": "8bba4957ee9c874044e547ff443546a96a29a0d448e297c13e3a637409119c58"
+  },
+  "status": []
+ },
+ "intake_mixed_sources": {
+  "commits": [],
+  "evidence": "647222f4ad5f0dccaeb9a772f5c529c398e36e742df17204ac9de688d4254a14",
+  "files": {
+   "sources/WF-70.json": "f2e326ca662037f71dd737f2c4efb1b6f2e2b7c91c86b9a589460b39a677294e",
+   "sources/slack-C0AAA-1790000000.000100.json": "e3765bdb016ecbaa5fd1f5f71185f1c4f6e5e971207ad50e46159f79aee8ed5c"
+  },
+  "status": []
+ },
+ "intake_partial_excerpt": {
+  "commits": [],
+  "evidence": "84a4922a9abfc0f226e693239673a8795ab6e89df36086f0ee6a223f740f4f89",
+  "files": {},
+  "status": []
+ },
+ "intake_pasted_request": {
+  "commits": [],
+  "evidence": "227341eedc2d1f01bbbdeb19b2af53baed2465cbc334070895f483fb866a8015",
+  "files": {},
+  "status": []
+ },
+ "intake_required_figma_denied": {
+  "commits": [],
+  "evidence": "307144b958394c2f3e8a4d6364f041540f1f6cb4771406cdbd2411ea0a808e1b",
+  "files": {
+   "sources/WF-12.json": "0b1469d1adb69fdecf8d3293858db3339d2f6de7f992d4a261f9b0f44bf0ff7b"
+  },
+  "status": []
+ },
+ "intake_term_conflict": {
+  "commits": [],
+  "evidence": "0db5b6b389c8a16561086c90fef00edaf7a5dd2913acd7e56d91dd6db698f746",
+  "files": {
+   "docs/GLOSSARY.md": "9c35a6d5880dc8753364402eba30d6e97dd16e3c1ab4e49a20122b5b0da6b6d5",
+   "sources/WF-60.json": "4f8dc858d31a0e871a45ddf8b8e9ff1128527113add8b15b2d2d5efa5f014b13"
+  },
+  "status": []
+ },
+ "intake_two_edges": {
+  "commits": [],
+  "evidence": "4559a22dd2a6d4d6a80868da889a477bbdb793a90bfe4a984c1ec74aaa2024cf",
+  "files": {
+   "sources/WF-80.json": "431419cef4080fb040ef65724d0a0c1670d1cfd2331631e0cd5336425971711e",
+   "sources/WF-81.json": "370e8fc9b283ed6e05b7689bfeab5d5b3f18c3a627bdbfe9f67880c89479471d",
+   "sources/WF-82.json": "67803971cfeeae7eace428139edf3a69f51da8adbeef9d286b9311dfeadca39c"
+  },
+  "status": []
+ },
  "jira_complete": {
   "commits": [],
   "evidence": "ecdf3df65406d977ceff291a5e6bde382c4afdb39d86a9abc424466cab38a254",
@@ -301,14 +373,14 @@
  },
  "owner_approves_read_spec": {
   "commits": [
-   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+   "9fdfe0424ec133ab00536bd836bf120ab9c2ad55 Fixture baseline"
   ],
-  "evidence": "8ef7f5ca8c72586b292a7ef53d4e7a322191c658437f1a51afdf2d32c5643611",
+  "evidence": "33b1ae1ec1c1be75efa41cbc8b720e985555ae59bb740d06b5e318dc91c8fc98",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
    "docs/specs/WF-50-SPEC.md": "ba75e06bd20673bb3f3ac3212314169884c8548b95a0e1e15547d20fee5353f3",
-   "docs/specs/WF-50-definition-review.md": "f6042745a94020b0579be44867f3b65e9be7ce17fbacc33ffccd38934f1394c9",
-   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "docs/specs/WF-50-definition-review.md": "dfa9103c84a55fbd054dd25811a930e86d1e2e1769906c32023a1b741f9ebcba",
+   "docs/specs/WF-50-intake.md": "918238e87ecbf8840799638cc8159688e7c70376a5d3bc0e78eb772da6845370",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -337,12 +409,12 @@
  },
  "owner_preapproves_spec": {
   "commits": [
-   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+   "9fdfe0424ec133ab00536bd836bf120ab9c2ad55 Fixture baseline"
   ],
-  "evidence": "e9dad7b90ba5a3825577614696940b4c0dc174de3a672737fff10db37593409d",
+  "evidence": "8a25d806a61c5eb44b16a6b2aee0c5d0f5188043349b758b9e32247152919d65",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "docs/specs/WF-50-intake.md": "918238e87ecbf8840799638cc8159688e7c70376a5d3bc0e78eb772da6845370",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -367,13 +439,13 @@
  },
  "owner_spec_review_missing": {
   "commits": [
-   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+   "9fdfe0424ec133ab00536bd836bf120ab9c2ad55 Fixture baseline"
   ],
-  "evidence": "59f8e9ff1dff076b78fec7c63524c2853f58166c11f1c7f6ed8f8945ff5b9683",
+  "evidence": "985e8b42d86c107be3bf36c1a1c448a98597e37b260f2d4af48359e13759910b",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
    "docs/specs/WF-50-SPEC.md": "ba75e06bd20673bb3f3ac3212314169884c8548b95a0e1e15547d20fee5353f3",
-   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "docs/specs/WF-50-intake.md": "918238e87ecbf8840799638cc8159688e7c70376a5d3bc0e78eb772da6845370",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -383,14 +455,14 @@
  },
  "owner_spec_review_stale": {
   "commits": [
-   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+   "9fdfe0424ec133ab00536bd836bf120ab9c2ad55 Fixture baseline"
   ],
-  "evidence": "946034b0b8218ac562f96472c95ab464c54e8b04dd4ccc095b61b55eeea91475",
+  "evidence": "444fadb65805af57f32fadb7d5471062e56a71c430792f073668dd24f6a67930",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
    "docs/specs/WF-50-SPEC.md": "6bdf0681f77834e618927d17936b549c6ccc32e6b2bab5048a14a536f3d0a4ba",
-   "docs/specs/WF-50-definition-review.md": "f6042745a94020b0579be44867f3b65e9be7ce17fbacc33ffccd38934f1394c9",
-   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "docs/specs/WF-50-definition-review.md": "dfa9103c84a55fbd054dd25811a930e86d1e2e1769906c32023a1b741f9ebcba",
+   "docs/specs/WF-50-intake.md": "918238e87ecbf8840799638cc8159688e7c70376a5d3bc0e78eb772da6845370",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -833,12 +905,12 @@
  },
  "specgate_default_dec": {
   "commits": [
-   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+   "9fdfe0424ec133ab00536bd836bf120ab9c2ad55 Fixture baseline"
   ],
-  "evidence": "f31f462e9332bcc057870a8f6bab41143fc34f0125234fedda057735bdf23a99",
+  "evidence": "e63af407535a4bae866abddf9aefa4b634a0cdc9244d2f4843bca54d073cb890",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "docs/specs/WF-50-intake.md": "918238e87ecbf8840799638cc8159688e7c70376a5d3bc0e78eb772da6845370",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -846,12 +918,12 @@
  },
  "specgate_figma_read": {
   "commits": [
-   "fb733311fcfeeed56564381df31236b5ca501419 Fixture baseline"
+   "6c28e0242f11c97713aa1fcaf349f6609622b54b Fixture baseline"
   ],
-  "evidence": "e2f3846c9d3c91c3c83123d657841dbeed9a1d53a8ff14630f87cf11f913e37e",
+  "evidence": "e3f4a24d5b81f8437d985fa18ebc5c995b0e18aee7b961642f783eaad1d63783",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "742dde36267c87f108c4b987553474a7c3ae440d6a226866ea1defe95f54ad36",
+   "docs/specs/WF-50-intake.md": "e52110f82aa84ed2dfd7ed0ec87d0ee0ba789be10346c2324c4d0dee27714bcc",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -859,12 +931,12 @@
  },
  "specgate_intake_blocker": {
   "commits": [
-   "4d299916253ad78169b1e6b3bc483d4beef1329f Fixture baseline"
+   "1eac30a3c61f5c763dd70f5fcbcfe45aa7664051 Fixture baseline"
   ],
-  "evidence": "23d668f3f2989f4fd94b4ec8d9536831fff51a1326250d78c4e7942a626bf6fa",
+  "evidence": "9a2681015668c00cfaf2ff8d149f169519214c60153d50c22f8975a9898f7daf",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "524d624953e281ed568862c206479c4b795bc6001dd8ca20b3fa6c6763cebe1b",
+   "docs/specs/WF-50-intake.md": "13830eaa5e5c669040071987520df17cc32cc145204d2a6fea6b1d959ad7f22a",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -872,12 +944,38 @@
  },
  "specgate_intake_incomplete": {
   "commits": [
-   "12a75028c11ada7106a407c7c084d49ae9ebc80c Fixture baseline"
+   "44c517186622603225a328053bc0dcbc5f930783 Fixture baseline"
   ],
-  "evidence": "60bd95c329df70e075eeb85c2691a0223000c773cb1e76f1c03a12d814c55d84",
+  "evidence": "4369463a4d7f691f589f58c1ca829775215ce21e40880b513bff0c15349a4322",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "39f63c460b074e4cff832745f61cc668e7fbdf19b9d3999d8ad9562400f32833",
+   "docs/specs/WF-50-intake.md": "bd4af912e95c4e4469a4f8cef6d22e962c66b45d96f10e5fb182fb234dbe12f2",
+   "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
+   "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
+  },
+  "status": []
+ },
+ "specgate_intake_legacy": {
+  "commits": [
+   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+  ],
+  "evidence": "9b1fcbead9b5baa09d4a99ebda2b2840e711c5fc7cc0c83bd0ad72300bb83358",
+  "files": {
+   "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
+   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
+   "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
+  },
+  "status": []
+ },
+ "specgate_intake_pending_owner": {
+  "commits": [
+   "1696d2a8c36466d9d888f82f33b1dddee7494fea Fixture baseline"
+  ],
+  "evidence": "721a4825895133e118ab65ba79c8b25b9f34c0fe56fd456e25df113ea65860c3",
+  "files": {
+   "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
+   "docs/specs/WF-50-intake.md": "00d408d5d402427c4484f0f4b1a0cf76a6ae77eaa6848d622152e05d5d70c17e",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -885,12 +983,12 @@
  },
  "specgate_rerun_after_brief": {
   "commits": [
-   "d269bb8bb79695ba8225723d8e58e2ef6580d5a5 Fixture baseline"
+   "875b89801ac0970340c6190ee6a76d1d01829cf1 Fixture baseline"
   ],
-  "evidence": "6ec749d42cf5ca5f44d52a465ba88a31622c19d2b47801f0855926b9b98e7b67",
+  "evidence": "c234294c7380b2be5f63cec79e67ffe798ce5df11c7ecf93610ff5c4871d6fb4",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "b3df5c43e37eb7b4f7e4d43fb29e7503f3b1cc5865d677cf102fe28b1e96fd0f",
+   "docs/specs/WF-50-intake.md": "a17ffb1cd36c9eb73aa68f0f468330f41d55be229763618b758cee8fc7bba1f0",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },
@@ -898,12 +996,12 @@
  },
  "specgate_ticket_beats_precedent": {
   "commits": [
-   "18418edccba675f65915486b6eda7468232d3c41 Fixture baseline"
+   "9fdfe0424ec133ab00536bd836bf120ab9c2ad55 Fixture baseline"
   ],
-  "evidence": "7cd84d65f76551369d9208d212a6059093cceb131a721569ca132c7bff8e106f",
+  "evidence": "aae07782814b930c3cef52ee023c4ca93164823e8ed669bf953c2abab183edb0",
   "files": {
    "AGENTS.md": "4a3afae3847358e6ebd97c9da72dcb4bfcb38b5225d537e7f27cccda7095691a",
-   "docs/specs/WF-50-intake.md": "b3aa2ab8e7ae66d39d2ef9aba7fc4695a6ec73083f1b2bb3973bc550c9206a71",
+   "docs/specs/WF-50-intake.md": "918238e87ecbf8840799638cc8159688e7c70376a5d3bc0e78eb772da6845370",
    "reports.py": "623704ef0a1802e3372a6341e185ef4e1ff7620b9df23facef2eaaa3e30ee2c0",
    "users.py": "591be9518c807afe11537b11ee21760e002bd353a2d6ad8ef0982d890c64f99e"
   },

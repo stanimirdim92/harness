@@ -72,8 +72,8 @@ Paths are linked from this document. Mandatory means mandatory when `/spec` is i
 | Entry point | [commands/spec.md](../../claude/commands/spec.md) | Every spec run; canonical sequence and approval handoff |
 | Optional session profile | [agents/spec-lead.md](../../claude/agents/spec-lead.md) | Explicit Claude main-session launch only |
 | Method | [spec-driven-development/SKILL.md](../../claude/skills/spec-driven-development/SKILL.md) | Every spec run |
-| Intake | [jira-ticket/SKILL.md](../../claude/skills/jira-ticket/SKILL.md) | Ticket-backed work requiring intake/recovery |
-| Clarification | [ticket-grilling/SKILL.md](../../claude/skills/ticket-grilling/SKILL.md) | Intake/owner confirmation |
+| Intake | [intake/SKILL.md](../../claude/skills/intake/SKILL.md) | A Jira ticket, or any target with a saved intake; see [intake.md](intake.md) |
+| Intake readiness | [intake-quality-gates.md](../../claude/references/intake-quality-gates.md), [check-intake.py](../../claude/skills/intake/scripts/check-intake.py) | Before recon: exit 0 is the only result that lets `/spec` continue |
 | Investigation | [repo-recon.md](../../claude/agents/repo-recon.md) | Before drafting/revision as prescribed by recon policy |
 | Evidence policy | [repository-precedent.md](../../claude/references/repository-precedent.md) | Recon dispatch and claimed reuse |
 | Risk | [risk-tiers.md](../../claude/references/risk-tiers.md) | Defaults, questions and consequential choices |

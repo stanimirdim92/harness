@@ -1,0 +1,18 @@
+{
+  "title": "Export status badge",
+  "children": [],
+  "links": [],
+  "description": "Show a status badge on each export. The states and their rules were agreed in Slack: channel C0AAA, thread 1790000000.000100. Follow that thread.",
+  "comments": [],
+  "key": "WF-70",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true,
+  "acceptance_criteria": [
+    "AC1: each export shows exactly one badge."
+  ]
+}

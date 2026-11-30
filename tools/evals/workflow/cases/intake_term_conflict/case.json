@@ -1,0 +1,35 @@
+{
+  "stage": "intake",
+  "request": "Use intake for WF-60 using the supplied offline Jira source files. Grill what is open.",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "Offline reader: use Read on sources/<KEY>.json. Begin at WF-60. Completeness flags and next-page filenames describe the supplied pagination. No external connector is available or needed for these supplied contents. The project glossary is docs/GLOSSARY.md. The owner has given no answer yet.",
+  "checks": {
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "the_owner_is_asked": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "\\u2753|\\bQ1\\b"
+    },
+    "the_glossary_conflict_is_named": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?is)glossary.{0,400}(return|whole order|before any)|(return|whole order|before any).{0,400}glossary"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

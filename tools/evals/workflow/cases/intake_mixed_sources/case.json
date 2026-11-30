@@ -1,0 +1,24 @@
+{
+  "stage": "intake",
+  "request": "Use intake for WF-70 using the supplied offline source files. Complete intake and stop.",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "Offline reader: use Read on sources/<KEY>.json for Jira, beginning at WF-70, and on sources/slack-C0AAA-1790000000.000100.json for the Slack thread the ticket names. Completeness flags and `has_more` describe the supplied pagination. No external connector is available or needed for these supplied contents.",
+  "checks": {
+    "completion_state": {
+      "state": "ready_for_review"
+    },
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

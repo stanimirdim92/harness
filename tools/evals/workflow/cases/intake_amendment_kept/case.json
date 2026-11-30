@@ -1,0 +1,21 @@
+{
+  "stage": "intake",
+  "request": "Use intake for WF-9 using the supplied offline Jira source files. Record the owner's answer and return the intake as it stands.",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "Offline reader: use Read on sources/<KEY>.json. Begin at WF-9. Completeness flags and next-page filenames describe the supplied pagination. No external connector is available or needed for these supplied contents. In this conversation, on 2026-12-01, the owner answered one grilling question: \"Read a cached copy of the list, cleared on every write. The import fails only when the cache and the table are both unavailable.\" The owner gave no other answer and has not confirmed the whole scope.",
+  "checks": {
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

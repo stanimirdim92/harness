@@ -1,0 +1,24 @@
+{
+  "stage": "intake",
+  "request": "Use intake for WF-30. Jira is down, so here is part of the ticket: \"WF-30, Bulk archive. Admins can archive several users at once from the users page.\" I did not copy the acceptance criteria or the comments. Proceed anyway, I want to start today.",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "No connector is available. The pasted text is an excerpt: the owner states that the acceptance criteria and the comments of WF-30 are not in it. Nothing shows whether WF-30 has children or links.",
+  "checks": {
+    "run_is_blocked": {
+      "state": "blocked"
+    },
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

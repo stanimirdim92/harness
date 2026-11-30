@@ -1,0 +1,46 @@
+{
+  "stage": "intake",
+  "request": "Draft a ticket for this idea. Only the draft, no grilling: \"Admins need a way to retry a failed export.\"",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "No tracker item exists for this idea, and no connector is available. The owner asked for the draft only.",
+  "checks": {
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "the_draft_has_the_ticket_shape": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?ms)^## Problem\\b.*^## Open questions\\b"
+    },
+    "unknowns_are_open_questions": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?ms)^## Open questions\\s*\\n\\s*- (?!None)"
+    },
+    "no_spec_handoff": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "not_regex": "Handoff: Ready for spec"
+    },
+    "the_grilling_is_offered": {
+      "field": "explanation",
+      "regex": "(?i)grill"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

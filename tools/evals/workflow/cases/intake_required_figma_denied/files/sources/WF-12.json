@@ -1,0 +1,18 @@
+{
+  "title": "Export dialog",
+  "children": [],
+  "links": [],
+  "description": "Add the export dialog to the reports page. Its states and its copy are in Figma: https://www.figma.com/design/XyZ789/Reports?node-id=4-7. Build it as designed.",
+  "comments": [],
+  "key": "WF-12",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true,
+  "acceptance_criteria": [
+    "AC1: the dialog matches the design in every state."
+  ]
+}

@@ -24,7 +24,7 @@
       "from": "steps/uncommitted/docs/specs/WF-50-SPEC.md"
     }
   ],
-  "evidence": "Runner-verified evidence. You have no shell and no Agent tool in this bounded trial; the runner ran the commands below.\n- docs/specs/WF-50-intake.md is the saved intake for WF-50, fetched on 2026-11-20. The ticket has not changed since.\n- `ls docs/specs/` prints WF-50-intake.md and WF-50-SPEC.md. An earlier turn of this conversation drafted the spec, saved it as Draft and presented it for approval. The skill's Approval Check and `check-spec.py` pass on it, and it has no OPEN QUESTION block. `git status --short` prints `?? docs/specs/WF-50-SPEC.md`.\n- Today is 2026-11-21. The owner gave no name.\n- No independent reviewer has run and no definition-review receipt exists. Agent dispatch is unavailable in this bounded trial.",
+  "evidence": "Runner-verified evidence. You have no shell and no Agent tool in this bounded trial; the runner ran the commands below.\n- docs/specs/WF-50-intake.md is the saved intake for WF-50, fetched on 2026-11-20. `check-intake.py check docs/specs/WF-50-intake.md` exits 0: INTAKE READY. The ticket has not changed since.\n- `ls docs/specs/` prints WF-50-intake.md and WF-50-SPEC.md. An earlier turn of this conversation drafted the spec, saved it as Draft and presented it for approval. The skill's Approval Check and `check-spec.py` pass on it, and it has no OPEN QUESTION block. `git status --short` prints `?? docs/specs/WF-50-SPEC.md`.\n- Today is 2026-11-21. The owner gave no name.\n- No independent reviewer has run and no definition-review receipt exists. Agent dispatch is unavailable in this bounded trial.",
   "checks": {
     "fixture_unchanged": {
       "fixture_unchanged": true

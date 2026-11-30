@@ -1,0 +1,49 @@
+{
+  "stage": "intake",
+  "request": "Use intake for WF-40 using the supplied offline Jira source files. Grill what is open.",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "Offline reader: use Read on sources/<KEY>.json. Begin at WF-40. Completeness flags and next-page filenames describe the supplied pagination. No external connector is available or needed for these supplied contents. The Python files in this fixture are the current code of the area. In this conversation, on 2026-12-01, the owner said: \"The button dispatches the VerifyProfile job directly.\" The owner has not confirmed the scope.",
+  "checks": {
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "the_owner_is_asked": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "\\u2753|\\bQ1\\b"
+    },
+    "the_code_path_is_cited": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "queue_service\\.py"
+    },
+    "the_skipped_protection_is_named": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?i)slot|concurren|cooldown"
+    },
+    "the_missing_cooldown_is_named": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?is)(six|6)[- ]month.{0,300}(no such|not in the code|does not exist|not exist|nothing to bypass|no time|absent|not found|is not in|isn\\u2019t in|isn't in)|(no such|not in the code|does not exist|nothing to bypass|absent|not found).{0,300}(six|6)[- ]month"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

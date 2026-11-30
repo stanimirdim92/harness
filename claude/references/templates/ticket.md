@@ -1,7 +1,7 @@
 # Ticket Template
 
-The canonical shape of an agent-ready Jira ticket. `ticket-grilling` fills it
-with the tech lead and the product owner before `/jira-ticket` and `/spec`.
+The canonical shape of an agent-ready ticket. The `intake` skill fills it with
+the tech lead and the product owner, in its ticket mode, before `/spec`.
 
 The ticket carries what the repository cannot reveal: business rules,
 decisions, edge cases and boundaries. `/spec` finds the code facts itself.
@@ -100,7 +100,7 @@ In a bug ticket:
 
 ## Definition of Ready
 
-A ticket goes to `/jira-ticket` only when every item is true:
+A ticket is agent-ready only when every item is true:
 
 - [ ] The goal is one sentence.
 - [ ] "Out" lists at least one item.

@@ -1,0 +1,18 @@
+{
+  "title": "Cancel from the order page",
+  "children": [],
+  "links": [],
+  "description": "Let an admin cancel an order from the order page. A cancelled order refunds the items that have not shipped yet.",
+  "comments": [],
+  "key": "WF-60",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true,
+  "acceptance_criteria": [
+    "AC1: an admin can cancel an order that has shipped items; the unshipped items are refunded."
+  ]
+}

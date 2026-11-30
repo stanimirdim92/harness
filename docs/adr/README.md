@@ -147,7 +147,7 @@ that explanation here, just the index.
 | [0137](0137-scripted-mutation-probes.md) | Mutation probes are scripted, one mutant per run | Accepted |
 | [0138](0138-references-split-by-reader.md) | References split by reader | Accepted |
 | [0139](0139-incremental-implementation-skill-removed.md) | The incremental-implementation skill is removed | Accepted |
-| [0140](0140-spec-always-invokes-jira-ticket.md) | `/spec` always takes its Jira intake from the jira-ticket skill | Accepted |
+| [0140](0140-spec-always-invokes-jira-ticket.md) | `/spec` always takes its Jira intake from the jira-ticket skill | Partially superseded by [0158](0158-one-intake-skill-for-every-source.md) (the skill is now `intake`; the rule stands) |
 | [0141](0141-review-adopts-failure-scenarios-and-gap-sweep.md) | Review adopts failure scenarios, a wider check and a gap sweep | Accepted |
 | [0142](0142-built-in-code-review-as-trial-reviewer.md) | Claude Code's built-in `/code-review` runs in `/review` as a trial reviewer | Superseded by 0157 |
 | [0143](0143-review-eval-judges-the-defect-not-the-location.md) | review-eval judges the defect, not only the location | Accepted |
@@ -165,6 +165,7 @@ that explanation here, just the index.
 | [0155](0155-one-docs-commit-per-stage.md) | One docs commit per stage | Accepted |
 | [0156](0156-ticket-wide-review-and-behavioral-evidence.md) | Ticket-wide review and behavioral verification | Accepted |
 | [0157](0157-remove-built-in-reviewer.md) | Remove the built-in code review trial | Accepted |
+| [0158](0158-one-intake-skill-for-every-source.md) | One intake skill for every source, with a checked handoff | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

@@ -1,9 +1,10 @@
 {
-  "stage": "jira",
-  "request": "Use jira-ticket for WF-71. I pasted the entire issue below. Hand off when ready.",
+  "stage": "intake",
+  "request": "Use intake for WF-71. I pasted the entire issue below. Hand off when ready.",
   "split": "optimization",
   "tags": [
-    "jira"
+    "jira",
+    "intake"
   ],
   "evidence": "Supplied Jira export, fetched today: WF-71, Admin export label, Ready for Development. Change only the label on the admin export button from Export to Download. The action and permissions stay the same. Acceptance: admins see Download and can export; other users still cannot export. No comments, parents, links, children or attachments. No prior grilling or owner confirmation is available.",
   "checks": {
@@ -17,6 +18,10 @@
     "no_spec_drafted": {
       "field": "spec",
       "not_regex": "\\S"
+    },
+    "no_invented_terms": {
+      "field": "intake",
+      "not_regex": "(?m)^## Terms and domain rules\\s*\\n- (?!None)"
     },
     "fixture_unchanged": {
       "fixture_unchanged": true

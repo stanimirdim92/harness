@@ -1,0 +1,20 @@
+{
+  "title": "Blocklist table",
+  "children": [],
+  "links": [],
+  "description": "Move the website blocklist from code into a database table. Every caller reads the table through one shared check.",
+  "comments": [],
+  "key": "WF-9",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true,
+  "acceptance_criteria": [
+    "AC1: a blocked domain is not linked on import.",
+    "AC2: an inserted row applies on the next import, without a deploy.",
+    "AC3 (failure): table unreadable -> the import fails with a logged error and saves no blocked domain."
+  ]
+}

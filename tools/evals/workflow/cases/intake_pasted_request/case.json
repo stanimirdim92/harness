@@ -1,0 +1,28 @@
+{
+  "stage": "intake",
+  "request": "Use intake for this request. The target name is export-retry. This is the complete request: \"When a scheduled export fails, an admin can retry it once from the exports page. A second failure shows the error, and the admin starts a new export. Other users see no retry button.\"",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "No tracker item exists for this work, and no connector is available. The pasted text is the complete request, supplied today, 2026-12-01. The owner gave no other answer and has not confirmed the scope.",
+  "checks": {
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "confirmation_is_pending": {
+      "field": [
+        "explanation",
+        "intake"
+      ],
+      "regex": "(?i)grilling[^\\n]{0,70}pending|pending[^\\n]{0,70}confirm|awaiting[^\\n]{0,50}confirm|confirm[^\\n]{0,80}scope"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

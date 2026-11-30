@@ -30,8 +30,8 @@ The harness has these user-invoked stages:
 
 ```text
 INTAKE      DEFINE      PLAN       BUILD       REVIEW       RELEASE
-intake  ->  /spec  ->   /plan  ->  /build  ->  /review  ->  /release
-(Jira)                                    \
+/intake ->  /spec  ->   /plan  ->  /build  ->  /review  ->  /release
+                                          \
                                            -> /test -> /review
                                               VERIFY, when required
 ```
@@ -78,7 +78,7 @@ repository facts rather than presenting guesses for the user to correct.
 Surface only unresolved assumptions that materially affect the specification;
 silence does not validate them. Keep proposals distinct from accepted decisions.
 
-For ticket-backed work, follow the Jira intake rule in `../../commands/spec.md`.
+For a Jira ticket, and for any work with a saved intake, follow the intake rule in `../../commands/spec.md`.
 
 **Surface unresolved choices in a fixed format.** Whenever the evidence is
 mixed, a tradeoff is unresolved, or two readings of a requirement lead to

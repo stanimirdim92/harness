@@ -354,10 +354,10 @@ class WatchedListTests(unittest.TestCase):
         self.assertNotIn('claude/commands/ship.md', paths)
 
     def test_the_list_holds_the_union_of_the_stage_files(self):
-        listed = [{'stage': 'jira'}, {'stage': 'executor'}]
-        expected = sorted({f'claude/{p}' for stage in ('jira', 'executor') for p in stage_files(stage)})
+        listed = [{'stage': 'intake'}, {'stage': 'executor'}]
+        expected = sorted({f'claude/{p}' for stage in ('intake', 'executor') for p in stage_files(stage)})
         self.assertEqual(watched_paths(listed), expected)
-        self.assertIn('claude/skills/jira-ticket/SKILL.md', expected)
+        self.assertIn('claude/skills/intake/SKILL.md', expected)
         self.assertIn('claude/agents/executor.md', expected)
 
     def test_a_stage_that_gains_a_file_is_named_as_missing(self):

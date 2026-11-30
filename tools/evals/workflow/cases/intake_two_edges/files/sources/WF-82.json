@@ -1,0 +1,15 @@
+{
+  "title": "Old invoice emails",
+  "children": [],
+  "links": [],
+  "description": "Background: invoices used to be sent by email only.",
+  "comments": [],
+  "key": "WF-82",
+  "status": "Ready for Development",
+  "type": "Story",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true
+}

@@ -7,24 +7,41 @@ model: opus[1m]
 Invoke `spec-driven-development`. Resolve the target from the request and
 conversation. Reuse confirmed decisions and repository evidence.
 
-For a Jira ticket, require the saved `jira-ticket` intake, complete source
-coverage and owner-confirmed grilling for the current scope. Look for confirmation
-in this conversation or `docs/tickets/<TICKET>/<TICKET>-intake.md`. For missing
-or stale intake, invoke `jira-ticket` before recon or drafting, including when
-the owner pasted the ticket. For legacy intake, resume at grilling and reuse
-current evidence. Wait for the owner while grilling is pending. Stop on an
-unread discovered ticket or missing saved summary. An issue marked Blocker
-in a complete intake becomes an open question or decision brief.
+A Jira ticket needs a saved intake from the `intake` skill. Any other target
+that has a saved intake is held to the same check. Run it before recon or
+drafting:
 
-Finish partial design reads with `get_metadata` and `get_screenshot` on the
-pinned Figma nodes. Record inaccessible nodes as assumptions. Only attempt a
-design edit on explicit request. On a seat or access failure, supply paste-ready
-designer feedback; request reauthentication only for an authentication error.
+```bash
+python3 ~/.claude/skills/intake/scripts/check-intake.py check docs/tickets/<TICKET>/<TICKET>-intake.md
+```
+
+Act on the exit under `../references/intake-quality-gates.md` §4. Exit 0 is
+the only result that lets this run continue. On any other exit, or when a Jira
+ticket has no saved intake, invoke `intake`, including when the owner pasted
+the ticket. It resumes the missing reads, upgrades a legacy intake, or grills
+and waits for the owner's confirmation. If its check still reports Blocked,
+name each unread source and stop. Reuse a ready intake after the freshness
+comparison in §3 of that file; a changed source goes back to `intake`.
+
+A ready intake permits this run; it approves nothing. Each `Decision:` under
+its Questions for `/spec` becomes an open question or a decision brief. Ask
+one that waits for a person before recon. Ask one that waits for a repository
+fact after recon has found the fact. Each `Fact:` goes to recon. A line marked
+`Amended by OD-n` holds as its `Effective:` text and that decision state; the
+original wording is history.
+
+Read design detail with `get_metadata` and `get_screenshot` on the pinned
+Figma nodes. A required node that the intake could not read is a coverage gap:
+`intake` resumes that read, and it blocks until the node is read, or the
+owner substitutes or reclassifies it. A context node that stays inaccessible
+is recorded as an assumption. Only attempt a design edit on explicit request.
+On a seat or access failure, supply paste-ready designer feedback; request
+reauthentication only for an authentication error.
 
 ## Decision brief
 
 Some questions decide whether a requirement exists at all: a ticket/design
-conflict, or a feature the design drops. When an intake Blocker or an
+conflict, or a feature the design drops. When an intake `Decision:` or an
 `OPEN QUESTION` is of that kind, present a decision brief before drafting.
 The brief holds the questions only, in the skill's question shape, on about
 one page. Number them Q1, Q2, … and end with the `decisions:` line from

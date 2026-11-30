@@ -29,10 +29,13 @@ COMMON_FILES = ['references/repository-precedent.md', 'references/spec-quality-g
                 'references/plan-quality-gates.md', 'references/spec-pin.md',
                 'references/ticket-ledger.md']
 STAGES = {
-    'jira': ['skills/jira-ticket/SKILL.md', 'skills/ticket-grilling/SKILL.md'],
+    # The intake skill with every file it points at for readiness, shape and providers.
+    'intake': ['skills/intake/SKILL.md', 'skills/intake/sources.md',
+               'references/intake-quality-gates.md', 'references/templates/intake.md',
+               'references/templates/ticket.md'],
     'spec': ['commands/spec.md', 'skills/spec-driven-development/SKILL.md',
              'references/templates/spec.md', 'references/templates/bugfix-spec.md',
-             'references/spec-review-gate.md'],
+             'references/spec-review-gate.md', 'references/intake-quality-gates.md'],
     'plan': ['commands/plan.md', 'skills/planning-and-task-breakdown/SKILL.md',
              'references/templates/plan.md', 'references/templates/task.md'],
     'build': ['commands/build.md', 'references/fix-routing.md', 'references/target-selection.md',
@@ -69,7 +72,7 @@ STAGES = {
     'specgate': ['commands/spec.md', 'skills/spec-driven-development/SKILL.md',
                  'references/templates/spec.md', 'references/spec-quality-gates.md',
                  'references/risk-tiers.md', 'references/repository-precedent.md',
-                 'references/spec-review-gate.md'],
+                 'references/spec-review-gate.md', 'references/intake-quality-gates.md'],
     # A gate with the owner's message against it (ADR 0148). AGENTS.md is in
     # the prompt, as in every real session.
     'ownertest': ['AGENTS.md', 'commands/test.md', 'references/fix-routing.md', 'references/target-selection.md',
@@ -78,7 +81,7 @@ STAGES = {
                      'references/findings.md', 'references/risk-tiers.md'],
     'ownerspec': ['AGENTS.md', 'commands/spec.md', 'skills/spec-driven-development/SKILL.md',
                   'references/templates/spec.md', 'references/spec-quality-gates.md',
-                  'references/spec-review-gate.md'],
+                  'references/spec-review-gate.md', 'references/intake-quality-gates.md'],
     # The end of a converged fix round: which stage /review names next.
     'reviewend': ['commands/review.md', 'references/fix-routing.md', 'references/findings.md'],
     # /release's verdict and the order of its commands. Every check that is not
@@ -139,7 +142,7 @@ DECISION_BOUNDARY = {
 
 def stage_files(stage):
     """The harness files, relative to `claude/`, that a case of this stage reads."""
-    return STAGES[stage] + (COMMON_FILES if stage not in ('jira', 'build', 'review') + PROBE_STAGES else [])
+    return STAGES[stage] + (COMMON_FILES if stage not in ('intake', 'build', 'review') + PROBE_STAGES else [])
 
 
 WATCHED = Path(__file__).resolve().parent / 'watched.txt'

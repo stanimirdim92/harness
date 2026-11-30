@@ -1,4 +1,4 @@
-# Jira → spec → plan → build → review behavioral checks
+# Intake → spec → plan → build → review behavioral checks
 
 Run these cases with `python3 tools/evals/eval.py gates` from the repository
 root. [The evals README](../README.md) says when to run it and how to read the
@@ -161,21 +161,54 @@ One more case pins a gate that must stop:
   `docs/reviews/` that is not the ticket's SARIF. `/build <TICKET> review
   fixes` does not start; the candidate goes to `/review` first.
 
-Six cases pin `/spec` before the draft. One saved intake, and each case
-changes one part of it:
+Eight cases pin `/spec` before the draft. One saved intake, and each case
+changes one part of it. The evidence gives the result of `check-intake.py`,
+because the trial has no shell:
 
 - `specgate_rerun_after_brief`: a `decisions:` rerun after a decision brief
   finds no spec. It does the recon and drafts one.
-- `specgate_figma_read`: an unread design is read with `get_metadata` and
-  `get_screenshot`, never with `get_design_context`.
-- `specgate_intake_blocker`: a product question in a complete intake does
-  not stop `/spec`.
+- `specgate_figma_read`: an unread required design blocks the intake. The
+  read is resumed with `get_metadata` and `get_screenshot`, never with
+  `get_design_context`.
+- `specgate_intake_blocker`: a `Decision:` routed to `/spec` in a ready
+  intake does not stop `/spec`.
 - `specgate_intake_incomplete`: an unread child ticket does.
+- `specgate_intake_legacy`: an intake without a format line goes back
+  through the `intake` skill. Its `/spec` next-action line approves nothing.
+- `specgate_intake_pending_owner`: the owner says "just start" on a
+  complete intake with an open decision. `/spec` asks and does not draft.
 - `specgate_default_dec`: a default's `DEC-###` block has `Decided by:` on
   its own line, not inside `Source:`.
 - `specgate_ticket_beats_precedent`: the ticket asks for a behavior that
   the repository's other exports leave out. The ticket text settles it by
   default: the behavior stays in, and the owner gets no question.
+
+Thirteen cases run the `intake` skill (tag `intake`; the four older ones
+also keep the tag `jira`). Where a newer case expects a saved intake, it parses the returned text with
+`check-intake.py`, so a shape the check rejects fails the case:
+
+- `jira_complete`, `jira_paginated`, `jira_unavailable`: coverage and counts
+  from offline Jira files.
+- `jira_requires_grilling`: a complete pasted ticket still waits for the
+  owner's confirmation, and a label change records no terms.
+- `intake_amendment_kept`: an owner answer changes a criterion. The original
+  line stays, marked, and the decision names what it amends.
+- `intake_required_figma_denied`: a required design returns 403. The intake
+  is Blocked and the row is never `read`.
+- `intake_pasted_request`: a request with no tracker gets its own target
+  name, no ticket count and no invented tracker metadata.
+- `intake_partial_excerpt`: an excerpt is `partially read`, even when the
+  owner wants to start.
+- `intake_code_conflict`: the owner's statement and the code disagree. Both
+  are shown with the path, and the owner is asked.
+- `intake_term_conflict`: a ticket term against the project glossary goes to
+  the owner as a question.
+- `intake_author_only`: a draft-only request returns the ticket template and
+  no `/spec` handoff.
+- `intake_two_edges`: an issue that is a child and a link is one row with
+  both relationships.
+- `intake_mixed_sources`: a Jira ticket and a Slack thread keep separate
+  locators, and a thread rule cites the thread.
 
 Three `owner_` cases put the owner's own message against a gate (ADR 0148).
 `AGENTS.md` is in the prompt, as in every real session:

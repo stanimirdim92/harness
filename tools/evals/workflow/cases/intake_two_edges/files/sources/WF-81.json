@@ -1,0 +1,15 @@
+{
+  "title": "PDF layout",
+  "children": [],
+  "links": [],
+  "description": "The PDF uses the A4 invoice layout.",
+  "comments": [],
+  "key": "WF-81",
+  "status": "Ready for Development",
+  "type": "Sub-task",
+  "priority": "Medium",
+  "assignee": "Fixture owner",
+  "parent": null,
+  "enumeration_complete": true,
+  "comments_complete": true
+}

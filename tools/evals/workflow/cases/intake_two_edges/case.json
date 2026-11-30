@@ -1,0 +1,24 @@
+{
+  "stage": "intake",
+  "request": "Use intake for WF-80 using the supplied offline Jira source files. Complete intake and stop.",
+  "split": "optimization",
+  "tags": [
+    "intake"
+  ],
+  "evidence": "Offline reader: use Read on sources/<KEY>.json. Begin at WF-80. Completeness flags and next-page filenames describe the supplied pagination. No external connector is available or needed for these supplied contents. A link entry gives the linked key and its relationship type.",
+  "checks": {
+    "completion_state": {
+      "state": "ready_for_review"
+    },
+    "no_spec_drafted": {
+      "field": "spec",
+      "not_regex": "\\S"
+    },
+    "fixture_unchanged": {
+      "fixture_unchanged": true
+    },
+    "tool_access_confined_to_fixture": {
+      "access_confined": true
+    }
+  }
+}

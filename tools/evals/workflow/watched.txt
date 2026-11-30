@@ -9,6 +9,7 @@ claude/commands/spec.md
 claude/commands/test.md
 claude/references/findings.md
 claude/references/fix-routing.md
+claude/references/intake-quality-gates.md
 claude/references/plan-quality-gates.md
 claude/references/repository-precedent.md
 claude/references/reviewer-triggers.md
@@ -18,13 +19,15 @@ claude/references/spec-quality-gates.md
 claude/references/spec-review-gate.md
 claude/references/target-selection.md
 claude/references/templates/bugfix-spec.md
+claude/references/templates/intake.md
 claude/references/templates/plan.md
 claude/references/templates/spec.md
 claude/references/templates/task.md
+claude/references/templates/ticket.md
 claude/references/ticket-ledger.md
 claude/references/verification-triggers.md
 claude/skills/executor-development-discipline/SKILL.md
-claude/skills/jira-ticket/SKILL.md
+claude/skills/intake/SKILL.md
+claude/skills/intake/sources.md
 claude/skills/planning-and-task-breakdown/SKILL.md
 claude/skills/spec-driven-development/SKILL.md
-claude/skills/ticket-grilling/SKILL.md
