@@ -28,6 +28,8 @@ For external sources, accept original requirement-bearing excerpts and pinned
 design evidence supplied by the caller from successful reads. If necessary
 source or design evidence is inaccessible, name it as Not verified.
 A report that mentions source coverage is not proof of coverage on its own.
+An intake line marked `Amended by OD-n` holds as its `Effective:` text and
+that decision; the original wording is history.
 
 ## Review
 
