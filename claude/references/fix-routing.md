@@ -13,6 +13,14 @@ Use the actual diff and the finding that prompted it. For mixed changes combine 
 | Editorial correction only | Check reference and spec pin directly | Attach evidence |
 | Missing runtime observation on reviewed code | Run named observation on exact candidate | Attach evidence |
 
+## When you offer a choice of routes
+
+Give each route its route line before the owner chooses: the stages it runs
+before `/release`, the `/test` depth, whether the review covers the repair or
+the whole candidate, and each owner decision it still needs. Take them from
+the table above and from [risk tiers](risk-tiers.md). Offer a route only when
+you can state its route line.
+
 ## When code changed
 
 Probe changed authorization, data integrity, migration, retry, concurrency or

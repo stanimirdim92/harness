@@ -356,7 +356,8 @@ The plan checks in §1 still apply; task resume does not.
    reports a fourth or later ticket round, reconcile open findings across all rounds
    with `latest <TICKET> --all --open --blocking`. Show the oldest unresolved blocker,
    including the release consequence of declining it. Continue only on a named fix
-   or changed design the owner selected with those findings visible. Verify that fix
+   or changed design the owner selected with those findings visible. Give each
+   offered fix or design its route line (`../references/fix-routing.md`). Verify that fix
    in a scoped review. An approach label alone never authorizes another cycle.
 2. At the ticket-wide stop, dispatch only the owner-selected repair. Keep the other unresolved findings visible for release. Before that stop, include unresolved release findings from earlier rounds. The scope is every finding still `open` that is BLOCKER or REQUIRED and not
    pre-existing (`baselineState` is not `unchanged`), plus any ADVISORY the user

@@ -53,7 +53,8 @@ commit after the last `reviewedCommit` comes from `/build <TICKET> review
 fixes` or touches only the ticket's SARIF file or open-items ledger: it
 reviews that fix. A ticket-wide count of four or more triggers a decision before dispatch.
 Read `latest <TICKET> --all --open --blocking`. Show remaining release blockers,
-which fixes introduced new failures, and the smallest viable repair. Stop unless
+which fixes introduced new failures, and the smallest viable repair. Give each
+offered fix or design its route line (`../references/fix-routing.md`). Stop unless
 the owner selected a specific fix or changed design against this ticket-wide state.
 Carry that decision from the fix build into its review. Use `--new-approach` on
 the first round of a changed design to label it. The ticket-wide count continues.
