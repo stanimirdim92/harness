@@ -211,6 +211,7 @@ None
                          ('BLOCKER: 1', 'BLOCKER: 0'), ('REQUIRED: 1', 'REQUIRED: 2'),
                          ('- [SR-2] Owner: DEC-007\n', ''),
                          ('- [SR-2] Owner: DEC-007', '- [SR-2] Owner: accepted'),
+                         ('- [SR-2] Owner: DEC-007', '- [SR-2] Owner: TD-007'),
                          ('- [SR-1] Fixed: REQ-002 now names one lock key', '- [SR-1] Fixed:'),
                          ('- [SR-2] Owner: DEC-007', '- [SR-2] Owner: DEC-007\n- [SR-3] Fixed: REQ-001'),
                          ('## Dispositions\n', ''),

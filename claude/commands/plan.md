@@ -82,14 +82,15 @@ other tasks.
 A saved plan that passes the Approval Check and `check-plan.py` is a
 candidate. Apply `../references/plan-review-gate.md` in full to every
 candidate before you request approval. This step is done when the gate's
-receipt check exits 0 on the saved candidate. Until then the plan is not
+receipt check exits 0 on the saved candidate, or exits 3 under the gate's
+§4. Until then the plan is not
 approvable: report the review result and what blocks it.
 
 ## Approval request
 
 Report the plan and task locations, plan status, independent review result,
 remaining blockers, and handoff state. Request approval only for a candidate
-whose receipt check passes.
+whose receipt check exits 0, or exits 3 under the gate's §4.
 
 End the approval request with `Pre-authorizations`: list foreseeable stops
 (schema, external access, or task-specific conditions) and recommend a default
@@ -98,7 +99,8 @@ answer changes the plan materially.
 
 Only explicit human approval authorizes the skill’s Output and Handoff.
 Run the receipt check again first; a stale or absent receipt returns to the
-review gate. Then
+review gate. After the second review, the gate's §4 step 6 makes the receipt
+pass. Then
 record approved status, owner, time, Ready for /build, and a `TD-###` for each
 answer. Commit the plan, its review receipt, its linked plan-stage recon and any local todo together
 with `Refs: <TICKET>`. Recommend `/clear` before `/build`; end the planning stage.

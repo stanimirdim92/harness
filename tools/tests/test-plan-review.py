@@ -3,7 +3,7 @@
 
 The receipt grammar is shared with the spec receipt and tested in
 test-spec-review.py. These cases cover what differs: the plan headings, the
-PLAN finding ids and a candidate of two files.
+PLAN finding ids, the TD decision ids and a candidate of two files.
 """
 import importlib.util
 from pathlib import Path
@@ -70,14 +70,37 @@ None
     def test_exact_candidate_passes(self):
         self.assertEqual(self.verify(), [])
 
-    def test_owner_cannot_close_a_plan_review(self):
-        """The two-review cap and the owner's acceptance belong to the spec gate only."""
-        failed = self.good.replace('Result: PASS', 'Result: FAIL').replace('REQUIRED: 0', 'REQUIRED: 1').replace(
-            'Not verified: None\n', 'Not verified: None\nReviews: 2\nAccepted by: owner, 2026-01-05\n', 1).replace(
-            '### Findings\nNone', '### Findings\n- [PLAN-1] REQUIRED T001: no verification command').replace(
-            '\n## Reviewed inputs', '\n## Dispositions\n- [PLAN-1] Fixed: T001 names the command\n\n## Reviewed inputs')
-        self.receipt.write_text(failed)
+    def second_fail(self, accepted=True):
+        """The plan changed after a second FAIL; the dispositions name a fix and a TD."""
+        header = 'Not verified: None\nReviews: 2\n' + ('Accepted by: owner, 2026-01-05\n' if accepted else '')
+        return self.good.replace('Result: PASS', 'Result: FAIL').replace('REQUIRED: 0', 'REQUIRED: 2').replace(
+            'Not verified: None\n', header, 1).replace(
+            '### Findings\nNone', '### Findings\n- [PLAN-1] REQUIRED T001: no verification command\n'
+            '- [PLAN-2] REQUIRED T001: a stop without a default').replace(
+            '\n## Reviewed inputs', '\n## Dispositions\n- [PLAN-1] Fixed: T001 names the command\n'
+            '- [PLAN-2] Owner: TD-004\n\n## Reviewed inputs')
+
+    def test_owner_closes_a_second_fail(self):
+        self.receipt.write_text(self.second_fail())
+        self.assertEqual(self.verify(), [])
+
+    def test_second_fail_is_pending_until_the_owner_accepts(self):
+        self.receipt.write_text(self.second_fail(accepted=False))
+        result = subprocess.run(['python3', str(CHECKER), 'check', str(self.plan), '--todo', str(self.todo),
+                                 str(self.receipt)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 3)
+        self.assertIn('PLAN REVIEW RECEIPT PENDING', result.stdout)
+
+    def test_a_plan_disposition_names_a_td_not_a_spec_decision(self):
+        self.receipt.write_text(self.second_fail().replace('Owner: TD-004', 'Owner: DEC-004'))
         self.assertTrue(self.verify())
+
+    def test_pass_receipt_carries_the_review_number(self):
+        for number, passes in [('1', True), ('2', True), ('3', False)]:
+            with self.subTest(number=number):
+                self.receipt.write_text(self.good.replace(
+                    'Not verified: None\n', f'Not verified: None\nReviews: {number}\n', 1))
+                self.assertEqual(self.verify() == [], passes)
 
     def test_changed_plan_fails(self):
         self.plan.write_text(self.plan.read_text() + '- [ ] T002 added\n')

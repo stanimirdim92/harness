@@ -7,9 +7,18 @@ evaluated, whatever the ticket's size.
 
 ## 1. Candidate
 
-A candidate is a saved draft with no `OPEN QUESTION` block that has passed
-intake, owner decisions, any capability-map review, recon, the Approval Check
-and the shape check. Finish that work before the review.
+A candidate is a saved draft that has passed intake, owner decisions, any
+capability-map review, recon, the shape check and the Approval Check. Finish
+that work before the review. An `OPEN QUESTION` block with a recommended
+option does not hold the review back.
+
+Review such a draft at once. Tell the reviewer in the packet to read each
+block as decided by its recommended option. These come before the review, so
+wait for the owner:
+
+- a decision brief;
+- a block with no recommended option;
+- a question that waits for a prototype or a measurement.
 
 Resolve the spec's actual path first; a project may override the default.
 The receipt sits beside that file. For `<name>-SPEC.md` it is
@@ -57,6 +66,9 @@ Act on the result:
   rerun the Approval Check and the shape check. After the first review,
   dispatch the second review of the revised candidate. After the second,
   follow §4.
+- **Open questions remain** after the first review, PASS or FAIL: ask them
+  and the review's questions as one list (`/spec` §Report). Record the
+  answers, then dispatch the second review.
 - **BLOCKED**: report the missing evidence, the unavailable agent or the
   incomplete review. Recover it and dispatch again.
 
@@ -64,6 +76,11 @@ A spec gets two reviews. A review counts when it returns PASS or FAIL;
 BLOCKED does not count. The count runs from the spec's first candidate to the
 owner's approval, and an owner answer between the reviews does not reset it.
 A behavioral revision of an approved spec starts a new count.
+
+A review under recommended options counts. It does not count when the
+owner's answer to a `Risk: High` question differs from the recommended
+option, by another choice or by an addition that changes behavior. An
+addition that only confirms or postpones keeps the count.
 
 The receipt holds the count as `Reviews: 1` or `Reviews: 2` (§3). Read it
 before you dispatch, also after `/clear` or a rerun with decisions. A receipt

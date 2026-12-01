@@ -23,7 +23,8 @@ flowchart TD
   C --> K{check-plan.py}
   K -->|FAIL or file warning| D
   K -->|clean| V[Fresh plan-reviewer]
-  V -->|FAIL: correct the plan| D
+  V -->|first FAIL: correct the plan| D
+  V -->|second FAIL: correct, list a disposition per finding| A
   V -->|BLOCKED| B[Report the blocker; no approval request]
   V -->|PASS| E[Receipt bound to the plan and todo bytes and HEAD]
   E --> A[Approval request with Pre-authorizations]
@@ -44,7 +45,7 @@ files.
 | The order of the run, spec conflicts, the check command, Pre-authorizations, approval and commit | [commands/plan.md](../../claude/commands/plan.md) |
 | The method: task slicing, dependencies, workstreams, checkpoints, spikes, Approval Check | [planning-and-task-breakdown/SKILL.md](../../claude/skills/planning-and-task-breakdown/SKILL.md) |
 | Plan approval state, id rules, the approval checks, bounded spikes | [plan-quality-gates.md](../../claude/references/plan-quality-gates.md) |
-| The independent review, its receipt and its three-review stop | [plan-review-gate.md](../../claude/references/plan-review-gate.md) |
+| The independent review, its receipt and its two-review limit | [plan-review-gate.md](../../claude/references/plan-review-gate.md) |
 | The reviewer's checks and report shape | [agents/plan-reviewer.md](../../claude/agents/plan-reviewer.md) |
 | The receipt check | [check-plan-review.py](../../claude/skills/planning-and-task-breakdown/scripts/check-plan-review.py), shared grammar in [review_receipt.py](../../claude/references/review_receipt.py) |
 | The pin on the spec commit | [spec-pin.md](../../claude/references/spec-pin.md) |
@@ -136,9 +137,12 @@ complete. Those go to the independent review.
 - It walks the tasks in order, checks each claim about existing code, reruns
   the change-surface searches, maps scenarios to acceptance criteria and
   tests each verification step. It refutes a finding before it reports it.
-- BLOCKER and REQUIRED findings block approval. Only a fresh reviewer PASS
-  closes one. After three reviews of one revision without a PASS, the run
-  stops and shows the owner the open findings.
+- BLOCKER and REQUIRED findings block approval. A plan gets two reviews. The
+  second review's PASS closes the findings of the first.
+- No third review runs. After a second FAIL the run corrects the findings and
+  lists one disposition for each. The owner's approval closes them, and the
+  receipt records `Accepted by: owner`. A change after a second PASS goes the
+  same way.
 - The receipt sits beside the plan as `<TICKET>-plan-review.md`. It keeps the
   pre-approval fingerprint, so it does not pass on the approved plan. That is
   expected.

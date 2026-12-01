@@ -170,7 +170,9 @@ that explanation here, just the index.
 | [0160](0160-compaction-window-500k.md) | Compaction window raised to 500k, reversing 0129 | Accepted |
 | [0161](0161-spec-gate-uses-iso-25010-characteristics.md) | The spec gate checks the ISO/IEC 25010:2023 quality characteristics | Accepted |
 | [0162](0162-generated-standards-registry.md) | The standards registry is generated, and each level comes from the files | Accepted |
-| [0163](0163-spec-gate-two-reviews-owner-closes.md) | The spec gate runs two reviews, and the owner closes the second | Accepted |
+| [0163](0163-spec-gate-two-reviews-owner-closes.md) | The spec gate runs two reviews, and the owner closes the second | Partially superseded by [0164](0164-plan-gate-two-reviews-owner-closes.md) (the plan gate takes the same rule) |
+| [0164](0164-plan-gate-two-reviews-owner-closes.md) | The plan gate runs two reviews, and the owner closes the second | Accepted |
+| [0165](0165-spec-review-runs-before-the-owner-answers.md) | The first spec review runs before the owner answers the open questions | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

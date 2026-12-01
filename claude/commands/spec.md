@@ -103,8 +103,9 @@ the ones that are slips. Report the result.
 
 ### Independent specification review
 
-A draft with no `OPEN QUESTION` block that passes the Approval Check and the
-shape check is a candidate. Apply `../references/spec-review-gate.md` in full
+A draft that passes the shape check and the Approval Check is a candidate.
+Open questions with a recommended option do not hold the review back (gate
+§1). Apply `../references/spec-review-gate.md` in full
 to every candidate before you request approval. This step is done when the
 gate's receipt check exits 0 on the saved candidate, or exits 3 under the
 gate's §4. Until then the draft is not approvable: report the review result
@@ -115,7 +116,8 @@ and what blocks it.
 Report the spec's path, status, independent review result and remaining
 blockers. Request approval only for a candidate whose receipt check exits 0,
 or exits 3 under the gate's §4.
-When `OPEN QUESTION` blocks remain, number them Q1, Q2, … in spec order and end the report with one
+When `OPEN QUESTION` blocks remain, run the review first (gate §1). Then
+number the draft's questions and the review's questions as one list, Q1, Q2, …, in spec order and end the report with one
 line the user can fill in and send back:
 `/spec <TICKET> decisions: Q1=…, Q2=…`. A rerun with that line revises the
 same spec in place with those decisions; focus recon on the affected paths. After a

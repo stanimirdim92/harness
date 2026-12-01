@@ -22,7 +22,7 @@ fingerprint = review_receipt.fingerprint
 
 def verify(spec: Path, receipt: Path) -> list[str]:
     return review_receipt.verify([spec], receipt, '# Specification review receipt',
-                                 '## Independent specification review', 'SR', owner_closes=True)
+                                 '## Independent specification review', 'SR', 'DEC')
 
 
 if __name__ == '__main__':

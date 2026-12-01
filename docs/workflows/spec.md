@@ -17,11 +17,12 @@ flowchart TD
   K -->|exit 0| Q[Ask each Decision that waits for a person]
   Q --> R[repo-recon]
   R --> D[Draft or revise the specification]
-  D --> O{OPEN QUESTION left?}
+  D --> C[check-spec.py and Approval Check]
+  C --> O{Question without a recommended option?}
   O -->|yes| W[Report Q1, Q2 …; wait for the owner's decisions]
   W --> D
-  O -->|no| C[Approval Check and check-spec.py]
-  C --> V[Fresh spec-reviewer]
+  O -->|no| V[Fresh spec-reviewer; open questions read as recommended]
+  V -->|questions remain: one list with the review's questions| W
   V -->|first FAIL: fix, or owner decision| D
   V -->|second FAIL: fix, list a disposition per finding| H
   V -->|BLOCKED| B[Report the blocker; no approval request]
@@ -110,6 +111,9 @@ python3 claude/skills/spec-driven-development/scripts/check-spec-review.py check
 - The reviewer gets the candidate, the intake, the source text, the owner's
   decisions, the recon reports and the design evidence. It does not get the
   author's reasoning or an earlier review.
+- The first review does not wait for open questions that have a recommended
+  option. The reviewer reads each as decided that way, and the owner gets the
+  draft's questions and the review's questions in one list.
 - BLOCKER and REQUIRED findings block approval.
 - A spec gets two reviews. The second review's PASS closes the findings of
   the first.

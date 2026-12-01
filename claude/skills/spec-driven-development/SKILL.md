@@ -214,7 +214,7 @@ Before presenting a spec for human approval:
 - claimed reuse matches the implementation and accepted user decisions under
   `../../references/repository-precedent.md` §1, including scenario wording;
 - no sections contradict each other;
-- no `OPEN QUESTION` remains; and
+- no `OPEN QUESTION` remains before the approval request; and
 - applicable checks in `../../references/spec-quality-gates.md` §1 and §4–5
   pass.
 

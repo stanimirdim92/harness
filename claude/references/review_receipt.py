@@ -6,9 +6,8 @@ coverage, nothing unverified) and the reviewed inputs. This mechanical check
 cannot authenticate a model invocation, evaluate findings, or establish
 freshness of the other inputs. The command owns those checks.
 
-A gate that caps its reviews at two (`owner_closes`) numbers them in the header
-(`Reviews: 1` or `Reviews: 2`). It also takes a spec changed after the second
-review: `## Dispositions` gives one line per BLOCKER and REQUIRED finding and
+A gate that caps its reviews at two numbers them in the header (`Reviews: 1`
+or `Reviews: 2`). It also takes a candidate changed after the second review: `## Dispositions` gives one line per BLOCKER and REQUIRED finding and
 one per other change. That receipt is PENDING until the header also carries
 `Accepted by: owner, <date>`.
 """
@@ -22,7 +21,7 @@ import sys
 INPUTS = '## Reviewed inputs'
 NONE = re.compile(r'None\.?')
 DISPOSITIONS = '## Dispositions'
-PENDING = 'owner decision needed: the spec changed after the second review and the owner has not accepted the dispositions'
+PENDING = 'owner decision needed: the candidate changed after the second review and the owner has not accepted the dispositions'
 
 
 def fingerprint(*files: Path) -> str:
@@ -34,8 +33,8 @@ def fingerprint(*files: Path) -> str:
     return 'sha256:' + digest + '@git:' + head.decode('ascii')
 
 
-def verify_owner_close(files, fields, body, report_heading: str, prefix: str) -> list[str]:
-    """A spec changed after its second review. Returns [PENDING] when only the owner's acceptance is missing."""
+def verify_owner_close(files, fields, body, report_heading: str, prefix: str, decision: str) -> list[str]:
+    """A candidate changed after its second review. Returns [PENDING] when only the owner's acceptance is missing."""
     expected = {'Candidate': fingerprint(*files), 'Reviews': '2'}
     errors = [f'{key}: expected {value}, got {fields.get(key)!r}'
               for key, value in expected.items() if fields.get(key) != value]
@@ -73,16 +72,17 @@ def verify_owner_close(files, fields, body, report_heading: str, prefix: str) ->
         errors.append('reviewer report has no coverage')
     if (fields.get('Not verified') == 'None') != bool(NONE.fullmatch(not_verified)):
         errors.append('Not verified: the header says None only when the report does')
-    disposed = re.findall(rf'^- \[{prefix}-(\d+)\] (?:Fixed: \S|Owner: DEC-\d)', dispositions, re.M)
+    disposed = re.findall(rf'^- \[{prefix}-(\d+)\] (?:Fixed: \S|Owner: {decision}-\d)', dispositions, re.M)
     if sorted(disposed) != sorted(blocking):
-        errors.append('dispositions must give one `Fixed:` or `Owner: DEC-n` line for each BLOCKER and REQUIRED finding')
+        errors.append(f'dispositions must give one `Fixed:` or `Owner: {decision}-n` line for each BLOCKER and REQUIRED finding')
     if not blocking and not re.search(r'^- Changed: \S', dispositions, re.M):
         errors.append('dispositions after a PASS must give a `Changed:` line for each change')
     return errors or ([] if accepted else [PENDING])
 
 
 def verify(files, receipt: Path, title: str, report_heading: str, prefix: str,
-           owner_closes: bool = False) -> list[str]:
+           decision: str) -> list[str]:
+    """`decision` is the id prefix of the owner decisions a disposition may name."""
     text = receipt.read_text(encoding='utf-8')
     # Only the header, never the quoted report, may supply the receipt fields.
     blocks = re.split(r'\n[ \t]*\n', text.strip(), maxsplit=2)
@@ -94,9 +94,9 @@ def verify(files, receipt: Path, title: str, report_heading: str, prefix: str,
         if not sep or key in fields:
             return ['malformed or duplicate receipt field']
         fields[key] = value
-    if owner_closes and 'Reviews' in fields:
+    if 'Reviews' in fields:
         if fields['Reviews'] == '2' and re.search(rf'^{DISPOSITIONS}$', blocks[2], re.M):
-            return verify_owner_close(files, fields, blocks[2], report_heading, prefix)
+            return verify_owner_close(files, fields, blocks[2], report_heading, prefix, decision)
         if fields.pop('Reviews') not in ('1', '2'):
             return ['Reviews: expected 1 or 2']
     expected = {'Candidate': fingerprint(*files), 'Result': 'PASS', 'BLOCKER': '0',
