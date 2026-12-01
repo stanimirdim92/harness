@@ -4,7 +4,7 @@ Grouped by what you do with them. Paths below are from the repository root. Each
 
 | Folder | What it is | When you use it |
 | --- | --- | --- |
-| `setup/` | `link_dotfiles.sh` — links `claude` and `codex` into `$HOME` | Once per machine, and after adding a synced file |
+| `setup/` | `link_dotfiles.sh` — links `claude` and `codex` into `$HOME` | Once per machine, and after adding a synced file; `scan-clone.py` once per unfamiliar clone |
 | `laravel/` | `sync.py` — mirrors the Leadbuster quality setup into `../laravel/` | After a quality change in Leadbuster, or when a session warns |
 | `run/` | Tools you use during ticket work | When you need them |
 | `checks/` | Validators that read the harness files and fail on drift | CI runs them; run one after editing what it guards |
