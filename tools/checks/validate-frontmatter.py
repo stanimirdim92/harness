@@ -50,7 +50,7 @@ SONNET = 'claude-sonnet-5-5'
 SESSION_MODELS = (OPUS, 'fable')
 
 REVIEWERS = {'code-reviewer', 'blind-reviewer', 'security-auditor',
-             'distributed-systems-reviewer', 'spec-reviewer'}
+             'distributed-systems-reviewer', 'spec-reviewer', 'plan-reviewer'}
 SONNET_PERSONAS = {'repo-recon', 'executor', 'test-engineer', 'figma-executor', 'figma-test-engineer'}
 
 # A subagent has no tool search, so every MCP tool its `tools:` grants loads in

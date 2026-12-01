@@ -137,6 +137,7 @@ jobs:
         run: |
           python3 tools/tests/test-check-spec.py
           python3 tools/tests/test-spec-review.py
+          python3 tools/tests/test-plan-review.py
           python3 tools/tests/test-check-plan.py
           python3 tools/tests/test-check-ledger.py
 

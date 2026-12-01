@@ -219,6 +219,8 @@ model() { # subagent_type, model ("" = none), expected
 }
 model spec-reviewer ""       allow
 model spec-reviewer sonnet   deny
+model plan-reviewer ""       allow
+model plan-reviewer sonnet   deny
 model code-reviewer ""       allow   # no override: the pin applies
 model code-reviewer sonnet   deny    # downgrade from opus
 model code-reviewer opus     deny    # same tier would drop the [1m] pin

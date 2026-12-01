@@ -37,7 +37,6 @@ class ContractsDoc(unittest.TestCase):
         words = {6: 'Six', 7: 'Seven', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen', 16: 'Sixteen'}
         hooks = len(list((CLAUDE / 'hooks').glob('*.sh')))
         self.assertIn(f'{words[hooks]} files live in `../hooks/`', DOC)
-        self.assertIn(f'{words[len(list((CLAUDE / "agents").glob("*.md")))]} personas live in', DOC)
         self.assertIn(f'{words[len(list((CLAUDE / "commands").glob("*.md")))]} commands live in', DOC)
 
     def test_findings_reference_is_the_one_definition(self):

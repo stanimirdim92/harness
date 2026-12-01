@@ -20,6 +20,8 @@ readable by a later session or a downstream gate.
 | `Needs replan` | Approved once, then materially changed — or its spec pin went stale behaviorally | whichever stage made or discovered the change |
 | `Superseded` | Replaced by a later plan for the same work | the superseding plan's `/plan` run |
 
+- Every approval request passes the independent review in
+  `plan-review-gate.md` first.
 - `/plan` never sets `Approved` on its own judgment, and a passing approval check
   is not approval. Record `Approved by` as the human identified themselves and
   `Approved at` as the date; never invent a name.

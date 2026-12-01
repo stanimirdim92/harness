@@ -191,7 +191,7 @@ reasons; nothing is reimplemented or restated in Python.
 
 ## 3. Claude agent report contracts
 
-Ten personas live in `../../claude/agents/`. Each is invoked with a bounded
+Personas live in `../../claude/agents/`. Each is invoked with a bounded
 task packet and returns one report in a fixed shape; each persona's
 `description` and the command files name who dispatches it and when.
 
@@ -207,6 +207,7 @@ task packet and returns one report in a fixed shape; each persona's
 | `security-auditor` | `SEC-N` findings list | `SEC-N` |
 | `distributed-systems-reviewer` | `DIST-N` findings list | `DIST-N` |
 | `spec-reviewer` | `## Independent specification review` template, `PASS`\|`FAIL`\|`BLOCKED` | `SR-N` |
+| `plan-reviewer` | `## Independent plan review` template, `PASS`\|`FAIL`\|`BLOCKED` | `PLAN-N` |
 
 ### `repo-recon`
 
@@ -303,6 +304,14 @@ severities are defined in that file for a specification, not in `findings.md`.
 `/spec` saves a PASS report unchanged in the review receipt, and
 `check-spec-review.py` reads it there (`spec-review-gate.md` §3).
 
+### `plan-reviewer`
+
+The `## Independent plan review` template in `../agents/plan-reviewer.md`
+§Findings and result: the same header and sections as `spec-reviewer`, with
+`PLAN-N` findings. Its severities are defined in that file for a plan.
+`/plan` saves a PASS report unchanged in the review receipt, and
+`check-plan-review.py` reads it there (`plan-review-gate.md` §3).
+
 ### Shared conventions
 
 Confidence (`high`/`medium`/`low`) travels separately from the disposition — a
@@ -352,6 +361,7 @@ Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.
 | `security-auditor` | `security-auditor` | — | read-only |
 | `distributed-systems-reviewer` | `distributed-systems-reviewer` | — | read-only |
 | `spec-reviewer` | `spec-reviewer` | `gpt-6-astra` (high) | read-only |
+| `plan-reviewer` | `plan-reviewer` | `gpt-6-astra` (high) | read-only |
 
 `[agents] enabled = false` on every role (no further dispatch), and every role
 wires `[[hooks.PreToolUse]]` to `policy.py <role-name>` (§2) as its enforcement

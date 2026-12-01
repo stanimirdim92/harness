@@ -61,6 +61,7 @@ runtime's dispatch tool supports it:
 | test-engineer | test-engineer | gpt-5.6-terra / xhigh |
 | repo-recon | repo-recon | gpt-5.6-terra / xhigh |
 | spec-reviewer | spec-reviewer | gpt-6-astra / high |
+| plan-reviewer | plan-reviewer | gpt-6-astra / high |
 | code-reviewer | code-reviewer | gpt-6-astra / high |
 | blind-reviewer | blind-reviewer | gpt-6-astra / high |
 | security-auditor | security-auditor | gpt-6-astra / high |

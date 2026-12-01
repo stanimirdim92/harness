@@ -171,7 +171,8 @@ Before presenting the plan for human review, confirm:
 - the applicable checks in `../../references/plan-quality-gates.md` §4 pass.
 
 Fix plan-level failures and rerun the check. Return behavioral conflicts to
-`/spec`. Passing this check does not grant approval.
+`/spec`. Passing this check does not grant approval. The independent review
+in `../../references/plan-review-gate.md` follows it.
 
 ## Capability map
 

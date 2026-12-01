@@ -22,14 +22,20 @@ flowchart TD
   D --> C[Approval Check]
   C --> K{check-plan.py}
   K -->|FAIL or file warning| D
-  K -->|clean| A[Approval request with Pre-authorizations]
+  K -->|clean| V[Fresh plan-reviewer]
+  V -->|FAIL: correct the plan| D
+  V -->|BLOCKED| B[Report the blocker; no approval request]
+  V -->|PASS| E[Receipt bound to the plan and todo bytes and HEAD]
+  E --> A[Approval request with Pre-authorizations]
   A --> H[Owner approves the plan]
-  H --> M[Record approval and each answer as TD, commit]
+  H -->|receipt stale or absent| V
+  H -->|valid| M[Record approval and each answer as TD, commit]
   M --> N["/clear, then /build"]
 ```
 
-The main session runs `/plan` and dispatches `repo-recon`. Planning reads the
-repository and writes only plan and task files.
+The main session runs `/plan` and dispatches `repo-recon` and
+`plan-reviewer`. Planning reads the repository and writes only plan and task
+files.
 
 ## Who owns which rule
 
@@ -38,13 +44,16 @@ repository and writes only plan and task files.
 | The order of the run, spec conflicts, the check command, Pre-authorizations, approval and commit | [commands/plan.md](../../claude/commands/plan.md) |
 | The method: task slicing, dependencies, workstreams, checkpoints, spikes, Approval Check | [planning-and-task-breakdown/SKILL.md](../../claude/skills/planning-and-task-breakdown/SKILL.md) |
 | Plan approval state, id rules, the approval checks, bounded spikes | [plan-quality-gates.md](../../claude/references/plan-quality-gates.md) |
+| The independent review, its receipt and its three-review stop | [plan-review-gate.md](../../claude/references/plan-review-gate.md) |
+| The reviewer's checks and report shape | [agents/plan-reviewer.md](../../claude/agents/plan-reviewer.md) |
+| The receipt check | [check-plan-review.py](../../claude/skills/planning-and-task-breakdown/scripts/check-plan-review.py), shared grammar in [review_receipt.py](../../claude/references/review_receipt.py) |
 | The pin on the spec commit | [spec-pin.md](../../claude/references/spec-pin.md) |
 | Recon scope and how reuse claims are proved | [repository-precedent.md](../../claude/references/repository-precedent.md) |
 | The plan shape | [templates/plan.md](../../claude/references/templates/plan.md) |
 | The task packet shape | [templates/task.md](../../claude/references/templates/task.md) |
 | The mechanical check | [check-plan.py](../../claude/skills/planning-and-task-breakdown/scripts/check-plan.py) |
 | Open items and the commit of the ticket's documents | [ticket-ledger.md](../../claude/references/ticket-ledger.md) |
-| Codex entry point | [codex/skills/plan/SKILL.md](../../codex/skills/plan/SKILL.md) |
+| Codex entry point and reviewer role | [codex/skills/plan/SKILL.md](../../codex/skills/plan/SKILL.md), [plan-reviewer.toml](../../codex/agents/plan-reviewer.toml) |
 
 ## What the plan holds
 
@@ -113,7 +122,33 @@ path, such as a method name.
 
 What it cannot verify: that the order leaves the system working after each
 task, that a claim about existing code is true, or that the change surface is
-complete. Those stay with the Approval Check, the owner and `/build`.
+complete. Those go to the independent review.
+
+## The review contract
+
+- The reviewer gets the plan, the todo, the pinned spec, the recon reports
+  and the checkout. It does not get the author's reasoning or an earlier
+  review.
+- It walks the tasks in order, checks each claim about existing code, reruns
+  the change-surface searches, maps scenarios to acceptance criteria and
+  tests each verification step. It refutes a finding before it reports it.
+- BLOCKER and REQUIRED findings block approval. Only a fresh reviewer PASS
+  closes one. After three reviews of one revision without a PASS, the run
+  stops and shows the owner the open findings.
+- The receipt sits beside the plan as `<TICKET>-plan-review.md`. It keeps the
+  pre-approval fingerprint, so it does not pass on the approved plan. That is
+  expected.
+- Every approval request passes the review: a new plan, and a plan that
+  returns from `Needs replan`. An editorial edit and a re-pin request no
+  approval.
+
+## Changes after approval
+
+| Change | Path |
+| --- | --- |
+| Editorial edit to the spec | Re-pin and proceed ([spec-pin.md](../../claude/references/spec-pin.md)) |
+| Any other behavior change | Spec `Needs reapproval`, plan `Needs replan`, both review gates |
+| Material plan edit with no behavior change | `Needs replan`, the plan review, a new approval |
 
 ## Stops
 
@@ -128,11 +163,15 @@ complete. Those stay with the Approval Check, the owner and `/build`.
 
 ## Limits
 
-- No independent reader reviews a plan. The author runs the Approval Check,
-  the script checks the links, and the owner approves. `/spec` has an
-  independent review; `/plan` does not.
-- A material edit to an approved plan sets `Needs replan`. The owner approves
-  again.
+- The reviewer reads and runs nothing. A claim that only a run can settle
+  needs a task verification or a spike.
+- The receipt check validates the candidate identity and the report shape. It
+  cannot show that a reviewer ran. The script reads a verdict that a model
+  wrote; the owner's approval carries the authority.
+- `/build` does not require a receipt. A plan approved before the gate stays
+  approved until its next approval request.
+- One review on a real plan with a known defect returned FAIL and found the
+  defect. No run has shown how often the reviewer fails a sound plan.
 
 ## Verification
 
@@ -140,6 +179,7 @@ Deterministic, free:
 
 ```bash
 python3 tools/tests/test-check-plan.py
+python3 tools/tests/test-plan-review.py
 ```
 
 Live gate cases, paid. State the cost and get the owner's approval first.

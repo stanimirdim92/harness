@@ -103,6 +103,12 @@ class SpecAgentCases(unittest.TestCase):
         self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', 'Agent(repo-recon), Read, Grep')))
         self.assertTrue(vf.check_agent('spec-reviewer', reviewer.replace('Read, Grep', 'Write, Read, Grep')))
 
+    def test_plan_reviewer_is_read_only(self):
+        directory = Path(__file__).resolve().parents[2] / 'claude' / 'agents'
+        reviewer = (directory / 'plan-reviewer.md').read_text()
+        self.assertEqual(vf.check_agent('plan-reviewer', reviewer), [])
+        self.assertTrue(vf.check_agent('plan-reviewer', reviewer.replace('Read, Grep', 'Bash, Read, Grep')))
+
     def test_scoped_mutating_grant_is_still_mutating(self):
         directory = Path(__file__).resolve().parents[2] / 'claude' / 'agents'
         reviewer = (directory / 'spec-reviewer.md').read_text()

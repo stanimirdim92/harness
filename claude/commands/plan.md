@@ -73,15 +73,30 @@ naming a requirement the spec lacks, a dependency on an undefined id, a
 dependency cycle, or a
 packet missing Status, Requirements, Acceptance criteria or Verification.
 Resolve each file warning: correct the path, mark the file `(new)`, or add the
-missing dependency. Report their locations,
-plan status, remaining blockers, and handoff state.
+missing dependency.
+
+## Independent plan review
+
+A saved plan that passes the Approval Check and `check-plan.py` is a
+candidate. Apply `../references/plan-review-gate.md` in full to every
+candidate before you request approval. This step is done when the gate's
+receipt check exits 0 on the saved candidate. Until then the plan is not
+approvable: report the review result and what blocks it.
+
+## Approval request
+
+Report the plan and task locations, plan status, independent review result,
+remaining blockers, and handoff state. Request approval only for a candidate
+whose receipt check passes.
 
 End the approval request with `Pre-authorizations`: list foreseeable stops
 (schema, external access, or task-specific conditions) and recommend a default
 for each. Unanswered stops still apply. Apply §Changes and Reapproval if an
 answer changes the plan materially.
 
-Only explicit human approval authorizes the skill’s Output and Handoff:
+Only explicit human approval authorizes the skill’s Output and Handoff.
+Run the receipt check again first; a stale or absent receipt returns to the
+review gate. Then
 record approved status, owner, time, Ready for /build, and a `TD-###` for each
-answer. Commit the plan, its linked plan-stage recon and any local todo together
+answer. Commit the plan, its review receipt, its linked plan-stage recon and any local todo together
 with `Refs: <TICKET>`. Recommend `/clear` before `/build`; end the planning stage.
