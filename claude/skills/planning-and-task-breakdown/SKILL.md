@@ -109,6 +109,9 @@ answer is an open question for the owner, not a gap to leave (ADR 0134).
 - Every task uses stable `T###` ids and carries its requirements, acceptance
   criteria, verification, dependencies, workstream, material context pointers,
   likely areas, and estimated scope.
+- A task that builds a surface whose requirement cites a design carries that
+  design locator in its `Design:` pointer, copied from the spec. `/build`
+  gives the Figma tools only to a task with a Figma `Design:` pointer.
 - Carry each invariant transition into every task that can establish, transfer,
   violate, or release it, including the enforcing layer from the spec.
 - Order real prerequisites before dependent behavior. A call relationship or

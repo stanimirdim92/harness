@@ -84,8 +84,8 @@ Use **one executor per workstream, not one per task**.
 - among dependency-ready tasks, dispatch those with no checkpoint dependency
   before checkpoint-gated ones.
 
-Select `figma-executor` for tasks linked to a Figma design, including resumed
-tasks; use `executor` for the others.
+Select `figma-executor` for a task whose `Design:` pointer names a Figma
+locator, including resumed tasks; use `executor` for the others.
 
 ### Checkout and infrastructure readiness
 
@@ -216,7 +216,7 @@ Typical examples:
 - auth, permissions, secrets, or sensitive trust boundary ->
   `security-and-hardening`.
 
-- a task whose spec or task packet links a Figma design ->
+- a task whose `Design:` pointer names a Figma locator ->
   `figma-design-to-code` (needs the Figma MCP server and the skill fetched by
   `tools/setup/fetch-figma-skill.sh`; when either is missing, the
   executor reports the blocker instead of building from memory of the design);

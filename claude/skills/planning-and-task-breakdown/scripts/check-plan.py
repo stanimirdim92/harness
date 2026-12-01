@@ -29,6 +29,9 @@ cannot score it), a Files path written as shorthand that drops the first
 path's root (`Http/Requests/` after `Modules/.../Api/`), a packet whose
 Requirements line names other ids than its index line, and a Pending task that
 uses a file another task marks `(new)` without depending on that task. With
+--spec and --todo: a requirement that cites Figma while no task
+for it carries a Figma `Design:` pointer and one of them has no `Design:` line
+at all, so /build would dispatch it without the Figma tools. With
 --root: a file a Pending task names that is not on disk and that no task
 creates, and a file marked `(new)` that already exists.
 
@@ -47,6 +50,7 @@ CHECKPOINT = re.compile(r'^#{2,4}\s*(CP-\d{3})\b', re.M)
 REQ_HEADING = re.compile(r'^### Requirement: (REQ-\d{3}) — (.*)$')
 IDS = re.compile(r'\b(REQ-\d{3}|TD-\d{3})\b')
 PACKET = re.compile(r'^##\s*(T\d{3})\s*:', re.M)
+DESIGN = re.compile(r'^[ \t]*-[ \t]*\**Design:\**[ \t]*`?(Figma\b)?', re.M)
 FIELDS = ('**Status:**', '**Requirements:**', '**Acceptance criteria:**', '**Verification:**')
 
 
@@ -64,6 +68,20 @@ def spec_requirements(text):
             near = ' '.join([m.group(2)] + lines[i + 1:i + 3]).lower()
             reqs[m.group(1)] = 'withdrawn' in near
     return reqs
+
+
+def design_requirements(text):
+    """REQ ids whose requirement, from its heading to the next `##` or `###` heading, cites Figma."""
+    cited, rid = set(), None
+    for line in text.splitlines():
+        m = REQ_HEADING.match(line)
+        if m:
+            rid = m.group(1)
+        elif re.match(r'#{1,3} ', line):
+            rid = None
+        elif rid and re.search(r'\bfigma\b', line, re.I):
+            cited.add(rid)
+    return cited
 
 
 def shorthand_paths(body):
@@ -242,6 +260,18 @@ def check(plan, spec=None, todos=(), root=None):
                 if named and named != tasks[tid]['ids']:
                     warn.append((label, line, f'{tid}: packet names {", ".join(sorted(named))}; the index names '
                                               f'{", ".join(sorted(tasks[tid]["ids"]))}'))
+
+        if spec is not None:
+            # '' = no Design line, 'Figma' = a Figma pointer, None = another value such as "None".
+            design = {}
+            for tid, (_, _, body) in packets.items():
+                found = DESIGN.findall(body)
+                design[tid] = 'Figma' if 'Figma' in found else None if found else ''
+            for rid in sorted(design_requirements(spec) & planned):
+                stated = [design[tid] for tid in design if tid in tasks and rid in tasks[tid]['ids']]
+                if 'Figma' not in stated and '' in stated:
+                    warn.append(('plan', 1, f'{rid} cites a Figma design, and no task for it has a Figma `Design:` '
+                                            'pointer; /build would dispatch it without the Figma tools'))
 
         # A file a task uses must exist, or a task done before it must create it.
         files = {tid: file_entries(body) for tid, (_, _, body) in packets.items() if tid in tasks}

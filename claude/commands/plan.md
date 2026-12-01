@@ -73,7 +73,9 @@ naming a requirement the spec lacks, a dependency on an undefined id, a
 dependency cycle, or a
 packet missing Status, Requirements, Acceptance criteria or Verification.
 Resolve each file warning: correct the path, mark the file `(new)`, or add the
-missing dependency.
+missing dependency. Resolve a design warning: add the `Design:` pointer to the
+task that builds the surface, and write `Design: None` in the requirement's
+other tasks.
 
 ## Independent plan review
 

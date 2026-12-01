@@ -182,6 +182,33 @@ class CheckPlan(unittest.TestCase):
         self.assertIn('Root-Cause Trace: the Fault names no `file:line`', fail)
         self.assertEqual(run()[0], [])            # a feature spec needs no trace
 
+    def test_a_cited_design_reaches_a_task_packet(self):
+        figma = SPEC.replace('Source: AB-12\n\n### Requirement: REQ-002', 'Source: AB-12; Figma `1:2`\n\n### Requirement: REQ-002')
+        message = ('REQ-001 cites a Figma design, and no task for it has a Figma `Design:` pointer; '
+                   '/build would dispatch it without the Figma tools')
+        self.assertEqual(run(spec=figma)[1], [message])
+        # Node ids in another pointer are not a design pointer.
+        loose = TODO.replace('**Verification:**', '- Shared contract/invariant: Figma `1:2`\n\n**Verification:**', 1)
+        self.assertEqual(run(spec=figma, todo=loose)[1], [message])
+        # `Design: None` on every task for the requirement is a recorded decision.
+        none = TODO.replace('**Verification:**', '- Design: None\n\n**Verification:**', 1)
+        self.assertEqual(run(spec=figma, todo=none), ([], []))
+        for pointer in ('- Design: `Figma AbC123 node 1:2`', '- Design: Figma https://www.figma.com/design/AbC123/?node-id=1-2'):
+            todo = TODO.replace('**Verification:**', pointer + '\n\n**Verification:**', 1)
+            self.assertEqual(run(spec=figma, todo=todo), ([], []))
+        # Another bullet that starts with "Design" is not the pointer, and does not hide one below it.
+        tokens = TODO.replace('**Verification:**', '- Design tokens: `app.css`\n\n**Verification:**', 1)
+        self.assertEqual(run(spec=figma, todo=tokens)[1], [message])
+        both = TODO.replace('**Verification:**', '- Design tokens: `app.css`\n- Design: `Figma AbC123 node 1:2`\n\n**Verification:**', 1)
+        self.assertEqual(run(spec=figma, todo=both), ([], []))
+        # A scenario line cites the design as well as a Source line does.
+        scenario = SPEC.replace('Source: AB-12\n\n### Requirement: REQ-002',
+                                'Source: AB-12\n#### Scenario: label\n- THEN it matches https://www.figma.com/design/AbC123/?node-id=1-2\n\n'
+                                '### Requirement: REQ-002')
+        self.assertEqual(run(spec=scenario)[1], [message])
+        # Without the todo file there is no packet to read.
+        self.assertEqual(run(spec=figma, todo=None)[1], [])
+
     def test_without_spec_or_todo_only_the_plan_is_checked(self):
         fail, warn = cp.check(PLAN, None, [])
         self.assertEqual((fail, warn), ([], []))

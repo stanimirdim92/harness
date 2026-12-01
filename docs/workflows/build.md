@@ -38,7 +38,7 @@ run one after another unless the owner asks for parallel work in that run.
 | --- | --- | --- |
 | Main session | Scope, readiness, dispatch, checkpoints, integration, the report | Writes no production code. Dispatches no verifier or reviewer |
 | `executor` | One task at a time: tests first, the change, focused checks, a scoped commit, `Status: Done` | Invokes only the skills `/build` selected. Has no browser tools |
-| `figma-executor` | The same, for a task that links a Figma design | Used only for those tasks |
+| `figma-executor` | The same, for a task whose packet has a Figma `Design:` pointer | Used only for those tasks |
 | Owner | Approves the plan before the run, answers blockers | Decides every `SPEC CONFLICT` |
 
 ## Who owns which rule
@@ -79,7 +79,7 @@ run one after another unless the owner asks for parallel work in that run.
 | Shared or public API or contract | `api-and-interface-design` |
 | Compatibility, deprecation or migration | `deprecation-and-migration` |
 | Auth, permissions, secrets or a trust boundary | `security-and-hardening` |
-| A linked Figma design | `figma-design-to-code` |
+| A Figma `Design:` pointer in the packet | `figma-design-to-code` |
 | A React component API | `vercel-composition-patterns` |
 | Vite or Vitest work | `vite`, `vitest` |
 

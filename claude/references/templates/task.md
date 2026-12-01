@@ -52,6 +52,8 @@ the plan records.]
 - Project/module rules: `[path]` or "None"
 - Closest precedent: `[path]` or "None"
 - Shared contract/invariant: `[path or short named invariant]` or "None"
+- Design: `Figma <fileKey> node <nodeId>` for each frame this task builds, or
+  "None" when it builds no designed surface
 
 **Files/areas likely touched:** [For a task that changes a shared surface,
 every consumer and registration point the search below found

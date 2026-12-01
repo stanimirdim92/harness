@@ -1,6 +1,6 @@
 ---
 name: figma-executor
-description: The executor for a task whose packet links a Figma design. Same persona and gates, plus the Figma MCP tools. /build dispatches it only then; every other task gets executor.
+description: The executor for a task whose packet has a Figma `Design:` pointer. Same persona and gates, plus the Figma MCP tools. /build dispatches it only then; every other task gets executor.
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill, LSP, TaskStop, Monitor, mcp__claude_ai_Figma__create_session, mcp__claude_ai_Figma__get_design_context, mcp__claude_ai_Figma__get_metadata, mcp__claude_ai_Figma__get_screenshot, mcp__claude_ai_Figma__get_variable_defs, mcp__claude_ai_Figma__download_assets, mcp__claude_ai_Figma__get_code_connect_map, mcp__claude_ai_Figma__search_design_system, mcp__claude_ai_Figma__get_libraries, mcp__claude_ai_Figma__whoami
 skills:
   - executor-development-discipline
