@@ -68,6 +68,8 @@ FIGMA_TOOLS = ['mcp__claude_ai_Figma__' + t for t in (
     'search_design_system', 'get_libraries', 'whoami')]
 REVIEWER_EFFORT = 'high'
 CREDENTIAL_FILES = {'~/.ssh', '~/.aws', '~/.config/gh', '~/.git-credentials'}
+# Project secrets (adr/0159). `.env.testing` stays readable: tests need it.
+PROJECT_SECRETS = {'Read(**/.env)', 'Read(**/*.pem)', 'Read(**/*.key)'}
 PUBLISH_ASK = {'Bash(git push:*)', 'Bash(gh pr create:*)', 'Bash(gh pr merge:*)', 'Bash(gh release:*)'}
 SESSION_EFFORT = 'medium'
 
@@ -242,6 +244,10 @@ def check_settings(text):
             problems.append(f'settings.json: permissions.deny has no Read({path}) rule -- the credential file can be read (adr/0085)')
         if f'Bash(*{path}*)' not in deny:
             problems.append(f'settings.json: permissions.deny has no Bash(*{path}*) rule -- a shell command can print it (adr/0086)')
+    for rule in sorted(PROJECT_SECRETS - deny):
+        problems.append(f'settings.json: permissions.deny has no {rule} rule -- a project secret can be read (adr/0159)')
+    if any('.env.testing' in rule or rule in ('Read(**/.env*)', 'Read(**/.env.*)') for rule in deny):
+        problems.append('settings.json: a deny rule covers .env.testing -- tests read it (adr/0159)')
     allow = set(data.get('permissions', {}).get('allow', []))
     for rule in sorted(PUBLISH_ASK & allow):
         problems.append(f'settings.json: {rule} is in permissions.allow -- publishing must ask (adr/0086)')

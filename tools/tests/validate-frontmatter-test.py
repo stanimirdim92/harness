@@ -61,6 +61,7 @@ SETTINGS_OK = """{
   "effortLevel": "medium",
   "permissions": {"deny": [
     "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.config/gh/**)", "Read(~/.git-credentials)",
+    "Read(**/.env)", "Read(**/*.pem)", "Read(**/*.key)",
     "Bash(*~/.ssh*)", "Bash(*~/.aws*)", "Bash(*~/.config/gh*)", "Bash(*~/.git-credentials*)"
   ], "allow": ["Bash(ls:*)"], "ask": ["Bash(git push:*)", "Bash(gh pr create:*)"]},
   "enableAllProjectMcpServers": false,
@@ -256,6 +257,12 @@ class DenyCases(unittest.TestCase):
         body = RECON.replace('model: claude-sonnet-5-5', 'model: opus[1m]')
         problems = vf.check_agent('repo-recon', agent('repo-recon', body))
         self.assertTrue(any("expected 'claude-sonnet-5-5'" in p for p in problems))
+
+    def test_project_secrets_are_denied_and_env_testing_stays_readable(self):
+        problems = vf.check_settings(SETTINGS_OK.replace('"Read(**/.env)", ', ''))
+        self.assertTrue(any('Read(**/.env)' in p for p in problems))
+        problems = vf.check_settings(SETTINGS_OK.replace('"Read(**/.env)"', '"Read(**/.env)", "Read(**/.env*)"'))
+        self.assertTrue(any('.env.testing' in p for p in problems))
 
     def test_settings_session_model_drifted(self):
         problems = vf.check_settings(SETTINGS_OK.replace('"model": "opus[1m]"', '"model": "sonnet"'))

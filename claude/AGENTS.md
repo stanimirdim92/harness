@@ -150,6 +150,9 @@ Between BUILD, VERIFY, REVIEW and RELEASE the owner may run `/clear` in the same
   credentials out of updates.
 - Keep raw tool output and resolved investigation out of active context once the
   conclusion is recorded.
+- Read local configuration from `.env.testing`. The settings deny `.env`, key
+  files and `secrets/`; report a value you need from them, never work around
+  the denial.
 - Locate code with `rg -n` before you read it. Read the found range with
   `sed -n 'A,Bp' FILE` or Read with offset/limit. Use `cat` only on files
   under about 200 lines. Read instruction, rule, reference and template files
