@@ -38,6 +38,7 @@ Grouped by what you do with them. Paths below are from the repository root. Each
 | `validate-frontmatter-test.py`, `validate-artifact-paths-test.py`, `check-references-test.py`, `check-writing-test.py` | The checks above |
 | `test-install-skills.py`, `test-codex-harness.py`, `test-codex-worktree.py` | The Codex installer, roles, hook adapter and worktree launcher |
 | `test-link-dotfiles.sh` | `setup/link_dotfiles.sh` |
+| `test-scan-clone.py` | `setup/scan-clone.py` |
 | `test-run-metrics.sh` | `run/run-metrics.sh` |
 | `test-laravel-sync.py` | `laravel/sync.py` |
 | `test-weakened-tests.py` | `/review`'s weakened-test guard, shipped in the `code-review-and-quality` skill |

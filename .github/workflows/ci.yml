@@ -241,6 +241,10 @@ jobs:
       - name: Dotfile linker confirmation
         run: bash tools/tests/test-link-dotfiles.sh
 
+      # The clone scan reports hooks, MCP servers, folder-open tasks and archives.
+      - name: Clone scan
+        run: python3 tools/tests/test-scan-clone.py
+
       # The Figma skill fetch refuses a file whose hash differs from the pin.
       - name: Figma skill fetch
         run: bash tools/tests/test-fetch-figma-skill.sh
