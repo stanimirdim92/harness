@@ -206,5 +206,4 @@ review; no agent dispatches another.
 Each stage has a maintainer page: [intake](docs/workflows/intake.md),
 [spec](docs/workflows/spec.md), [plan](docs/workflows/plan.md),
 [build](docs/workflows/build.md), [test](docs/workflows/test.md),
-[review](docs/workflows/review.md) and [release](docs/workflows/release.md). See also
-[the separate file-relocation proposal](docs/workflows/relocation.md).
+[review](docs/workflows/review.md) and [release](docs/workflows/release.md).

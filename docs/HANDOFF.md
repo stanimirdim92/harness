@@ -73,9 +73,11 @@ and memory area is not done.
    skipped silently. The executable list lacks `.phar`, `.jar` and `.so`.
 6. **CI.** `.github/workflows/ci.yml` uses `actions/checkout@v4` with no pinned
    commit.
-7. **`docs/workflows/relocation.md`.** Its file moves and its dependency tool
-   did not happen. The workflow pages cover its first acceptance criterion.
-   The owner decides whether the page stays.
+7. **Workflow page drift.** Nothing detects a workflow page whose prose no
+   longer matches its command. The file-relocation proposal was rejected and
+   its page removed (owner, 2026-12-01): the template paths are hardcoded in
+   the eval runner and the checks, and the workflow pages already give the
+   links.
 8. **Guide evaluation.** The context and memory area remains. Carried items:
    instruction-file size limits, a modular split, ADR-to-rule promotion, the
    messaging and privacy settings.
