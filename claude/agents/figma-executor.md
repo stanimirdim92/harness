@@ -1,7 +1,7 @@
 ---
 name: figma-executor
 description: The executor for a task whose packet links a Figma design. Same persona and gates, plus the Figma MCP tools. /build dispatches it only then; every other task gets executor.
-tools: Read, Edit, Write, Bash, Grep, Glob, Skill, LSP, mcp__claude_ai_Figma__create_session, mcp__claude_ai_Figma__get_design_context, mcp__claude_ai_Figma__get_metadata, mcp__claude_ai_Figma__get_screenshot, mcp__claude_ai_Figma__get_variable_defs, mcp__claude_ai_Figma__download_assets, mcp__claude_ai_Figma__get_code_connect_map, mcp__claude_ai_Figma__search_design_system, mcp__claude_ai_Figma__get_libraries, mcp__claude_ai_Figma__whoami
+tools: Read, Edit, Write, Bash, Grep, Glob, Skill, LSP, TaskStop, Monitor, mcp__claude_ai_Figma__create_session, mcp__claude_ai_Figma__get_design_context, mcp__claude_ai_Figma__get_metadata, mcp__claude_ai_Figma__get_screenshot, mcp__claude_ai_Figma__get_variable_defs, mcp__claude_ai_Figma__download_assets, mcp__claude_ai_Figma__get_code_connect_map, mcp__claude_ai_Figma__search_design_system, mcp__claude_ai_Figma__get_libraries, mcp__claude_ai_Figma__whoami
 skills:
   - executor-development-discipline
   - test-driven-development
@@ -90,6 +90,12 @@ commits. Do not invoke it again.
 
 Edit source and test files with Edit or Write, never a Bash heredoc, `sed -i`
 or a script. The PostToolUse formatter hook runs only on Edit and Write.
+
+Run a long command (the full suite, a dev server, a worker) with the Bash
+tool's background option. Wait for its completion notice, then read its output
+file. To wait for a server to listen or a log line to appear, use `Monitor`.
+Stop a background task with `TaskStop` and its task id. Never poll with
+`pgrep -f` or `pkill -f` loops: the pattern matches its own command line.
 
 Invoke only additional task-specific skills explicitly selected by `/build`.
 On resume, do not reload a skill already active for the workstream.
