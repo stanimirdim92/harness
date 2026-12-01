@@ -61,7 +61,7 @@ Aliases for the old names and a blanket intake prerequisite for every `/spec` re
 
 | Area | Files |
 | --- | --- |
-| Skill | `claude/skills/intake/SKILL.md`, `sources.md`, `LICENSE`, `scripts/check-intake.py`; `codex/skills/intake/SKILL.md` |
+| Skill | `claude/skills/intake/SKILL.md`, `sources.md`, `scripts/check-intake.py`; `codex/skills/intake/SKILL.md` |
 | Contract | `claude/references/intake-quality-gates.md`, `claude/references/templates/intake.md` |
 | Removed | `claude/skills/jira-ticket/`, `claude/skills/ticket-grilling/`, and both Codex adapters |
 | Callers | `claude/commands/spec.md`, `claude/references/templates/ticket.md`, `claude/skills/spec-driven-development/SKILL.md`, `claude/references/component-response-contracts.md`, `claude/mcp/setup.sh` |

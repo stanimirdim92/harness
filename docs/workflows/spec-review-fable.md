@@ -3,6 +3,7 @@
 **Candidate:** `experiment/spec-agents` at `876fa6e`, against `main` at `df96fdb`.
 **Reviewer:** Fable 5.2, 2026-11-30. Independent of the Astra review; Astra should not read this file first.
 **Scope:** review and proposals only. I changed no branch file. This report is the only new file.
+**Update, 2026-12-01:** the `spec-lead` profile was removed in commit `66d0494`. Plain `/spec` is the only entry point. Every statement about `spec-lead` below is history.
 
 ## 1. Verdict
 

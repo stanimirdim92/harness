@@ -5,6 +5,8 @@
 **Reviewers:** Claude Code Fable and Codex Astra, in separate contexts.  
 **Compatibility:** The spec-agent experiment is now pushed and its spec command, spec-lead, repo-recon, review gate and spec-reviewer were inspected on the branch above. Review this proposal on a child branch of that revision (or the current reviewed successor), not on stale main. V4 supersedes v3 and all earlier intake proposals. The user requested the unified intake design and incorporation of Matt Pocock’s grilling/domain-modeling techniques; implementation and rollout remain subject to independent review.
 
+**Update, 2026-12-01:** implemented and merged (ADR 0158; see `docs/workflows/intake-handoff.md`). The `spec-lead` profile named below was removed in commit `66d0494`.
+
 ## 1. Objective and non-goals
 
 Consolidate Jira intake and ticket grilling into one provider-neutral skill, `intake`. Add active domain discovery to the same skill rather than creating more entry points. Preserve source fidelity, eliminate contradictory readiness rules, and support mixed-source requirements. Isolate expensive source retrieval where the runtime supports it safely. Preserve all applicable specification quality gates, human decisions, stable requirements, recon, and downstream traceability.

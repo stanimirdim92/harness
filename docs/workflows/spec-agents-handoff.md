@@ -3,6 +3,7 @@
 **Candidate:** `experiment/spec-agents` at `4963fcf`, against `main` at `df96fdb`.
 **Author:** Fable 5.2, 2026-11-30. Astra reviews the candidate first and reads this file afterwards.
 **State:** four new local commits on top of `876fa6e`. Nothing is pushed. This file is untracked.
+**Update, 2026-12-01:** the `spec-lead` profile was removed in commit `66d0494`. Plain `/spec` is the only entry point. Every statement about `spec-lead` below is history.
 
 ## 1. Result
 

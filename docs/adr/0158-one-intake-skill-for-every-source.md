@@ -66,8 +66,8 @@ stays the exit of every grilling, for a development intake as for a ticket:
 
 **Adopted from upstream.** The domain questions in step 3 of the skill adapt
 Matt Pocock's `grilling` and `domain-modeling` skills
-(`github.com/mattpocock/skills`, commit `adadb05`, MIT). The licence text is
-`claude/skills/intake/LICENSE`. The round format of the former
+(`github.com/mattpocock/skills`, commit `adadb05`, MIT). The round format of
+the former
 `ticket-grilling` skill came from the same `grilling` source. Two upstream
 behaviors are left out. Intake does not write a glossary as terms settle,
 because the intake file is the only file it writes. A reversed ADR is not
