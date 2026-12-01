@@ -167,12 +167,13 @@ class CheckLedger(unittest.TestCase):
                                               check=True, capture_output=True)
                 g('init', '-q', '-b', 'main'); g('commit', '-q', '--allow-empty', '-m', 'base')
                 for path, msg in (('docs/reviews/LD-9.sarif', 'review: LD-9 round 1 findings'),
+                                  ('docs/reviews/LD-9-0a1b2c3d.sarif', 'review: LD-9 older round file'),
                                   ('docs/tasks/LD-9-open.md', 'docs(LD-9): owner rulings'),
                                   ('app.py', 'fix(LD-9): guard the export')):
                     Path(path).parent.mkdir(parents=True, exist_ok=True)
                     Path(path).write_text('x\n')
                     g('add', '-A'); g('commit', '-q', '-m', msg)
-                subjects = [c[1] for c in cl.branch_commits('LD-9', 'main~3')]
+                subjects = [c[1] for c in cl.branch_commits('LD-9', 'main~4')]
             finally:
                 os.chdir(cwd)
         self.assertEqual(subjects, ['fix(LD-9): guard the export'])

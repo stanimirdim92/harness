@@ -21,9 +21,14 @@ a compaction summary.
 
 - A plan or todo line that defers work ("known gap", "deferred", "follow-up",
   "for /review") names the `OPEN-###` id that tracks it.
-- A commit outside `/build` that changes more than the ticket's docs gets an
-  `unplanned commit` item that names its short sha. A behavior change also
-  gets a `DEC-###` in the spec, and the plan goes to `Needs replan`.
+- A commit made in conversation, outside every stage, that changes more than
+  the ticket's docs gets an `unplanned commit` item that names its short sha.
+  A behavior change also gets a `DEC-###` in the spec, and the plan goes to
+  `Needs replan`.
+- A commit that a stage makes is recorded by that stage and gets no item:
+  a task commit, a review fix or verify fix whose `Task:` trailer names the
+  finding or `REQ` ids, and the docs commit of a stage (spec, plan, todo,
+  open items, receipts, review SARIF).
 - A DEC that changes an earlier DEC or a Boundaries `Never:` rule says so in an
   `Amends:` line that names the rule.
 
