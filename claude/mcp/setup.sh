@@ -39,7 +39,7 @@ add_server() {
   claude mcp add "$name" "$@"
 }
 
-# Apify: not user-wide. Only the leadbuster project uses it, so add it there
+# Apify: not user-wide. Only the project uses it, so add it there
 # at local scope, from that project's root:
 #
 #   claude mcp add apify --transport http https://mcp.apify.com/ \
