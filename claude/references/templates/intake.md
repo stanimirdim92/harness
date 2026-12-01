@@ -48,7 +48,7 @@ Tickets: [N] unique discovered; enumeration [complete | unverified] — [R] full
 - None explicitly specified.
 
 ## Terms and domain rules
-- [Term]: [what it means in this product]; [existing | proposed]. (Source: [...])
+- [Term]: [the accepted meaning in this product]; [existing | new; today: <current behavior>]. (Source: [...])
 - [Relationship, lifecycle or invariant]. Example: [record] → [agreed outcome]. (Source: OD-2)
 
 ## Relevant context
@@ -113,8 +113,10 @@ Confirmation source: [where the owner confirmed: this conversation and date, or 
   several with `; `. Cite a source that was read: never a context reference,
   an unread or unavailable source, or the original of a substitution. A ready
   intake holds at least one requirement.
-- **Decisions.** `- OD-n (<who>, <date>): <decision>`. Ids are never reused.
-- **Amendments.** A decision that changes a source requirement ends with
+- **Decisions.** `- OD-n (<who>, <date>): <decision>`, in id order. Ids are
+  never reused.
+- **Amendments.** A decision that changes a source requirement, or answers a
+  question the source asks, ends with
   `Amends: <locator and part>`, in the same words as the `(Source: ...)` of
   the line it changes. That line stays, in its own wording, marked
   `Amended by OD-n`, and the effective behavior follows on the same item.

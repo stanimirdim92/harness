@@ -263,7 +263,8 @@ class DenyCases(unittest.TestCase):
 
     def test_the_session_model_is_opus_or_fable(self):
         self.assertEqual(vf.check_settings(SETTINGS_OK), [])
-        self.assertEqual(vf.check_settings(SETTINGS_OK.replace('"model": "opus[1m]"', '"model": "fable"')), [])
+        for model in ('fable', 'opus'):
+            self.assertEqual(vf.check_settings(SETTINGS_OK.replace('"model": "opus[1m]"', f'"model": "{model}"')), [])
 
     def test_executor_must_inherit_ticket_checkout(self):
         body = EXECUTOR + 'isolation: worktree\n'

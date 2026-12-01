@@ -80,7 +80,7 @@ silence does not validate them. Keep proposals distinct from accepted decisions.
 
 For a Jira ticket, and for any work with a saved intake, follow the intake rule in `../../commands/spec.md`.
 
-**Surface unresolved choices in a fixed format.** Whenever the evidence is
+**Surface all unresolved choices in a fixed format.** Whenever the evidence is
 mixed, a tradeoff is unresolved, or two readings of a requirement lead to
 different behavior, record it as an `OPEN QUESTION` block in the spec instead
 of deciding silently:

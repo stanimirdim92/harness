@@ -44,10 +44,11 @@ WRITER_HOOKS = ('block-agent-push.sh', 'require-commit-trailers.sh', 'require-ha
 # whatever `opus` resolves to after the next release. The session itself runs
 # the high tier, so the stages that live in it -- /build, /review, /test, /release
 # -- inherit it without each declaring a model. The session may also run
-# `fable` (owner's decision, 2026-12-01); persona version pins remain strict.
+# `opus` or `fable` (owner's decisions, 2026-12-01); persona version pins
+# remain strict.
 OPUS = 'opus[1m]'
 SONNET = 'claude-sonnet-5-5'
-SESSION_MODELS = (OPUS, 'fable')
+SESSION_MODELS = (OPUS, 'opus', 'fable')
 
 REVIEWERS = {'code-reviewer', 'blind-reviewer', 'security-auditor',
              'distributed-systems-reviewer', 'spec-reviewer', 'plan-reviewer'}

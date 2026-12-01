@@ -112,7 +112,10 @@ nothing extra.
   term against that language, name the conflict and ask which meaning holds.
 - **Sharpen.** For a vague or overloaded term whose readings lead to different
   behavior, recommend one precise term and record the accepted definition and
-  its aliases. Mark each definition as existing or proposed.
+  its aliases. A term has one entry, with the meaning the owner accepted.
+  Mark it `existing` when the project uses that meaning today, or `new`
+  when a decision sets it; a `new` entry cites that `OD-n` and may add
+  `today: <the current behavior>`.
 - **Scenarios.** Probe identity, cardinality, lifecycle, tenant scope,
   eligibility and state transitions with one concrete record per edge, real
   where possible. "A subdomain of a blocked root: is it imported, crawled,
@@ -181,11 +184,17 @@ before your turn ends.
 Route what the bounded read does not settle to `Questions for /spec`:
 
 - `Fact:` module ownership, current data or API shape, callers, patterns,
-  migrations, tests. `/spec` recon finds these.
+  migrations, tests. `/spec` recon finds these in the repository.
 - `Decision:` a choice the owner makes at `/spec`, because it waits for a
   repository fact, for a person who is not in this session, or for a
   prototype or measurement. End it with
   `; waits for <the fact, the person or the result>`. The owner confirms the routing here.
+
+A fact outside the repository, such as a vendor quota, a limit or a
+third-party behavior, is yours to look up now, in the vendor's documentation.
+Cite the page under Relevant context. When no source settles it, route it as
+a `Decision:` that waits for the person or the measurement; recon cannot
+read it.
 
 A product, business, security, permission or externally visible behavior
 choice is the owner's decision, never a `Fact:`. A question the owner can
@@ -194,9 +203,10 @@ know" becomes a `Decision:` that waits for the person who can answer, never a
 guess. A pointer that does not resolve goes back to the owner: it is corrected
 or removed, and it never stays in the scope as a fact.
 
-Record each answer as a decision `OD-n` with who decided and the date. When it
-changes a source requirement, keep the original line, mark it
-`Amended by OD-n`, and name the amended source on the decision. Outside
+Record each answer as a decision `OD-n` with who decided and the date, in id
+order. When it changes a source requirement, or answers a question the
+source itself asks, keep the original line, mark it `Amended by OD-n`, and
+name the amended source on the decision. Outside
 ticket mode, save the intake before each wait for the owner, so a new session
 can resume.
 
