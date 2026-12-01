@@ -29,14 +29,23 @@ its assertions.
   measurement method.
 - **Scenario coverage.** Each requirement covers the cases that apply to it —
   primary, alternate, failure, recovery, boundary. Several scenarios may share one executed check when its assertions distinguish their outcomes.
-- **Operational concerns are requirements or explicit exclusions**, never
-  silence, wherever they apply:
-  - authorization and privacy;
-  - performance and scale;
-  - timeout, retry, idempotency, partial failure;
-  - logging, metrics, auditability;
-  - migration, mixed-version compatibility, rollback;
-  - accessibility and localization.
+- **Quality characteristics are requirements or explicit exclusions**,
+  never silence, wherever they apply. Check the change against each
+  ISO/IEC 25010:2023 product quality characteristic. The triggers are
+  the concerns specs most often leave out:
+  - functional suitability: covered by source and scenario coverage above;
+  - performance efficiency: latency, throughput, resource use, capacity;
+  - compatibility: mixed-version compatibility, coexistence with other
+    consumers of a shared contract;
+  - interaction capability: accessibility, localization, user error
+    protection;
+  - reliability: timeout, retry, idempotency, partial failure, rollback,
+    recovery;
+  - security: authentication, authorization, privacy, auditability;
+  - maintainability: the logs and metrics needed to diagnose it;
+  - flexibility: scale, data migration (expand/contract in
+    `deprecation-and-migration`), configuration;
+  - safety: harm to people, property or the environment.
 - **One name per concept.** The spec uses the terms the intake accepted under
   Terms and domain rules, each with that meaning. Two words for one concept,
   or one word for two, is a defect: a reader takes "user" and "account" as two

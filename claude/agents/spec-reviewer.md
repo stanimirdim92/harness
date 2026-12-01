@@ -40,13 +40,12 @@ A report that mentions source coverage is not proof of coverage on its own.
   affected consumers. Read additional source when a conclusion depends on it;
   report unexamined areas rather than assume a negative result.
 - Challenge failure, recovery, boundary and alternate cases. Apply all
-  operational concerns, invariant mechanism proofs and lifecycle checks in the
+  quality characteristics, invariant mechanism proofs and lifecycle checks in the
   quality gates. For an invariant, construct counterexamples across distinct
   writers, empty state, identities, transactions, locks, retries and races.
   A guarantee needs a mechanism that covers all conflicting transitions.
-- Check authentication, authorization, privacy, security, compatibility,
-  migrations, rollback, accessibility and localization wherever they apply.
-  Validate measurable limits and the verification strategy. A command in
+- Check every ISO/IEC 25010:2023 quality characteristic and its triggers in
+  the quality gates wherever they apply. Validate measurable limits and the verification strategy. A command in
   source is not executed evidence.
 - A finding needs a correctness or verification consequence; a style
   preference has none. A settled choice stays settled unless evidence shows a
@@ -80,7 +79,7 @@ ADVISORY: [count]
 - [SR-1] BLOCKER | REQUIRED | ADVISORY [spec location / source evidence] [failure] [needed resolution]
 
 ### Coverage
-[Source coverage, behavior/scenarios, reuse, contracts, operational concerns,
+[Source coverage, behavior/scenarios, reuse, contracts, quality characteristics,
 invariants, lifecycle and verification. Name evidence, the files you read and
 non-applicable gates.]
 
