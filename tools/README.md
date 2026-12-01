@@ -25,6 +25,7 @@ Grouped by what you do with them. Paths below are from the repository root. Each
 | `check-references.py` | A cross-reference between harness files no longer resolves, including a `#anchor` or `§Section` it names |
 | `check-writing.py` | More than 20% of the sentences in an ADR from 0073 on run over 25 words. Pass files to check a spec or plan |
 | `harness-map.py` | `docs/harness-map.html` is out of date. Without `--check` it regenerates the page |
+| `standards.py` | `docs/STANDARDS.md` is out of date, a listed standard is cited nowhere, or a `Standard:` marker names an unlisted one. Without `--check` it regenerates the page |
 
 ## `tests/`
 
@@ -34,7 +35,7 @@ Grouped by what you do with them. Paths below are from the repository root. Each
 | `test-handoff-hook.sh` | The handoff report gate on writer personas |
 | `test-worktree-hooks.sh` | The stale-base warning and the writer-worktree guard |
 | `test-isolated-test-runner.sh` | The isolated test-runner guard |
-| `validate-frontmatter-test.py`, `validate-artifact-paths-test.py`, `check-references-test.py`, `check-writing-test.py` | The checks above |
+| `validate-frontmatter-test.py`, `validate-artifact-paths-test.py`, `check-references-test.py`, `check-writing-test.py`, `standards-test.py` | The checks above |
 | `test-install-skills.py`, `test-codex-harness.py`, `test-codex-worktree.py` | The Codex installer, roles, hook adapter and worktree launcher |
 | `test-link-dotfiles.sh` | `setup/link_dotfiles.sh` |
 | `test-scan-clone.py` | `setup/scan-clone.py` |

@@ -6,6 +6,8 @@ to 25 words or fewer, and allows a break about 20% of the time. Nothing checked
 it: ADRs written in this repository after the rule landed still ran from 23% to
 38% long sentences (ADRs 0074, 0075). ADR 0077.
 
+Standard: ASD-STE100 (enforced: ADR sentence length)
+
 What counts as a sentence: prose and list items. Code blocks, tables,
 headings, front matter and HTML comments are skipped. A list item is its own
 unit even when it has no full stop, and a wrapped line joins the item or

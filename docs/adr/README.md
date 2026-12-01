@@ -169,6 +169,7 @@ that explanation here, just the index.
 | [0159](0159-project-secrets-denied-env-testing-readable.md) | Project secret files are denied; `.env.testing` stays readable | Accepted |
 | [0160](0160-compaction-window-500k.md) | Compaction window raised to 500k, reversing 0129 | Accepted |
 | [0161](0161-spec-gate-uses-iso-25010-characteristics.md) | The spec gate checks the ISO/IEC 25010:2023 quality characteristics | Accepted |
+| [0162](0162-generated-standards-registry.md) | The standards registry is generated, and each level comes from the files | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

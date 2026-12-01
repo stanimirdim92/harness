@@ -154,6 +154,13 @@ jobs:
       - name: Harness map is current
         run: python3 tools/checks/harness-map.py --check
 
+      # docs/STANDARDS.md is generated from the files that cite or enforce
+      # each standard; a stale registry or an unlisted marker fails here.
+      - name: Standards registry is current
+        run: |
+          python3 tools/checks/standards.py --check
+          python3 tools/tests/standards-test.py
+
       # Spec eval, frozen under tools/evals/archive/: the judging half only.
       # Producing a spec drives the real model and stays manual.
       - name: Spec-eval judging logic

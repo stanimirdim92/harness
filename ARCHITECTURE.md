@@ -171,6 +171,10 @@ repository with no prior specs, no branches and no stale worktrees.
   covers the resolution and the placeholder/URL cases it must not flag. It is the
   static half of the reference problem — a reference refused at runtime because
   it resolves outside the session's working directory is not visible to it.
+- `tools/checks/standards.py` generates `docs/STANDARDS.md`, the external
+  standards the harness uses and how firmly. A check that enforces or warns on
+  a standard carries a `Standard:` marker line; otherwise the level follows
+  where the standard is cited. `--check` fails on a stale page.
 - `.github/workflows/ci.yml` runs every check above on each push to `main` and each pull request. The
   real-model eval suites (`eval.py gates`, `tasks` and `bugs`) are excluded on
   purpose: they drive the real model and spend tokens, so they stay deliberate

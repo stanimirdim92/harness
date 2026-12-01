@@ -28,6 +28,10 @@ Warnings (printed, never fail): an EARS condition placed after the keyword
 ("MUST X when Y"), an `If` clause without `then`, and a SHOULD that names no
 exception (ADR 0076). Each is usually a wording slip, and sometimes fine.
 
+Standard: BCP 14 (RFC 2119, RFC 8174) (enforced: requirement keywords)
+Standard: BDD Given/When/Then (enforced: scenario steps)
+Standard: EARS (warns: trigger before keyword)
+
 Usage:
     check-spec.py docs/specs/LD-123-SPEC.md
     check-spec.py --no-rfc OLD-SPEC.md      # a spec written before ADR 0075
