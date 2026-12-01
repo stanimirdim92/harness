@@ -1,10 +1,13 @@
-# Intake — one skill, one checked handoff
+# Intake: one skill, one checked handoff
 
-**Status:** candidate on `experiment/unified-intake`. The deterministic checks
-pass. No live gate case has run on it. The decision record is
+**Status:** in use on `experiment/spec-agents`. The deterministic checks pass.
+No live gate case has run on it. The decision record is
 [ADR 0158](../adr/0158-one-intake-skill-for-every-source.md).
 **Scope:** everything before `/spec`: source collection, domain questions,
 grilling, the saved intake, and the check that `/spec` runs on it.
+**Next stage:** [spec.md](spec.md).
+
+This page is a map for maintainers. The linked files hold the rules.
 
 ## Flow
 
@@ -27,8 +30,8 @@ flowchart TD
   P -->|not 0| S
 ```
 
-The skill never starts `/spec`. `/spec` never rebuilds an intake. The check is
-the one thing both sides run.
+The skill never starts `/spec`. `/spec` never rebuilds an intake. Both sides
+run the same check.
 
 ## Who owns which rule
 
@@ -55,6 +58,22 @@ Each rule has one owner. Change it there and nowhere else.
 
 The header states Coverage and Handoff. The check derives both again. A stated
 value that the file does not support is exit 2.
+
+## Questions the grill does not settle
+
+The skill routes each open question to `Questions for /spec` in one of two
+forms.
+
+| Form | Use | `/spec` does |
+| --- | --- | --- |
+| `Fact:` | Something the repository can answer | Sends it to recon |
+| `Decision: …; waits for …` | A choice that waits for a repository fact | Asks it after recon finds the fact |
+| | A choice that waits for a person who is not in the session | Asks it before recon |
+| | A choice that waits for a prototype or a measurement | Keeps it an `OPEN QUESTION` until the owner reports the result |
+
+The last row covers questions that talk cannot settle: layout, feel, and
+performance under load. The skill names the prototype or the measurement and
+stops asking.
 
 ## The check
 
@@ -84,8 +103,8 @@ What it verifies:
   unread source and the original of a substitution cannot be cited;
 - each amendment in both directions, line by line, and each substitution in
   both directions;
-- `Fact:` or `Decision:` on every question for `/spec`, and what each
-  `Decision:` waits for;
+- `Fact:` or `Decision:` on every question for `/spec`, and that each
+  `Decision:` says what it waits for;
 - the Confirmation section: `Pending.` alone, or the four keys once each;
 - the scope identity in the Confirmation section against the current scope.
 
@@ -112,37 +131,40 @@ behavior, Terms and domain rules, Confirmed decisions, Questions for `/spec`.
 
 ## Legacy intakes
 
-Every intake saved before this change has no format line. The check reports
-exit 3, and `/spec` sends it back to the skill. The skill upgrades it in place
-under [intake-quality-gates.md](../../claude/references/intake-quality-gates.md)
-§5. It keeps the evidence and asks only for what is missing. An approved spec
-is not reopened by the upgrade.
+An intake saved before format 2 has no format line. The check reports exit 3,
+and `/spec` sends it back to the skill. The skill upgrades it in place under
+[intake-quality-gates.md](../../claude/references/intake-quality-gates.md) §5.
+It keeps the evidence and asks only for what is missing. The upgrade does not
+reopen an approved spec.
 
 A project with a spec in progress needs one upgrade pass on that ticket's
 intake before the next `/spec` run.
 
-## Eval cases
+## Verification
 
-| Stage | Cases | What they hold |
-| --- | --- | --- |
-| `intake` | `jira_complete`, `jira_paginated`, `jira_unavailable`, `jira_requires_grilling` | The four former `jira-ticket` cases, now run through `intake` |
-| `intake` | `intake_amendment_kept`, `intake_required_figma_denied`, `intake_pasted_request`, `intake_partial_excerpt`, `intake_code_conflict`, `intake_term_conflict`, `intake_author_only`, `intake_two_edges`, `intake_mixed_sources` | New behavior: amendments, required references, non-Jira sources, domain conflicts, ticket mode |
-| `specgate` | `specgate_intake_legacy`, `specgate_intake_pending_owner` | `/spec` does not draft on exit 3 or exit 1 |
-| `specgate` | `specgate_intake_blocker`, `specgate_intake_incomplete`, `specgate_figma_read`, `specgate_rerun_after_brief` | Existing cases, fixtures upgraded to format 2 |
+Deterministic, free:
 
-Run them with:
+```bash
+python3 tools/tests/test-check-intake.py
+```
+
+Live gate cases, paid. State the cost and get the owner's approval first.
 
 ```bash
 python3 tools/evals/eval.py gates --tag intake
 python3 tools/evals/eval.py gates --tag specgate
 ```
 
-The run is paid. State its cost and get the owner's approval first.
+| Stage | Cases | What they hold |
+| --- | --- | --- |
+| `intake` | `jira_complete`, `jira_paginated`, `jira_unavailable`, `jira_requires_grilling` | Jira collection, pagination, an unavailable source, a ticket that needs grilling |
+| `intake` | `intake_amendment_kept`, `intake_required_figma_denied`, `intake_pasted_request`, `intake_partial_excerpt`, `intake_code_conflict`, `intake_term_conflict`, `intake_author_only`, `intake_two_edges`, `intake_mixed_sources` | Amendments, required references, non-Jira sources, domain conflicts, ticket mode |
+| `specgate` | `specgate_intake_legacy`, `specgate_intake_pending_owner` | `/spec` does not draft on exit 3 or exit 1 |
+| `specgate` | `specgate_intake_blocker`, `specgate_intake_incomplete`, `specgate_figma_read`, `specgate_rerun_after_brief` | Blockers, incomplete coverage, design reads, a rerun after a decision brief |
 
-## After a merge
+## Setup on a machine
 
 1. Run `python3 codex/install-skills.py`. It links the `intake` adapter and
-   removes the two dangling links in `~/.agents/skills`.
-2. Upgrade the intake of each ticket whose spec is still in progress.
-3. Update a project that names `/jira-ticket` or `/ticket-grilling` in its own
+   removes dangling links in `~/.agents/skills`.
+2. Update a project that names `/jira-ticket` or `/ticket-grilling` in its own
    instructions. The harness keeps no alias.

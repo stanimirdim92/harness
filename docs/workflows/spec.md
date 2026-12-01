@@ -1,145 +1,164 @@
-# `/spec` — independent specification review trial
+# `/spec`: draft, independent review, approval
 
-**Status:** trial candidate on `experiment/spec-agents`. Fable reviewed and repaired it on 2026-11-30. The Astra review and the live gate cases are open. The optional `spec-lead` profile was removed on 2026-12-01: plain `/spec` does the same work without its unverified runtime assumptions.
-**Base inspected:** `stanimirdim92/harness` main at `df96fdbad5f8adc4f798a4a6c8dd4a5e36c58874`.
-**Scope:** spec orchestration, independent semantic review, evidence receipt, native Codex compatibility, checks and documentation. No template relocation or reduction of specification content.
+**Status:** in use on `experiment/spec-agents`. The deterministic checks pass.
+The live gate cases have not run on the current text.
+**Scope:** from a ready intake to an approved, committed specification.
+**Previous stage:** [intake.md](intake.md). **Next stage:** [plan.md](plan.md).
 
-## Why
+This page is a map for maintainers. The linked files hold the rules.
 
-The existing harness already delegates repository investigation to `repo-recon`, and its specification skill and shared quality gates are substantial. Keep that methodology. A short spec is not the goal: correct, complete and enforceable behavior is. The author should not be the only judge of the spec's semantic correctness.
-
-The historical LD-380 specification shows why. Its duplicate predicate is place ID OR hash, whereas its proposed lock takes place ID if present, otherwise hash. Two matching requests with different available signals could acquire different locks. This is a counterexample to the specification's mechanism proof, not a confirmed current production defect. The current quality gates already require a shared serialization point; a fresh reviewer should challenge whether the proposed mechanism actually provides it.
-
-## Execution graph
+## Flow
 
 ```mermaid
 flowchart TD
-  U[Owner / ticket] --> L[Main session: /spec]
-  L --> I[Intake and design evidence]
-  I --> R[repo-recon]
-  R --> D[Draft or revise specification]
-  D --> C[Existing Approval Check and shape check]
+  U[Owner: /spec TICKET] --> K{check-intake.py}
+  K -->|not 0| I[intake skill]
+  I --> K
+  K -->|exit 0| Q[Ask each Decision that waits for a person]
+  Q --> R[repo-recon]
+  R --> D[Draft or revise the specification]
+  D --> O{OPEN QUESTION left?}
+  O -->|yes| W[Report Q1, Q2 …; wait for the owner's decisions]
+  W --> D
+  O -->|no| C[Approval Check and check-spec.py]
   C --> V[Fresh spec-reviewer]
-  V -->|FAIL: fix or owner decision| D
-  V -->|BLOCKED| B[Report blocker; do not approve]
-  V -->|PASS| P[Fingerprint-bound review receipt]
-  P --> H[Explicit owner approval of reviewed draft]
-  H -->|Receipt stale or absent| V
-  H -->|Valid| A[Record approval; shape check; Jira policy; commit]
-  A --> N[Fresh normal session: /plan]
+  V -->|FAIL: fix, or owner decision| D
+  V -->|BLOCKED| B[Report the blocker; no approval request]
+  V -->|PASS| P[Receipt bound to the spec bytes and HEAD]
+  P --> H[Owner approves the reviewed draft]
+  H -->|receipt stale or absent| V
+  H -->|valid| A[Record approval, rerun check-spec.py, commit]
+  A --> N["/clear, then /plan"]
 ```
 
-Both `/spec` in a normal Claude session and `$spec` in a normal Codex session use this sequence. The main session is the lead; no agent dispatches another. Existing approval, reapproval, source coverage, Figma, default-decision, capability-map, recon, invariant and lifecycle rules remain mandatory whenever applicable.
+The main session runs `/spec` and dispatches both agents. No agent dispatches
+another. Claude and Codex follow the same sequence.
 
-## Runtime roles and ownership
+## Who does what
 
-| Owner | Responsibility | Authority |
+| Owner | Responsibility | Limit |
 | --- | --- | --- |
-| Main session | Intake, evidence, questions, draft/revisions, dispatch, findings reconciliation, receipt and approved-docs commit | Command, skill and shared gates; never approves itself |
-| `repo-recon` | Read repository and write bounded evidence report | Existing persona and write hook; no design choices |
-| `spec-reviewer` | Independently challenge exact draft against sources, evidence and all quality gates | Read-only tools; no edits, execution, dispatch, approval or commit |
-| Owner | Resolve material decisions and approve exact reviewed draft | Explicit approval only |
-| `/plan` | Consume committed approved spec and pin revision | Existing plan rules remain unchanged |
+| Main session | Intake check, questions, draft and revisions, dispatch, receipt, the approved-docs commit | Never approves its own draft |
+| `repo-recon` | Reads the repository and writes a bounded evidence report | Makes no design choice |
+| `spec-reviewer` | Challenges the exact candidate against sources, evidence and every quality gate | Read-only. No edit, dispatch, approval or commit |
+| Owner | Answers material decisions and approves the exact reviewed draft | Explicit approval only |
 
-### Claude launch and isolation
+## Who owns which rule
 
-Run `/spec LD-XXX` in a normal Claude session, in the selected project or ticket worktree (not the harness checkout). The main session dispatches `repo-recon` and `spec-reviewer`. The installed spawn-depth pin stays `1`, and teams and fork mode stay disabled. No persona holds a dispatch tool; the frontmatter validator checks that.
+| Rule | Owner |
+| --- | --- |
+| The order of the run, defaults, the decision brief, approval and handoff | [commands/spec.md](../../claude/commands/spec.md) |
+| The method: scope check, capability map, open questions, draft forms, Approval Check | [spec-driven-development/SKILL.md](../../claude/skills/spec-driven-development/SKILL.md) |
+| What makes a requirement approvable; approval state; traceability; invariant proof; data lifecycle | [spec-quality-gates.md](../../claude/references/spec-quality-gates.md) |
+| The independent review, its receipt and its three-review stop | [spec-review-gate.md](../../claude/references/spec-review-gate.md) |
+| The reviewer's checks and report shape | [agents/spec-reviewer.md](../../claude/agents/spec-reviewer.md) |
+| Recon scope and how reuse claims are proved | [repository-precedent.md](../../claude/references/repository-precedent.md), [agents/repo-recon.md](../../claude/agents/repo-recon.md) |
+| Risk tiers for default decisions | [risk-tiers.md](../../claude/references/risk-tiers.md) |
+| The spec shape | [templates/spec.md](../../claude/references/templates/spec.md), [templates/bugfix-spec.md](../../claude/references/templates/bugfix-spec.md) |
+| The shape check | [check-spec.py](../../claude/skills/spec-driven-development/scripts/check-spec.py) |
+| The receipt check | [check-spec-review.py](../../claude/skills/spec-driven-development/scripts/check-spec-review.py) |
+| The commit of the ticket's documents | [ticket-ledger.md](../../claude/references/ticket-ledger.md) |
+| The pin `/plan` takes on the approved spec | [spec-pin.md](../../claude/references/spec-pin.md) |
+| Codex entry point and reviewer role | [codex/skills/spec/SKILL.md](../../codex/skills/spec/SKILL.md), [spec-reviewer.toml](../../codex/agents/spec-reviewer.toml) |
 
-### Codex
+## What the spec holds
 
-Codex's ordinary main session is the lead. The native `spec-reviewer` TOML pins `gpt-6-astra` / high, read-only sandbox and no child agents; its role policy joins the existing readers. Repo-recon retains its existing Terra/xhigh configuration. No new native coordinator role and no nested delegation.
+A full spec has these sections: Objective, Capability Map (only for several
+capabilities), Change Impact, Requirements, Material Decisions, Commands,
+Testing Strategy, Invariants and Mechanism Proof, Data Lifecycle, Boundaries,
+Open Questions. A compact spec keeps the header, Objective, Requirements and
+Testing Strategy.
 
-Native role restrictions must actually be active. A generic spawn that cannot enforce the read-only and no-child boundary is not equivalent to this reviewer. If required delegation is unavailable, the gate is blocked. Restart after installation and review/trust the native hook definitions as documented in the runtime conventions.
+- Each requirement is `### Requirement: REQ-### — Title` with a `Source:` line,
+  one EARS sentence with an RFC 2119 keyword, and GIVEN/WHEN/THEN scenarios.
+  Later stages read these forms by script.
+- Project facts stay out of the spec. The stack, the directory layout and the
+  code style live in the project's instruction files and the recon report.
+- The spec uses the terms the intake accepted, one name for one concept.
 
-## Dependency map for maintainers
+## Decisions
 
-Paths are linked from this document. Mandatory means mandatory when `/spec` is invoked, not when doing unrelated work. Existing conditional concerns still require evaluation; no ticket-size shortcut is introduced.
+| Kind of question | What `/spec` does |
+| --- | --- |
+| Low risk | Decides with the recommended option, records a `DEC-###` |
+| Low or Medium, settled by the ticket text or a repository precedent | Decides that way and cites the line |
+| Medium that nothing settles, and every High | Leaves an `OPEN QUESTION` for the owner |
+| Whether a requirement exists at all | Presents a decision brief before it drafts |
+| Waits for a prototype or a measurement | Leaves an `OPEN QUESTION` until the owner reports the result |
 
-| Kind | Source | When it is used |
-| --- | --- | --- |
-| Entry point | [commands/spec.md](../../claude/commands/spec.md) | Every spec run; canonical sequence and approval handoff |
-| Method | [spec-driven-development/SKILL.md](../../claude/skills/spec-driven-development/SKILL.md) | Every spec run |
-| Intake | [intake/SKILL.md](../../claude/skills/intake/SKILL.md) | A Jira ticket, or any target with a saved intake; see [intake.md](intake.md) |
-| Intake readiness | [intake-quality-gates.md](../../claude/references/intake-quality-gates.md), [check-intake.py](../../claude/skills/intake/scripts/check-intake.py) | Before recon: exit 0 is the only result that lets `/spec` continue |
-| Investigation | [repo-recon.md](../../claude/agents/repo-recon.md) | Before drafting/revision as prescribed by recon policy |
-| Evidence policy | [repository-precedent.md](../../claude/references/repository-precedent.md) | Recon dispatch and claimed reuse |
-| Risk | [risk-tiers.md](../../claude/references/risk-tiers.md) | Defaults, questions and consequential choices |
-| Quality policy | [spec-quality-gates.md](../../claude/references/spec-quality-gates.md) | Source coverage, semantic quality, approval, traceability, invariants, lifecycle |
-| Template | [spec.md](../../claude/references/templates/spec.md) | Applicable feature/change spec shape |
-| Template | [bugfix-spec.md](../../claude/references/templates/bugfix-spec.md) | Applicable defect spec shape |
-| Contract method | [api-and-interface-design/SKILL.md](../../claude/skills/api-and-interface-design/SKILL.md) | Interface/capability design where applicable |
-| Independent reviewer | [agents/spec-reviewer.md](../../claude/agents/spec-reviewer.md) | Every approvable new/revised candidate |
-| Review gate | [spec-review-gate.md](../../claude/references/spec-review-gate.md) | Independent review, resolution and preapproval receipt |
-| Shape check | [check-spec.py](../../claude/skills/spec-driven-development/scripts/check-spec.py) | Before presentation and after recording approval |
-| Receipt check | [check-spec-review.py](../../claude/skills/spec-driven-development/scripts/check-spec-review.py) | Before dispatch fingerprint; verify before presentation/approval |
-| Commit rules | [ticket-ledger.md](../../claude/references/ticket-ledger.md) | Approved-docs commit |
-| Plan handoff | [spec-pin.md](../../claude/references/spec-pin.md) | Approved committed candidate and later planning |
-| Runtime policy | [AGENTS.md](../../claude/AGENTS.md) | Global orchestration and pipeline boundaries |
-| Hooks | [require-pinned-model.sh](../../claude/hooks/require-pinned-model.sh), [limit-recon-write.sh](../../claude/hooks/limit-recon-write.sh) | Dispatch and recon writes |
-| Codex adapter | [spec/SKILL.md](../../codex/skills/spec/SKILL.md) | Shared workflow in Codex |
-| Codex role | [spec-reviewer.toml](../../codex/agents/spec-reviewer.toml) | Native read-only reviewer |
-| Codex policy | [policy.py](../../codex/hooks/policy.py) | Native role enforcement |
+A default never narrows or drops a behavior the ticket asks for. The report
+lists each default so the owner can override it by id.
 
-This is a stage-centric human navigation page, not another policy source. Commands, skills, reference files and runtime hooks stay canonical. The list describes principal dependencies; conditional project instructions, design evidence and deeper transitive links are not an exhaustive static graph.
+## The checks
+
+```bash
+python3 claude/skills/intake/scripts/check-intake.py check <INTAKE_PATH>
+python3 claude/skills/spec-driven-development/scripts/check-spec.py <SPEC_PATH>
+python3 claude/skills/spec-driven-development/scripts/check-spec-review.py fingerprint <SPEC_PATH>
+python3 claude/skills/spec-driven-development/scripts/check-spec-review.py check <SPEC_PATH> <RECEIPT_PATH>
+```
+
+| Check | Fails on |
+| --- | --- |
+| Intake | Any exit other than 0; see [intake.md](intake.md) |
+| Shape | A missing `Source:` line, a scenario with no THEN, a requirement with no RFC 2119 keyword, approval lines that disagree with Status |
+| Receipt | A report that is not a complete PASS, or spec bytes or HEAD that differ from the reviewed candidate |
 
 ## The review contract
 
-The main session checks existing gates, then dispatches a new reviewer context with the exact candidate and independent source evidence. Do not send the author's reasoning transcript or previous reviewer's judgment. The reviewer can inspect relevant code directly. Required external evidence must be supplied from successful reads, not invented or reduced to an unsupported assertion. A blocked review is not a pass.
+- The reviewer gets the candidate, the intake, the source text, the owner's
+  decisions, the recon reports and the design evidence. It does not get the
+  author's reasoning or an earlier review.
+- BLOCKER and REQUIRED findings block approval. Only a fresh reviewer PASS
+  closes one.
+- After three reviews of one revision without a PASS, the run stops and shows
+  the owner the open findings.
+- The receipt sits beside the spec as `<name>-definition-review.md`. It keeps
+  the pre-approval fingerprint, so it does not pass on the approved file. That
+  is expected.
+- After approval, only the approval lines and the Jira comment id change
+  without a new review.
 
-The reviewer reports BLOCKER, REQUIRED and ADVISORY findings. BLOCKER and REQUIRED findings block approval. The author resolves findings in the spec or through the owner decision process, then runs the existing checks and a fresh review. After three unsuccessful reviews in a revision, stop and present evidence and a repair recommendation. This is a stop-and-escalate rule, not a gate exemption or a lifetime retry cap.
+## Limits
 
-The review receipt sits beside the actual spec. A canonical ticket `-SPEC.md` has a corresponding `-definition-review.md`; project overrides remain supported. The receipt includes the reviewer result, counts, candidate SHA-256 and checkout HEAD, followed by the actual report and the list of reviewed inputs. It is committed with ticket docs upon approval. Do not confuse it with implementation review SARIF or a release handoff.
+- The receipt check validates the candidate identity and the report shape. It
+  cannot show that a reviewer ran, that the reviewer was independent, or that
+  the other inputs are unchanged. The main session compares those inputs.
+- The script reads a verdict that a model wrote. The owner's approval and the
+  worked example in the approval request carry the real authority.
+- No hook blocks an approval edit, and `/plan` does not require a receipt. A
+  spec approved before the gate stays approved until its next behavioral
+  revision.
 
-The fingerprint binds the preapproval spec bytes to HEAD. Re-read and check the receipt immediately before approval. Any candidate or HEAD change forces a new review. The approval edit and optional Jira comment ID are the only prescribed changes permitted after review; rerun the shape check after the approval edit. The historical preapproval receipt should remain unchanged.
+## Verification
 
-**Limits:** the receipt checker validates the candidate identity and the report shape: one report, a complete PASS, advisory findings only, coverage present, nothing unverified, and a list of reviewed inputs. It does not authenticate a model invocation, prove the reviewer was independent, judge findings, or hash every external source and dirty/untracked input. The command must establish those inputs are unchanged. The trial does not yet add a runtime approval-write hook or a `/plan` receipt requirement. Historical approved specs are accepted under the existing policy; a behavioral revision through `/spec` uses the new gate.
-
-## Changed files and deployment
-
-The branch changes the shared command, the spec skill's handoff step, the orchestration rule, the dispatch hook, the frontmatter validator and its tests, the Codex role, policy and adapter, the map parser, the workflow eval inputs and watch list, three gate cases, the contracts catalogue and the README. It adds the two agents, the review gate, the receipt checker and its tests, and these documentation pages. It changes no source spec, no template, no plan, build, test, review or release rule, and no global spawn-depth setting.
-
-`~/.claude/{agents,commands,hooks,skills,references}` link into the harness checkout. A checkout of this branch is therefore already installed. Restart Claude and Codex sessions after a change.
-
-After a change to a persona, hook, command, skill or reference, regenerate the generated files from the harness root:
+Deterministic, free. Run every step of `.github/workflows/ci.yml`;
+`tools/README.md` shows how to list them. The two spec checks have their own
+tests:
 
 ```bash
-python3 tools/checks/harness-map.py
-python3 tools/evals/eval.py gates --write-watched
+python3 tools/tests/test-check-spec.py
+python3 tools/tests/test-spec-review.py
 ```
 
-### Deterministic verification
-
-Run every step of `.github/workflows/ci.yml`. `tools/README.md` shows how to list them. The receipt checker's own tests are `python3 tools/tests/test-spec-review.py`.
-
-### Behavioral verification
-
-The existing workflow runner grants Read/Glob only. It tests decisions, not real agent dispatch. The positive approval fixture now supplies a simulated independent PASS receipt, and the negative fixture supplies an explicit approval with no receipt. Prior measured replay files are historical and are not rewritten. Run new measurements, not historical replay, before claiming effectiveness:
+Live gate cases, paid. State the cost and get the owner's approval first. The
+runner grants Read and Glob only, so it tests decisions, not real dispatch.
 
 ```bash
 python3 tools/evals/eval.py gates --tag ownerspec --tag spec-review
 python3 tools/evals/eval.py gates --tag spec --tag specgate
 ```
 
-The first line runs the approval cases: a valid receipt, a missing one and a stale one. The second line runs the other `/spec` cases, which now carry the gate text and have no Agent tool.
+A commit that changes a watched file carries an `Eval:` line: the last line of
+the gates run, or `Eval: not run - <reason>`.
 
-Also run the full relevant gates suite according to current CLI help. The commit requires an honest `Eval:` trailer from the current gates run, or `Eval: not run - <actual reason>` per existing policy. A deferred eval is not a claim that the new workflow passed. Do not use implementation-review eval results as evidence of specification-review effectiveness.
+## After a change
 
-## Handoff to Fable and Astra
+`~/.claude/{agents,commands,hooks,skills,references}` link into the harness
+checkout, so a change is live as soon as it is saved. Restart open sessions.
+Then regenerate the generated files from the harness root:
 
-Review the **diff and every added file**, independently, against current main. Do not merely rubber-stamp the new persona. Apply the harness's writing-for-agents methodology to instructions and existing check/eval policies. Fix defects, preserve all original requirements, and record the actual executed verification. Specifically:
-
-1. Verify main-profile runtime semantics from current Claude documentation and a real launch. Confirm the profile cannot be dispatched as a worker and both named children run from the selected ticket checkout. Confirm normal `/spec` and Codex `$spec` behave equivalently.
-2. Trace the entire specification path: intake, Figma access failure, decision brief, capability-map approval, fresh and focused recon, default decisions, draft, shape check, independent reviewer, revision loop, explicit approval, metadata readback, Jira opt-in/update, commit, and fresh plan session. No gate may disappear or run out of order.
-3. Review the receipt checker adversarially. Test exact draft, changed prose, changed HEAD, missing/duplicate/malformed fields, mismatched raw report, incomplete review and fresh-session approval. Assess whether source evidence fingerprints or a stronger runtime hook are necessary before adopting the gate as permanent. Check that existing approved specs and editorial revisions retain their intended semantics. Do not confuse a receipt with proof of actual model dispatch.
-4. Review the source/evidence boundary: original Jira acceptance criteria, child/linked tickets, owner decisions, Figma frames and recon limits must reach the reviewer without access to writer reasoning. Check whether a conditional Figma reader or durable design evidence is needed. A summary alone is not independent source coverage.
-5. Audit Codex installation, role configuration, reader grants, fallback behavior, native hook activation, role enumeration, validators and map generation. Do not loosen permissions to make a smoke test pass.
-6. Run every deterministic check and the focused workflow evals, then broader relevant suites. Review new and stale eval cases for changed assumptions. Use actual evidence in the commit trailer. Do not invent model invocation evidence.
-7. On representative real or isolated historical tickets, compare existing `/spec` with the revised workflow: use LD-596 (bugfix), LD-578 (frontend/security), LD-580 (data ownership, migration, async jobs), LD-387 (complex product/API/UI), LD-380 (concurrent identity mechanism). Preserve requirement coverage and detailed scenarios. Measure late findings prevented, false positives, owner interruptions, model requests, tokens/cache, wall time, and number of review loops. Do not optimize for document length alone.
-8. Check the historical LD-380 lock counterexample: same hash with different place-ID availability must not produce distinct uncoordinated writers if the claimed guarantee covers those requests. Do not assume the historical production implementation still matches that spec. Check LD-580 for in-flight measurements after a URL rewrite and stale amended decisions. These are review probes, not predetermined findings or instructions to modify production tickets.
-9. Report remaining blockers, unresolved runtime assumptions, changed policy/ADR needs and a go/no-go recommendation for the trial. Record a new ADR through the existing ADR skill once the maintainer accepts the approach. Do not reuse historical ADR numbers.
-
-Fable and Astra should review the same candidate independently before sharing findings. Reconcile conflicts in the maintainer session and rerun checks on the final candidate. The separate [relocation proposal](relocation.md) is not part of this behavioral experiment.
-
-## Review status
-
-Fable reviewed the candidate on 2026-11-30 and repaired the defects it found. Astra reviews the same candidate independently, before it reads Fable's findings.
+```bash
+python3 tools/checks/harness-map.py
+python3 tools/evals/eval.py gates --write-watched
+```

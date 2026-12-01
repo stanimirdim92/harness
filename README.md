@@ -209,5 +209,6 @@ Deliberately **not** synced:
 The existing `/spec` command remains the shared workflow for Claude and Codex.
 The main session dispatches repository recon and independent specification
 review; no agent dispatches another.
-See [the specification workflow and maintainer handoff](docs/workflows/spec.md)
-and [the separate file-relocation proposal](docs/workflows/relocation.md).
+Each stage has a maintainer page: [intake](docs/workflows/intake.md),
+[spec](docs/workflows/spec.md) and [plan](docs/workflows/plan.md). See also
+[the separate file-relocation proposal](docs/workflows/relocation.md).
