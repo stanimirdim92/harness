@@ -96,6 +96,11 @@ answer is an open question for the owner, not a gap to leave (ADR 0134).
 - A separate foundation task must be independently verifiable and consumed by
   at least two downstream tasks. A separate test task needs value before the
   production change, such as characterization evidence.
+- A task that restructures code whose behavior no test protects gets a
+  characterization task before it, in its own workstream, so a different
+  executor pins the behavior. The restructuring task depends on it and lists
+  those test files as `unchanged — pinned behavior`. A pinned test that looks
+  wrong is a stop for the owner, never an edit.
 - When independent consumers share a contract, define the contract in an
   earlier task. The consumers count as independent only after it.
 - Put expensive uncertainty first: an external API, a migration, a concurrency
