@@ -1,6 +1,6 @@
 # `/spec` — independent specification review trial
 
-**Status:** trial candidate on `experiment/spec-agents`. Fable reviewed and repaired it on 2026-11-30. The Astra review, the live gate cases and the `spec-lead` smoke test are open.
+**Status:** trial candidate on `experiment/spec-agents`. Fable reviewed and repaired it on 2026-11-30. The Astra review and the live gate cases are open. The optional `spec-lead` profile was removed on 2026-12-01: plain `/spec` does the same work without its unverified runtime assumptions.
 **Base inspected:** `stanimirdim92/harness` main at `df96fdbad5f8adc4f798a4a6c8dd4a5e36c58874`.
 **Scope:** spec orchestration, independent semantic review, evidence receipt, native Codex compatibility, checks and documentation. No template relocation or reduction of specification content.
 
@@ -14,7 +14,7 @@ The historical LD-380 specification shows why. Its duplicate predicate is place 
 
 ```mermaid
 flowchart TD
-  U[Owner / ticket] --> L[Main session: /spec or spec-lead]
+  U[Owner / ticket] --> L[Main session: /spec]
   L --> I[Intake and design evidence]
   I --> R[repo-recon]
   R --> D[Draft or revise specification]
@@ -29,13 +29,13 @@ flowchart TD
   A --> N[Fresh normal session: /plan]
 ```
 
-Both `/spec` in a normal Claude session and `$spec` in a normal Codex session use this sequence. The optional Claude `spec-lead` main-session profile is a focused way to run the same command, not another copy of the workflow. It does not create a nested agent. Existing approval, reapproval, source coverage, Figma, default-decision, capability-map, recon, invariant and lifecycle rules remain mandatory whenever applicable.
+Both `/spec` in a normal Claude session and `$spec` in a normal Codex session use this sequence. The main session is the lead; no agent dispatches another. Existing approval, reapproval, source coverage, Figma, default-decision, capability-map, recon, invariant and lifecycle rules remain mandatory whenever applicable.
 
 ## Runtime roles and ownership
 
 | Owner | Responsibility | Authority |
 | --- | --- | --- |
-| Main session / spec lead | Intake, evidence, questions, draft/revisions, dispatch, findings reconciliation, receipt and approved-docs commit | Command, skill and shared gates; never approves itself |
+| Main session | Intake, evidence, questions, draft/revisions, dispatch, findings reconciliation, receipt and approved-docs commit | Command, skill and shared gates; never approves itself |
 | `repo-recon` | Read repository and write bounded evidence report | Existing persona and write hook; no design choices |
 | `spec-reviewer` | Independently challenge exact draft against sources, evidence and all quality gates | Read-only tools; no edits, execution, dispatch, approval or commit |
 | Owner | Resolve material decisions and approve exact reviewed draft | Explicit approval only |
@@ -43,19 +43,7 @@ Both `/spec` in a normal Claude session and `$spec` in a normal Codex session us
 
 ### Claude launch and isolation
 
-Use the selected project/ticket worktree (not the harness checkout):
-
-```bash
-claude --agent spec-lead
-```
-
-Then enter `/spec LD-XXX`. The normal `/spec LD-XXX` entry point also works from the ordinary Claude main session and enforces the same independent review gate. For a new ticket worktree, use the project's normal launcher or `claude --worktree LD-XXX --agent spec-lead`, after confirming its behavior locally. Do not set `spec-lead` as the global default agent.
-
-The root profile grants the two named child roles through `Agent(repo-recon, spec-reviewer)`. The installed spawn-depth pin stays `1`, teams and fork mode stay disabled. The existing dispatch hook rejects `spec-lead` as a child even when no model override is supplied. The frontmatter validator recognizes the one main-only exception and checks its exact tool grant. All actual worker personas remain non-orchestrating. This does not claim that every tool grant is a sandbox: main-session permissions and project restrictions still apply.
-
-In the experimental profile, end the session after the approved spec handoff; launch a normal fresh session for `/plan`. `/clear` alone may retain the selected main-agent profile. Do not run `/plan` under the dedicated spec profile.
-
-**Runtime smoke test needed.** The Claude Code documentation covers `--agent` tool restrictions and the `Agent(type, type)` allowlist. It does not cover four things this profile relies on: a bare `mcp__*` in `tools:` (only `mcp__<server>__*` is documented there), `AskUserQuestion` in a main-thread agent, `ToolSearch` in an agent tool list, and what `/clear` does to the profile. Use plain `/spec` for the first trial ticket. Then verify the installed Claude version's `--agent` support, named-child allowlist, deferred MCP tools and skill discovery in the main profile. Check `AskUserQuestion`, Jira read/conditional comment, Figma reads, repo-recon write scope, reviewer tool grants, and approval/commit behavior. If the restricted profile cannot use required connectors, report blocked or use ordinary `/spec` in the same ticket checkout; never skip a gate.
+Run `/spec LD-XXX` in a normal Claude session, in the selected project or ticket worktree (not the harness checkout). The main session dispatches `repo-recon` and `spec-reviewer`. The installed spawn-depth pin stays `1`, and teams and fork mode stay disabled. No persona holds a dispatch tool; the frontmatter validator checks that.
 
 ### Codex
 
@@ -70,7 +58,6 @@ Paths are linked from this document. Mandatory means mandatory when `/spec` is i
 | Kind | Source | When it is used |
 | --- | --- | --- |
 | Entry point | [commands/spec.md](../../claude/commands/spec.md) | Every spec run; canonical sequence and approval handoff |
-| Optional session profile | [agents/spec-lead.md](../../claude/agents/spec-lead.md) | Explicit Claude main-session launch only |
 | Method | [spec-driven-development/SKILL.md](../../claude/skills/spec-driven-development/SKILL.md) | Every spec run |
 | Intake | [intake/SKILL.md](../../claude/skills/intake/SKILL.md) | A Jira ticket, or any target with a saved intake; see [intake.md](intake.md) |
 | Intake readiness | [intake-quality-gates.md](../../claude/references/intake-quality-gates.md), [check-intake.py](../../claude/skills/intake/scripts/check-intake.py) | Before recon: exit 0 is the only result that lets `/spec` continue |

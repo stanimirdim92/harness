@@ -71,7 +71,7 @@ Aliases for the old names and a blanket intake prerequisite for every `/spec` re
 
 Not touched, on purpose: `docs/workflows/relocation.md`, `laravel/files`, old ADR files, audits, `tools/evals/archive`, the observation log and the measured replay outputs. They still name the old skills as history.
 
-The spec-review architecture is unchanged: `spec-reviewer`, `check-spec-review.py`, `spec-review-gate.md` and `spec-lead`. The integration point is one paragraph in `commands/spec.md`.
+The spec-review architecture is unchanged: `spec-reviewer`, `check-spec-review.py` and `spec-review-gate.md`. The `spec-lead` profile was removed afterwards, in its own commit. The integration point is one paragraph in `commands/spec.md`.
 
 ## 5. Gates that changed
 
@@ -296,4 +296,3 @@ This branch contains `experiment/spec-agents`. It can merge only with or after t
 - The trigger behavior of the new `description` is unmeasured: whether it fires on "work on WF-123" as reliably as the old one, and whether it stays quiet on a status question.
 - `spec-reviewer` and `spec-review-gate.md` are unchanged. No text tells the reviewer how to read an amended line. The line itself carries `Amended by OD-n` and `Effective:`, and `/spec` now has the rule. A reviewer that holds a spec to the original wording would be a false finding to watch for in the trial.
 - The freshness comparison (Gates §3) has no eval case.
-- The `spec-lead` profile was not launched with the new intake paragraph.

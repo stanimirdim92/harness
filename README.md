@@ -207,8 +207,7 @@ Deliberately **not** synced:
 ## Specification agent trial
 
 The existing `/spec` command remains the shared workflow for Claude and Codex.
-For a dedicated Claude main session, start `claude --agent spec-lead` in the
-selected ticket checkout and run `/spec`. The profile dispatches repository
-recon and independent specification review; it is not a nested worker.
+The main session dispatches repository recon and independent specification
+review; no agent dispatches another.
 See [the specification workflow and maintainer handoff](docs/workflows/spec.md)
 and [the separate file-relocation proposal](docs/workflows/relocation.md).
