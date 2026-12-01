@@ -24,7 +24,7 @@ a compaction summary.
 - A commit made in conversation, outside every stage, that changes more than
   the ticket's docs gets an `unplanned commit` item that names its short sha.
   A behavior change also gets a `DEC-###` in the spec, and the plan goes to
-  `Needs replan`.
+  `Needs replan` unless it is an owner amendment (`spec-quality-gates.md` §2).
 - A commit that a stage makes is recorded by that stage and gets no item:
   a task commit, a review fix or verify fix whose `Task:` trailer names the
   finding or `REQ` ids, and the docs commit of a stage (spec, plan, todo,
@@ -36,7 +36,8 @@ a compaction summary.
 reports: the spec, plan, todo, open items and review SARIF it changed, in one
 commit (ADR 0155). Do not commit each owner ruling or ledger item on its own.
 A ruling recorded between stages waits, uncommitted, for the next stage's
-docs commit. When that stage needs a clean tree before it starts, it first
+docs commit. An owner amendment is the exception: the plan pins a spec
+commit, so commit the amended spec at once. When that stage needs a clean tree before it starts, it first
 commits the waiting docs in one commit. Code and test commits stay as `/build`
 and `/test` make them.
 

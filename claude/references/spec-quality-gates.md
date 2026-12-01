@@ -85,6 +85,23 @@ in the conversation where approval happened.
   `Needs reapproval` in the same edit that makes the change, not at the end of
   the session. Editorial edits (typos, formatting, wording that changes no
   behavior) leave the status alone.
+- **Owner amendment.** The owner can change approved behavior with one stated
+  decision, and the spec stays `Approved`, when all of these hold:
+  - the owner states the change in the session, in their own words;
+  - it changes requirements that exist, and you name each `REQ-###`;
+  - it adds no requirement and changes no schema, public contract, invariant
+    or Boundaries `Never:` rule;
+  - no task is added, removed or reordered: only acceptance criteria of
+    existing tasks change.
+
+  Record it in one edit: a `DEC-###` that quotes the owner's words, with
+  `Decided by: owner, <date>` and an `Amends:` line that names each
+  requirement, then the changed scenarios. Commit the spec. Re-pin the plan
+  (`spec-pin.md`) and update the acceptance criteria of the tasks that carry
+  those requirements; set a `Done` task that no longer meets them back to
+  `Pending`. `/test` and `/review` judge the candidate against the amended
+  spec. A change beyond these bounds, or one the owner did not state, sets
+  `Needs reapproval`.
 - `/plan` refuses to proceed on any status other than `Approved`, and returns
   the spec to `/spec`. This is a document check, not a memory check: read the
   header from disk rather than trusting that approval was seen earlier in the

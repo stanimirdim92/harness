@@ -28,7 +28,8 @@ readable by a later session or a downstream gate.
 - A material plan change sets `Needs replan` in the same edit: a task added,
   removed or rescoped, a dependency or workstream reassignment, a changed
   decision, a changed contract, or a changed verification command. Fixing a typo
-  or clarifying wording does not.
+  or clarifying wording does not, and neither does an acceptance-criteria
+  edit that follows an owner amendment (`spec-quality-gates.md` §2).
 - `/build` refuses to dispatch against anything other than `Approved`.
 - A task's `Status:` line (`Pending` → `Done`) is build progress, not a plan
   change: flipping it never moves the plan out of `Approved`.

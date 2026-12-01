@@ -139,14 +139,15 @@ complete. Those go to the independent review.
   pre-approval fingerprint, so it does not pass on the approved plan. That is
   expected.
 - Every approval request passes the review: a new plan, and a plan that
-  returns from `Needs replan`. An editorial edit and a re-pin request no
-  approval.
+  returns from `Needs replan`. An editorial edit, a re-pin and an owner
+  amendment request no approval.
 
 ## Changes after approval
 
 | Change | Path |
 | --- | --- |
 | Editorial edit to the spec | Re-pin and proceed ([spec-pin.md](../../claude/references/spec-pin.md)) |
+| Owner amendment: one stated decision on existing requirements, no task added, removed or reordered | Record a `DEC-###`, re-pin, update the task criteria; both approvals stay ([spec-quality-gates.md](../../claude/references/spec-quality-gates.md) §2) |
 | Any other behavior change | Spec `Needs reapproval`, plan `Needs replan`, both review gates |
 | Material plan edit with no behavior change | `Needs replan`, the plan review, a new approval |
 

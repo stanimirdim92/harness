@@ -108,8 +108,8 @@ reviewed draft. An approval given before that review does not carry over.
 
 After the owner approves the reviewed candidate, the approval metadata and
 the Jira comment id are the only spec lines that change without a new review.
-An editorial edit under `spec-quality-gates.md` §2 needs none either. A
-behavioral edit follows the normal revision and reapproval process, with this
+An editorial edit or an owner amendment under `spec-quality-gates.md` §2
+needs none either. Any other behavioral edit follows the normal revision and reapproval process, with this
 gate. The receipt keeps the pre-approval fingerprint, because it records what
 the reviewer saw. Leave it as written; the check no longer passes on the
 approved spec, and that is expected. Commit the receipt with the ticket's

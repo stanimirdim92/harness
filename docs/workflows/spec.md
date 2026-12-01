@@ -116,8 +116,8 @@ python3 claude/skills/spec-driven-development/scripts/check-spec-review.py check
 - The receipt sits beside the spec as `<name>-definition-review.md`. It keeps
   the pre-approval fingerprint, so it does not pass on the approved file. That
   is expected.
-- After approval, only the approval lines and the Jira comment id change
-  without a new review.
+- After approval, the approval lines, the Jira comment id, an editorial edit
+  and an owner amendment change the spec without a new review.
 
 ## Limits
 

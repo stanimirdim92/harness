@@ -221,7 +221,8 @@ A material edit to an approved plan—task scope, dependency, workstream,
 decision, contract, or verification command—sets `Needs replan` in the same
 edit and requires the Approval Check plus renewed human approval. Editorial
 corrections do not. If the pinned spec changes behaviorally, the spec returns to
-`/spec` and the plan becomes `Needs replan`. See
+`/spec` and the plan becomes `Needs replan`, except for an owner amendment
+(`../../references/spec-quality-gates.md` §2). See
 `../../references/plan-quality-gates.md` §1 and
 `../../references/spec-pin.md`.
 

@@ -421,5 +421,7 @@ so none of its records update. Record it in the same session:
   `unplanned commit` item to `docs/tickets/<TICKET>/<TICKET>-open.md` that names its
   short sha (`../references/ticket-ledger.md`).
 - For a behavior change, also add a `DEC-###` to the spec. Add an `Amends:`
-  line when it changes an earlier rule, and set the plan to `Needs replan`.
+  line when it changes an earlier rule. An owner amendment within
+  `../references/spec-quality-gates.md` §2 keeps both approvals; any other
+  behavior change sets the plan to `Needs replan`.
 - Run `check-ledger.py <TICKET>` before you end the session.
