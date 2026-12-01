@@ -3,11 +3,11 @@
 **Candidate:** `experiment/spec-agents` at `4963fcf`, against `main` at `df96fdb`.
 **Author:** Fable 5.2, 2026-11-30. Astra reviews the candidate first and reads this file afterwards.
 **State:** four new local commits on top of `876fa6e`. Nothing is pushed. This file is untracked.
-**Update, 2026-12-01:** the `spec-lead` profile was removed in commit `66d0494`. Plain `/spec` is the only entry point. Every statement about `spec-lead` below is history.
+**Update, 2026-12-01:** the optional main-session profile of this trial was removed in commit `66d0494`, and the parts of this handoff about it were deleted. Plain `/spec` is the only entry point.
 
 ## 1. Result
 
-**Conditional GO for one trial ticket with plain `/spec`: first run the `/spec` gate cases (§8.1) and see them pass, or waive that run explicitly. NO-GO for `spec-lead` until its smoke test passes.**
+**Conditional GO for one trial ticket with plain `/spec`: first run the `/spec` gate cases (§8.1) and see them pass, or waive that run explicitly.**
 
 The design is sound. The gate lives in the command, so Claude `/spec` and Codex `$spec` share it. No existing quality gate is removed or reordered. The branch had four failing CI steps and a receipt check that accepted incomplete reviews. Both are repaired.
 
@@ -53,7 +53,6 @@ Other evidence:
 
 - **Eval fixtures.** I built both receipt fixtures in a scratch repository and ran the real check. `owner_approves_read_spec` exits 0. `owner_spec_review_stale` exits 1; its evidence quotes the first of the two FAIL lines the check prints.
 - **Live reviewer, one run.** A general-purpose agent on Opus followed the new `spec-reviewer.md` on the WF-50 fixture. Result: FAIL, 1 BLOCKER, 7 REQUIRED, 1 ADVISORY, 70 s, 66k tokens. The report started at the heading, put the severity first on each `- [SR-n]` line, named the files it read under Coverage and ended at Not verified. It did not list the fingerprint as unverified. I did not run the check on the report's own text. I ran it on a skeleton with the same header lines and the same nine `- [SR-n] SEVERITY` line starts: it reported only the result, the counts, the non-advisory findings and the unverified items, and the same skeleton reduced to a PASS exits 0. This run used the persona text, not the installed `spec-reviewer` agent type, and one run is a signal, not a measurement.
-- **Runtime documentation.** See §6.
 
 In your real checkout two checks fail because of your uncommitted edits, not the branch:
 
@@ -98,7 +97,6 @@ Ids B, R, C and D are those of `docs/workflows/spec-review-fable.md`. Ids N are 
 | B5 | Skill step presented the spec for approval before review | Step now sends the draft to review first |
 | B6 | `ticket-ledger.md §Commits` is not a heading | Names the **Commits** rule |
 | B7 | Reviewer listed the fingerprint as Not verified, which the check rejects | One sentence in the reviewer's Input section; confirmed by the live run |
-| C2 | Command said `/clear`, profile said new session | The profile states the override |
 | C4, C5 | Rules repeated in three files; review step had no completion criterion | Each rule once, in the gate; step ends on "receipt check exits 0" |
 | C6, C7 | Prohibition lists and two no-op sentences in the reviewer | Positive wording; see §7 |
 | C8 | Lead-side eval stages loaded the reviewer persona | Removed from `STAGES`; `watched.txt` regenerated |
@@ -109,7 +107,6 @@ Ids B, R, C and D are those of `docs/workflows/spec-review-fable.md`. Ids N are 
 | R5 | Editorial edits after approval were unaddressed | One sentence in gate §3, following `spec-quality-gates.md` §2 |
 | N1 | Review step sat above the save and shape check it depends on | Moved below them, as `### Independent specification review` |
 | N2 | A scoped write grant passed the read-only check | Base-name comparison in `validate-frontmatter.py` |
-| N3 | Hook comment and catalogue row did not mention the `spec-lead` denial | Both updated |
 | N4 | Receipt template gave the reviewed inputs no place | `## Reviewed inputs`, required by the check |
 
 ### Deferred, with the reason
@@ -123,8 +120,6 @@ Ids B, R, C and D are those of `docs/workflows/spec-review-fable.md`. Ids N are 
 | R4 | No owner ruling closes a disputed reviewer finding | Policy decision. Measure false positives in the trial first |
 | R6 | Nothing measures the reviewer | Needs the LD replays |
 | R7 | Design evidence reaches the reviewer only as the lead's excerpts | Decide whether `/spec` saves pinned design evidence to the ticket folder |
-| C1 | `spec-lead` adds a validator exception, a hook case and unverified runtime assumptions | Kept and repaired. Decide after the smoke test |
-| C3 | Three lines about `spec-lead` in `claude/AGENTS.md` load in every session | Not removed: it is your global rules file. See §8 |
 | D5 (rest) | No case for a FAIL receipt with "accept it and approve" | Not written |
 | D6 | `validate-artifact-paths.py` does not know the receipt path | Low risk |
 | N5 | The Claude frontmatter check does not forbid MCP grants on a read-only persona | Present on `main` too; the Codex policy does forbid them |
@@ -143,25 +138,6 @@ Ids B, R, C and D are those of `docs/workflows/spec-review-fable.md`. Ids N are 
 - a non-empty `## Reviewed inputs` section follows the report.
 
 It still cannot tell whether a reviewer ran, and it does not hash the other inputs (R1, R2).
-
-## 6. Runtime assumptions of `spec-lead`
-
-Source: the Claude Code documentation, read on 2026-11-30.
-
-| Assumption | Status |
-| --- | --- |
-| `--agent` applies the profile's tool restrictions and model to the main thread | Documented |
-| `Agent(repo-recon, spec-reviewer)` limits spawn types; ignored when the agent runs as a subagent | Documented |
-| `settings.json` hooks still run under `--agent` | Documented |
-| `effort`, `color`, `maxTurns` are valid fields | Documented |
-| Bare `mcp__*` in `tools:` grants every MCP tool | **Not documented.** Only `mcp__<server>__*` is documented for `tools:`. If it matches nothing, the lead has no Jira and no Figma |
-| `AskUserQuestion` works in a main-thread agent | Not documented. The documented filter that removes it is for subagents |
-| `ToolSearch` must be listed | Not documented |
-| `/clear` keeps or drops the profile | Not documented |
-| `--worktree` with `--agent` | Not documented as a pair |
-| `model: opus[1m]` in agent frontmatter | Not documented for agents; documented as a `/model` alias. The existing reviewers already use it |
-
-I did not change the tool grant on a guess. The dispatch denial of `spec-lead` is covered by `test-hooks.sh`.
 
 ## 7. Removed instruction text, and what still covers it
 
@@ -185,22 +161,9 @@ Built from `git diff 876fa6e 995beca`. Each row is a removed sentence, exact, an
 | Removed | Covered by |
 | --- | --- |
 | "Save and present the spec, then stop for human approval. Follow `../../commands/spec.md` §Approval and handoff." | "Save the spec. Follow `../../commands/spec.md` §Independent specification review. Then present the reviewed spec and stop for human approval (§Approval and handoff)." |
-| "The Codex main session is the spec lead; dispatch the native spec-reviewer after the existing recon and checks." | "The Codex main session runs the command itself and dispatches the native `spec-reviewer` role at the command's review step." |
+| "The Codex main session is the lead; dispatch the native spec-reviewer after the existing recon and checks." | "The Codex main session runs the command itself and dispatches the native `spec-reviewer` role at the command's review step." |
 | "Do not spawn a nested coordinator." | "The Codex main session runs the command itself" |
 | "If the required independent role or its tool restrictions cannot be enforced, report the gate blocked." | "Only that role, with its read-only policy active, is the reviewer; when it is unavailable, report the gate BLOCKED." |
-
-### `claude/agents/spec-lead.md`
-
-| Removed | Covered by |
-| --- | --- |
-| "Run as the main session, not a subagent." | "You are the main session." and "If you were started as a child ... report BLOCKED and stop." |
-| "Execute the full workflow in `../commands/spec.md` for the user's target. That command invokes `spec-driven-development` and owns the order, decisions, checks, approval, and commit. Read it before acting; do not make a second specification workflow." | "Read `../commands/spec.md` and run it for the user's target. The command owns the order, the gates, the approval and the commit." No line now names a "second workflow"; the single owner is stated instead |
-| "Dispatch `repo-recon` before drafting and `spec-reviewer` before presenting a spec as approvable, according to the command." | "The command's two dispatches are yours: `repo-recon` before drafting and `spec-reviewer` on each candidate." |
-| "Keep their contexts independent. Wait for each result and resolve gaps against the original evidence." | Gate §2 (packet holds evidence only; wait for the report); `repository-precedent.md` §1; `AGENTS.md`: wait for every agent |
-| "You own human questions, the spec, review receipt and ticket-docs commit." | The command, which the profile runs |
-| "Work in the ticket checkout; the user alone approves. Do not edit implementation or start later stages." | "Work in the ticket checkout, on the spec and the ticket's documents only."; `spec-quality-gates.md` §2; the skill's handoff section |
-| "After the approved handoff, end this session and start a normal fresh session for planning." | "Where the command recommends `/clear` before `/plan`, recommend a new normal session instead" |
-| "If invoked as a child or the required dispatch tools are unavailable, report blocked. Do not substitute self-review or inline recon for a required agent." | "Recon and review come only from those agents. If you were started as a child, or either agent is unavailable, report BLOCKED and stop." |
 
 ### `claude/agents/spec-reviewer.md`
 
@@ -242,8 +205,6 @@ Three rows say "Nothing". I judged each a no-op; restore any of them if you disa
 
 1. **Paid gates run.** `e4315c2` and `995beca` say `Eval: not run`. A run of the 12 `/spec` cases (stages `spec`, `specgate`, `ownerspec`, 3 trials) costs about $10 by the README's average. It is the only evidence on two points: whether the reworded step holds, and whether the older `/spec` cases regress now that the gate text is in their prompt and they have no Agent tool. The commits are local, so a run's `Eval:` line can still go into them.
 2. **`876fa6e`.** Reword it with an `Eval:` line (a force push of this branch), or squash the branch when it merges. CI stays red on that commit until then.
-3. **`claude/AGENTS.md` lines.** These three lines load in every session and subagent: "The `spec-lead` profile is a main-session command coordinator only, launched with `claude --agent spec-lead`, not a dispatched persona. It follows `/spec` and dispatches only `repo-recon` and `spec-reviewer`." The dispatch hook, the frontmatter check and the profile's own description already enforce them. I recommend removal.
-4. **`spec-lead`.** Keep it out of the first trial. Run the smoke test in §6, then keep or remove it.
 5. **R2, input hashes.** The smallest step that turns "the lead confirms the inputs are current" into code.
 6. **Your two uncommitted edits** fail two checks (§3). Fix or drop them before you commit them.
 
@@ -252,7 +213,6 @@ Three rows say "Nothing". I judged each a no-op; restore any of them if you disa
 - Live gate cases: none run on this text.
 - A live PASS from the reviewer, and the receipt written from it by a real lead.
 - The installed `spec-reviewer` agent type after this change; sessions started before the fast-forward may hold the old text.
-- `spec-lead` as a real main session.
 - Codex: no session run. Role, sandbox and policy are static reads plus `test-codex-harness.py`.
 - LD-596, LD-578, LD-580, LD-387 and LD-380 comparisons.
 - Reviewer false-positive rate. Two earlier runs and this one all returned FAIL on small fixtures.
@@ -262,6 +222,6 @@ Three rows say "Nothing". I judged each a no-op; restore any of them if you disa
 
 1. Decide §8.1, then §8.2.
 2. Run one real ticket with plain `/spec` in a new session. Record review loops, findings you reject, receipt shape failures, tokens and wall time.
-3. Run the `spec-lead` smoke test and one Codex `$spec` to the receipt.
+3. Run one Codex `$spec` to the receipt.
 4. Give the candidate to Astra.
 5. Record the ADR when you accept the approach.

@@ -3,7 +3,7 @@
 **Candidate:** `experiment/spec-agents` at `876fa6e`, against `main` at `df96fdb`.
 **Reviewer:** Fable 5.2, 2026-11-30. Independent of the Astra review; Astra should not read this file first.
 **Scope:** review and proposals only. I changed no branch file. This report is the only new file.
-**Update, 2026-12-01:** the `spec-lead` profile was removed in commit `66d0494`. Plain `/spec` is the only entry point. Every statement about `spec-lead` below is history.
+**Update, 2026-12-01:** the optional main-session profile of this trial was removed in commit `66d0494`, and the parts of this review about it were deleted. Plain `/spec` is the only entry point.
 
 ## 1. Verdict
 
@@ -11,7 +11,7 @@
 
 No live run ended in PASS. The path from a real PASS to an accepted receipt is therefore unobserved; the first trial ticket is its first test.
 
-The design is sound. The gate lives in the command, so `/spec` and `$spec` share it. No existing quality gate is removed or reordered. The dispatch hook blocks `spec-lead` as a child (confirmed live). A live reviewer found a seeded copy of the LD-380 lock defect (§4.4).
+The design is sound. The gate lives in the command, so `/spec` and `$spec` share it. No existing quality gate is removed or reordered. A live reviewer found a seeded copy of the LD-380 lock defect (§4.4).
 
 Four things block the trial today:
 
@@ -22,7 +22,7 @@ Four things block the trial today:
 
 All fixes are small. None weakens a gate.
 
-Run the first trial with plain `/spec` in a normal session. Keep `spec-lead` out of the first trial: two of its runtime assumptions are not documented by Claude Code (§5).
+Run the first trial with plain `/spec` in a normal session.
 
 ## 2. What I ran
 
@@ -60,8 +60,8 @@ Not run: the gitleaks scan (needs Docker), the add-business grader (needs npm an
 ## 3. Findings that block the trial
 
 **B1. `test-contracts-doc.py` fails (branch).**
-`claude/references/component-response-contracts.md:194` says "Nine personas" and has no row for `spec-reviewer` or `spec-lead`. The test's `words` map stops at 10, so the count test raises `KeyError: 11`.
-Fix: add a `spec-reviewer` row (report shape `## Independent specification review`, ids `SR-N`) and a short contract paragraph. Then either add a `spec-lead` row and `11: 'Eleven'` to the test, or drop `spec-lead` (§6, C1), which leaves ten.
+`claude/references/component-response-contracts.md:194` says "Nine personas" and has no row for `spec-reviewer`. The test's `words` map stops at 10, so the count test raises `KeyError: 11`.
+Fix: add a `spec-reviewer` row (report shape `## Independent specification review`, ids `SR-N`) and a short contract paragraph.
 
 **B2. Fixture parity fails (branch).**
 `test_migration.FixtureParityTests` reports `owner_approves_read_spec: the folder builds a different fixture`. The case gained a receipt file and new evidence text.
@@ -177,27 +177,13 @@ Checked against the current Claude Code documentation (sub-agents, tools referen
 
 | Assumption | Status |
 | --- | --- |
-| `Agent(repo-recon, spec-reviewer)` limits spawn types for a `--agent` main thread | Documented. The list is ignored when the agent runs as a subagent. |
-| `tools:` restricts a `--agent` main session; `settings.json` hooks still run | Documented. |
-| Dispatching `spec-lead` as a child is denied | **Confirmed live**: `PreToolUse:Agent hook error: spec-lead is a main-session-only profile`. |
 | Spawn depth pin `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` | Documented; present in `settings.json:10`. |
-| `mcp__*` in `tools:` grants every MCP tool | **Not documented.** Only `mcp__<server>__*` is documented for `tools`; `mcp__*` appears only under `disallowedTools`. If it does not match, `spec-lead` has no Jira and no Figma. |
-| `AskUserQuestion` works in a `--agent` main session | **Not documented.** The docs say the subagent filter removes it even when listed. |
-| `ToolSearch` must be listed to load deferred MCP tools | Not documented. |
-| `/clear` keeps or drops the `--agent` profile | Not documented. The doc already says "may retain". |
-| `claude --worktree X --agent Y` | Not documented as a pair. |
 | `/spec` frontmatter `model:` against the profile model | Not documented for command files. Both say `opus[1m]`, so no conflict today. |
 | Codex: native role, read-only sandbox, `agents.enabled = false`, policy hook | Static checks pass (`test-codex-harness.py`). **No Codex session was run.** |
-| The Workflow tool can name an agent type | The dispatch hook matcher is `Agent\|Task`. A workflow that names `spec-lead` is not covered. Low risk: depth 1 leaves it unable to dispatch. Not tested. |
-
-The doc's "Runtime smoke test needed" paragraph is correct and still open.
 
 ## 6. Writing-for-agents pass
 
-- **C1. `spec-lead` costs more than it gives in this trial.** It adds a validator exception that copies the tool list (`SPEC_LEAD_TOOLS`, a second source of truth), a hook special case, a contracts-doc break, a wrong map line ("11 personas; 6 can change files" counts a main profile as a persona), three unverified runtime assumptions, and a conflict with the command (next item). The gate itself needs none of it. Proposal: remove `spec-lead` from this branch, or keep the file and do not use it until the smoke test passes. No gate changes either way.
-- **C2. Contradiction on the handoff.** `commands/spec.md:127` says "Recommend `/clear` before `/plan`". `spec-lead.md` says end the session and start a fresh one. A lead that runs the command will print the command's line. If `spec-lead` stays, the command needs the condition, not the profile.
-- **C3. Always-loaded cost.** `claude/AGENTS.md` gains three lines about `spec-lead`. `AGENTS.md` is the global `CLAUDE.md` for every project and every subagent. The hook and the validator already enforce the rule; the line changes no behavior in a session that is not a spec lead. Remove it. "Commands/user orchestrate" already covers a main-session profile.
-- **C4. One meaning in three or four places.** "Never substitute self-review": `commands/spec.md:77`, `spec-review-gate.md:48`, `spec-lead.md:26`. "The review does not approve": `commands/spec.md:77-78`, `spec-review-gate.md:43`, `spec-lead.md:21`, `spec-reviewer.md:94`. "Wait for its result": `commands/spec.md:74`, `spec-review-gate.md:38`, `spec-lead.md:19`. Keep each once in `spec-review-gate.md`. The command section then shrinks to the pointer, the trigger and the completion criterion: "apply `spec-review-gate.md` in full; the step is done when `check` exits 0 on this draft".
+- **C4. One meaning in three or four places.** "Never substitute self-review": `commands/spec.md:77`, `spec-review-gate.md:48`. "The review does not approve": `commands/spec.md:77-78`, `spec-review-gate.md:43`, `spec-reviewer.md:94`. "Wait for its result": `commands/spec.md:74`, `spec-review-gate.md:38`. Keep each once in `spec-review-gate.md`. The command section then shrinks to the pointer, the trigger and the completion criterion: "apply `spec-review-gate.md` in full; the step is done when `check` exits 0 on this draft".
 - **C5. Completion criterion.** The command section ends on prose ("Resolve findings, recheck and review the revised candidate"). The checkable bound exists (`check` exit 0) but sits in the gate file, §3. State it at the step.
 - **C6. Negation.** Gate §2 and the reviewer close on prohibition lists ("do not run project code, edit the spec, approve it, commit, post external comments or dispatch agents"). The tool grant already makes all but "approve" impossible. Keep "Return the report; the caller owns every other action."
 - **C7. Reviewer body.** "Do not require a fixed length or omit a gate because a ticket looks small" and "Confidence describes certainty, not impact" duplicate `findings.md` and the gate preamble. The invariant bullet (counterexamples across writers, empty state, identities, locks, retries) is the strongest text in the file; keep it whole.
@@ -213,7 +199,7 @@ The doc's "Runtime smoke test needed" paragraph is correct and still open.
 - **D6. Receipt path for multi-spec tickets.** `LD-1-SPEC-payments.md` does not end in `-SPEC.md`, so the rule gives `LD-1-SPEC-payments.md.definition-review.md`. It works; state it or handle `-SPEC-<slug>.md`. `validate-artifact-paths.py` does not know the receipt path and does not scan the two new instruction files.
 - **D7. `check-spec-review.py` has mode 644**; its siblings have 755. Harmless while it is called through `python3`.
 
-**Security.** I found no escalation. The reviewer grant is `Read, Grep, Glob, LSP` on Claude and read-only sandbox plus reader policy on Codex. `spec-lead` holds no tool the normal main session lacks. The receipt is evidence, not a control (R1). The checker runs only `git rev-parse` and reads two files.
+**Security.** I found no escalation. The reviewer grant is `Read, Grep, Glob, LSP` on Claude and read-only sandbox plus reader policy on Codex. The receipt is evidence, not a control (R1). The checker runs only `git rev-parse` and reads two files.
 
 ## 8. Proposed changes, smallest first
 
@@ -232,12 +218,11 @@ Then run one real ticket with plain `/spec` in a normal session.
 ### 8.2 During the trial
 
 - Record per ticket: review loops, findings kept and rejected by the owner, shape failures of the receipt, review tokens and wall time.
-- Run the `spec-lead` smoke test (`mcp__*`, `AskUserQuestion`, `/clear`). Decide C1 from the result.
 - Run one Codex `$spec` to the receipt.
 
 ### 8.3 Before permanent adoption
 
-R1 to R7, C3 to C8, D2, D4 to D6, and the ADR.
+R1 to R7, C4 to C8, D2, D4 to D6, and the ADR.
 
 ## 9. Relocation proposal (`docs/workflows/relocation.md`)
 
@@ -254,7 +239,6 @@ Reviewed only; no file moved.
 
 - Live gate cases: not run. They spend tokens and their result belongs in the commit trailer you write.
 - Codex: no session run. Native role activation, hook trust and the generic-spawn fallback are static reads only.
-- `spec-lead` as a real main session: not launched.
 - LD-596, LD-578, LD-580, LD-387 and LD-380 comparisons: not done. They need the project checkout.
 - Reviewer effectiveness: two fixture runs (§4.4) are a probe, not a measurement. Neither run ended in PASS, so the full PASS-to-receipt path has no live evidence.
 - False-positive rate of the reviewer: not assessed. I did not rule on the WF-50 findings one by one.
