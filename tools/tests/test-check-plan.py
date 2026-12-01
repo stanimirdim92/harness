@@ -114,6 +114,53 @@ class CheckPlan(unittest.TestCase):
         _, warn = run(todo=TODO.replace('**Requirements:** REQ-001', '**Requirements:** REQ-002', 1))
         self.assertTrue(any('T001: packet names REQ-002' in m for m in warn))
 
+    def test_a_dependency_cycle_fails(self):
+        plan = PLAN.replace('(S, ws-main, deps: —)', '(S, ws-main, deps: T002)')
+        fail, _ = run(plan)
+        self.assertIn('dependency cycle: T001 → T002 → T001', fail)
+        fail, _ = run(PLAN.replace('(S, ws-main, deps: —)', '(S, ws-main, deps: T001)'))
+        self.assertIn('dependency cycle: T001 → T001', fail)
+
+    def test_a_file_is_created_before_it_is_used(self):
+        # T001 uses the file T002 creates, and does not depend on T002.
+        todo = (PACKET.format(tid='T001', title='Send', ids='REQ-001')
+                + PACKET.format(tid='T002', title='Log', ids='REQ-002, TD-001')
+                .replace('- `app/Reminders.php`', '- `app/Reminders.php` (new)'))
+        _, warn = run(todo=todo)
+        self.assertEqual(warn, ['T001: uses `app/Reminders.php`, which T002 creates; T001 must depend on T002'])
+        # The other way round is in order: T002 depends on T001.
+        todo = (PACKET.format(tid='T001', title='Send', ids='REQ-001')
+                .replace('- `app/Reminders.php`', '- `app/Reminders.php` (new)')
+                + PACKET.format(tid='T002', title='Log', ids='REQ-002, TD-001'))
+        self.assertEqual(run(todo=todo)[1], [])
+
+    def test_a_checkpoint_orders_the_tasks_above_it(self):
+        plan = PLAN.replace('deps: T001, CP-001', 'deps: CP-001')
+        todo = (PACKET.format(tid='T001', title='Send', ids='REQ-001')
+                .replace('- `app/Reminders.php`', '- `app/Reminders.php` (new)')
+                + PACKET.format(tid='T002', title='Log', ids='REQ-002, TD-001'))
+        self.assertEqual(run(plan, todo=todo)[1], [])
+
+    def test_files_are_checked_on_disk_with_a_root(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            check = lambda todo: [m for _, _, m in cp.check(PLAN, SPEC, [('todo', todo)], root)[1]]
+            missing = '`app/Reminders.php` does not exist; correct the path or mark it (new)'
+            self.assertEqual(check(TODO), [f'T001: {missing}', f'T002: {missing}'])
+            new = TODO.replace('- `app/Reminders.php`', '- `app/Reminders.php` (new)', 1)
+            self.assertEqual(check(new), [])
+            (root / 'app').mkdir()
+            (root / 'app/Reminders.php').write_text('')
+            self.assertEqual(check(TODO), [])
+            self.assertEqual(check(new), ['T001: `app/Reminders.php` is marked (new) but exists'])
+            # A Done task is not checked: its files may be created or deleted already.
+            done = new.replace('**Status:** Pending', '**Status:** Done', 1)
+            self.assertEqual(check(done), [])
+            # A glob names no single file.
+            self.assertEqual(check(TODO.replace('`app/Reminders.php`', '`lang/*/x.php`')), [])
+
     def test_shorthand_file_paths_warn(self):
         todo = TODO.replace("- `app/Reminders.php`", "- `app/Http/Controllers/Api/`, `Http/Requests/`, `Data/`", 1)
         _, warn = run(todo=todo)

@@ -13,6 +13,7 @@ Failures (exit 1):
   - the plan header lacks `Status:`, `Spec:` or `Spec revision:`;
   - a Task Index line does not read `- [ ] T### (size, ws-name, deps: …) [ids]: outcome`;
   - a task id repeats, names no REQ or TD id, or depends on an id the plan does not define;
+  - the task dependencies form a cycle;
   - with --spec: a requirement of the spec has no task (unless the spec marks it
     withdrawn, or the plan lists modules under `Not yet planned:`, which turns
     this into a warning), or a task names a REQ id the spec does not have;
@@ -25,8 +26,11 @@ Failures (exit 1):
 
 Warnings: a packet without `**Files/areas likely touched:**` (plan coverage
 cannot score it), a Files path written as shorthand that drops the first
-path's root (`Http/Requests/` after `Modules/.../Api/`), and a packet whose
-Requirements line names other ids than its index line.
+path's root (`Http/Requests/` after `Modules/.../Api/`), a packet whose
+Requirements line names other ids than its index line, and a Pending task that
+uses a file another task marks `(new)` without depending on that task. With
+--root: a file a Pending task names that is not on disk and that no task
+creates, and a file marked `(new)` that already exists.
 
 Usage:
     check-plan.py docs/tasks/LD-123-plan.md --todo docs/tasks/LD-123-todo.md --spec docs/specs/LD-123-SPEC.md
@@ -73,6 +77,64 @@ def shorthand_paths(body):
         short += [p for p in paths[1:] if '/' in p and p.split('/')[0] != root]
     return short
 
+# A backticked token that names one file or directory: it has a `/` or a file
+# extension, and none of the characters of a glob, a call or a variable.
+PATH_LIKE = re.compile(r'^(?=.*(/|\.\w+$))[\w.@/+-]+$')
+
+
+def file_entries(body):
+    """(path, mark) for each path under Files/areas likely touched; mark is
+    'new', 'delete', 'unchanged' or ''. Globs are left out: no single file to check."""
+    files = re.search(r'\*\*Files/areas likely touched:\*\*(.*?)(?=\n\*\*[^*\n]+:\*\*|\n#|\Z)', body, re.S)
+    entries = []
+    for bullet in re.findall(r'^\s*[-*]\s+(.*)$', files.group(1) if files else '', re.M):
+        prose = re.sub(r'`[^`]*`', '', bullet).lower()
+        mark = next((m for m in ('new', 'delete') if f'({m})' in prose), 'unchanged' if 'unchanged' in prose else '')
+        entries += [(p, mark) for p in re.findall(r'`([^`]+)`', bullet) if PATH_LIKE.match(p)]
+    return entries
+
+
+def cycle(tasks):
+    """The first dependency cycle among tasks as a list of ids, or None."""
+    state = {}
+
+    def visit(tid, path):
+        state[tid] = 'open'
+        for dep in tasks[tid]['deps']:
+            if dep not in tasks:
+                continue
+            if state.get(dep) == 'open':
+                return path[path.index(dep):] + [dep]
+            if dep not in state:
+                found = visit(dep, path + [dep])
+                if found:
+                    return found
+        state[tid] = 'done'
+        return None
+
+    for tid in tasks:
+        if tid not in state:
+            found = visit(tid, [tid])
+            if found:
+                return found
+    return None
+
+
+def predecessors(tid, tasks, checkpoints):
+    """Every task that must be done before tid: its dependencies, theirs, and each
+    task indexed above a checkpoint it depends on."""
+    seen, todo = set(), [tid]
+    while todo:
+        for dep in tasks[todo.pop()]['deps']:
+            before = ([dep] if dep in tasks else
+                      [t for t, v in tasks.items() if v['line'] < checkpoints.get(dep, 0)])
+            for t in before:
+                if t not in seen and t != tid:
+                    seen.add(t)
+                    todo.append(t)
+    return seen
+
+
 FILE_LINE = re.compile(r'`[^`\s]+:\d+`')
 
 
@@ -94,7 +156,7 @@ def root_cause_trace(plan):
     return fail
 
 
-def check(plan, spec=None, todos=()):
+def check(plan, spec=None, todos=(), root=None):
     """(failures, warnings), each a list of (file label, line, message)."""
     fail, warn = [], []
     for key in ('Status', 'Spec', 'Spec revision'):
@@ -126,6 +188,9 @@ def check(plan, spec=None, todos=()):
         for dep in t['deps']:
             if dep not in defined:
                 fail.append(('plan', t['line'], f'{tid} depends on {dep}, which the plan does not define'))
+    loop = cycle(tasks)
+    if loop:
+        fail.append(('plan', tasks[loop[0]]['line'], f'dependency cycle: {" → ".join(loop)}'))
 
     if spec is not None and re.search(r'^\**Change kind:?\**:?\s*Bugfix', spec, re.M):
         line = next((n for n, l in enumerate(plan.splitlines(), 1) if 'Root-Cause Trace' in l), 1)
@@ -177,6 +242,30 @@ def check(plan, spec=None, todos=()):
                 if named and named != tasks[tid]['ids']:
                     warn.append((label, line, f'{tid}: packet names {", ".join(sorted(named))}; the index names '
                                               f'{", ".join(sorted(tasks[tid]["ids"]))}'))
+
+        # A file a task uses must exist, or a task done before it must create it.
+        files = {tid: file_entries(body) for tid, (_, _, body) in packets.items() if tid in tasks}
+        creators = {}
+        for tid, entries in sorted(files.items()):
+            for path, mark in entries:
+                if mark == 'new':
+                    creators.setdefault(path, tid)
+        checkpoints = {m.group(1): plan[:m.start()].count('\n') + 1 for m in CHECKPOINT.finditer(plan)}
+        for tid, entries in sorted(files.items()):
+            label, line, body = packets[tid]
+            if re.search(r'\*\*Status:\*\*\s*Done', body) or loop:
+                continue
+            before = predecessors(tid, tasks, checkpoints)
+            for path, mark in entries:
+                maker = creators.get(path)
+                if mark != 'new' and maker and maker != tid:
+                    if maker not in before:
+                        warn.append((label, line, f'{tid}: uses `{path}`, which {maker} creates; '
+                                                  f'{tid} must depend on {maker}'))
+                elif root is not None and mark == 'new' and (root / path).exists():
+                    warn.append((label, line, f'{tid}: `{path}` is marked (new) but exists'))
+                elif root is not None and mark != 'new' and not maker and not (root / path).exists():
+                    warn.append((label, line, f'{tid}: `{path}` does not exist; correct the path or mark it (new)'))
     return fail, warn
 
 
@@ -185,6 +274,7 @@ def main(argv=None):
     parser.add_argument('plan', type=Path)
     parser.add_argument('--spec', type=Path, help='the approved spec the plan covers')
     parser.add_argument('--todo', type=Path, action='append', default=[], help='todo file with the task packets (repeatable)')
+    parser.add_argument('--root', type=Path, help='repository root; with it, each file a packet names is checked on disk')
     args = parser.parse_args(argv)
     try:
         plan = args.plan.read_text(encoding='utf-8')
@@ -193,7 +283,7 @@ def main(argv=None):
     except OSError as err:
         print(f'check-plan: {err}', file=sys.stderr)
         return 2
-    fail, warn = check(plan, spec, todos)
+    fail, warn = check(plan, spec, todos, args.root)
     name = lambda label: str(args.plan) if label == 'plan' else label
     for label, n, msg in fail:
         print(f'FAIL {name(label)}:{n}  {msg}')

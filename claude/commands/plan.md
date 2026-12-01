@@ -62,15 +62,18 @@ plan covers the spec and every packet is complete:
 
 ```bash
 python3 ~/.claude/skills/planning-and-task-breakdown/scripts/check-plan.py \
-    docs/tickets/<TICKET>/<TICKET>-plan.md --todo docs/tickets/<TICKET>/<TICKET>-todo.md --spec docs/tickets/<TICKET>/<TICKET>-SPEC.md
+    docs/tickets/<TICKET>/<TICKET>-plan.md --todo docs/tickets/<TICKET>/<TICKET>-todo.md --spec docs/tickets/<TICKET>/<TICKET>-SPEC.md --root .
 ```
 
 Leave out `--todo` when project rules keep the task packets in an external
 tracker.
 
 Fix every FAIL before presenting the plan: a requirement with no task, a task
-naming a requirement the spec lacks, a dependency on an undefined id, or a
-packet missing Status, Requirements, Acceptance criteria or Verification. Report their locations,
+naming a requirement the spec lacks, a dependency on an undefined id, a
+dependency cycle, or a
+packet missing Status, Requirements, Acceptance criteria or Verification.
+Resolve each file warning: correct the path, mark the file `(new)`, or add the
+missing dependency. Report their locations,
 plan status, remaining blockers, and handoff state.
 
 End the approval request with `Pre-authorizations`: list foreseeable stops

@@ -58,8 +58,11 @@ every consumer and registration point the search below found
 (`../plan-quality-gates.md` §4); a location found but deliberately left alone is
 listed as `unchanged — <reason>`. One full repository path per bullet: plan
 coverage cannot resolve shorthand such as `Http/Requests/` or prose such as
-"and its interface".]
+"and its interface". Mark a file this task creates `(new)` and one it removes
+`(delete)`. Every other path exists now, or an earlier task this one depends
+on creates it; `check-plan.py --root` checks both.]
 - `src/path/to/file.ts`
+- `src/path/to/added.ts` (new)
 - `tests/path/to/test.ts`
 
 **Change-surface search:** [Only for a task that changes a shared surface: the

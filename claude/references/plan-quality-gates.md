@@ -93,6 +93,11 @@ takes the next unused number.
   agents reached only 37–65% of the files the real change touched, and a file
   list raised solve rates by 16–22 points). A surface change without a recorded
   search fails the approval check.
+- **Dependencies form no cycle, and a file is created before it is used.**
+  `check-plan.py` fails a dependency cycle. A packet marks a file its task
+  creates `(new)`. Every other path it names exists in the checkout, or a task
+  it depends on creates it. `check-plan.py --root` warns otherwise; correct
+  the path, the mark or the dependency.
 - Every verification command comes from repository evidence — the recon report,
   package manifests, CI config — never guessed.
 - **Every external tool a task depends on is probed, not asserted.** The plan's
