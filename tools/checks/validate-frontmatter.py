@@ -43,11 +43,11 @@ WRITER_HOOKS = ('block-agent-push.sh', 'require-commit-trailers.sh', 'require-ha
 # reason 0002 gives: delegation should target a version deliberately chosen, not
 # whatever `opus` resolves to after the next release. The session itself runs
 # the high tier, so the stages that live in it -- /build, /review, /test, /release
-# -- inherit it without each declaring a model. The user's explicit extended-
-# context session alias is also allowed; persona version pins remain strict.
+# -- inherit it without each declaring a model. The session may also run
+# `fable` (owner's decision, 2026-12-01); persona version pins remain strict.
 OPUS = 'opus[1m]'
 SONNET = 'claude-sonnet-5-5'
-SESSION_MODELS = (OPUS, 'opus[1m]')
+SESSION_MODELS = (OPUS, 'fable')
 
 REVIEWERS = {'code-reviewer', 'blind-reviewer', 'security-auditor',
              'distributed-systems-reviewer', 'spec-reviewer'}
