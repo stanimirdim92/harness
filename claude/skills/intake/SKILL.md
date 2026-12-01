@@ -164,6 +164,10 @@ recommendation:
   staleness only if stale reads are allowed.
 - Quantify a word such as "recent" when the boundary changes acceptance.
 - Push back on scope that one `/spec` cannot hold, and propose a split.
+- Stop asking when talk cannot settle the question: layout, feel, or
+  performance under load. Name the throwaway prototype or the measurement
+  that would settle it, and route the question as a `Decision:` that waits
+  for that result.
 - Do not prescribe classes or methods. Ask for precedents and boundaries.
 
 **Facts are your job.** Never ask the owner for a path or a behavior you can
@@ -179,8 +183,9 @@ Route what the bounded read does not settle to `Questions for /spec`:
 - `Fact:` module ownership, current data or API shape, callers, patterns,
   migrations, tests. `/spec` recon finds these.
 - `Decision:` a choice the owner makes at `/spec`, because it waits for a
-  repository fact or for a person who is not in this session. End it with
-  `; waits for <the fact or the person>`. The owner confirms the routing here.
+  repository fact, for a person who is not in this session, or for a
+  prototype or measurement. End it with
+  `; waits for <the fact, the person or the result>`. The owner confirms the routing here.
 
 A product, business, security, permission or externally visible behavior
 choice is the owner's decision, never a `Fact:`. A question the owner can

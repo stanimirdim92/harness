@@ -64,7 +64,7 @@ Tickets: [N] unique discovered; enumeration [complete | unverified] — [R] full
 
 ## Questions for /spec
 - Fact: [what recon must find]
-- Decision: [a choice the owner makes at /spec]; waits for [the repository fact, or the person who can answer].
+- Decision: [a choice the owner makes at /spec]; waits for [the repository fact, the person who can answer, or the prototype or measurement].
 - None.
 
 ## Blockers
@@ -120,7 +120,7 @@ Confirmation source: [where the owner confirmed: this conversation and date, or 
   `Amended by OD-n`, and the effective behavior follows on the same item.
   Both directions are checked, line by line.
 - **Questions for `/spec`.** Each starts with `Fact:` or `Decision:`. A
-  `Decision:` ends with `; waits for <the fact or the person>`.
+  `Decision:` ends with `; waits for <the fact, the person or the result>`.
 - **Confirmation.** While Grilling is `Pending`, the section holds the one
   line `Pending.` After confirmation it holds the four keys, once each, and
   nothing else.

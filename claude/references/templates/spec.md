@@ -115,17 +115,8 @@ disappearing into the final prose. "None" is a valid entry.]
 - Decided by: [owner, date, source | default (interactive)]
 - Affects: [REQ ids]
 
-## Tech Stack
-[Framework, language, key dependencies with versions]
-
 ## Commands
 [Build, test, lint, dev — full commands]
-
-## Project Structure
-[Directory layout with descriptions]
-
-## Code Style
-[Example snippet + key conventions]
 
 ## Testing Strategy
 [Framework, test locations, coverage requirements, test levels. Every

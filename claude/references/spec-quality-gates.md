@@ -37,6 +37,10 @@ its assertions.
   - logging, metrics, auditability;
   - migration, mixed-version compatibility, rollback;
   - accessibility and localization.
+- **One name per concept.** The spec uses the terms the intake accepted under
+  Terms and domain rules, each with that meaning. Two words for one concept,
+  or one word for two, is a defect: a reader takes "user" and "account" as two
+  things. A new term is defined where it first appears.
 - **Assumptions validated.** Every assumption surfaced in Phase 1 has been
   confirmed, contradicted, or recorded as a constraint — not left standing
   because nobody objected.

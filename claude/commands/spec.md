@@ -26,7 +26,9 @@ comparison in §3 of that file; a changed source goes back to `intake`.
 A ready intake permits this run; it approves nothing. Each `Decision:` under
 its Questions for `/spec` becomes an open question or a decision brief. Ask
 one that waits for a person before recon. Ask one that waits for a repository
-fact after recon has found the fact. Each `Fact:` goes to recon. A line marked
+fact after recon has found the fact. One that waits for a prototype or a
+measurement stays an `OPEN QUESTION` until the owner reports the result; do
+not answer it by default. Each `Fact:` goes to recon. A line marked
 `Amended by OD-n` holds as its `Effective:` text and that decision state; the
 original wording is history.
 

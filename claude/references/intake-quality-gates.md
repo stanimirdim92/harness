@@ -81,8 +81,8 @@ rules, Confirmed decisions, and Questions for `/spec`.
   confirmation.
 - Confirming the scope confirms the routing of each `Decision:` question. The
   decision itself is still open, and the owner answers it at `/spec`. A
-  `Decision:` waits for a repository fact or for a person who is not in the
-  session. A choice the owner can make now is never routed.
+  `Decision:` waits for a repository fact, for a person who is not in the
+  session, or for a prototype or measurement. A choice the owner can make now is never routed.
 - The identity detects edits. It does not prove who confirmed, and the main
   session alone records a confirmation.
 
