@@ -5,6 +5,12 @@ header, one reviewer report that is a complete PASS (advisory findings only,
 coverage, nothing unverified) and the reviewed inputs. This mechanical check
 cannot authenticate a model invocation, evaluate findings, or establish
 freshness of the other inputs. The command owns those checks.
+
+A gate that caps its reviews at two (`owner_closes`) numbers them in the header
+(`Reviews: 1` or `Reviews: 2`). It also takes a spec changed after the second
+review: `## Dispositions` gives one line per BLOCKER and REQUIRED finding and
+one per other change. That receipt is PENDING until the header also carries
+`Accepted by: owner, <date>`.
 """
 import argparse
 import hashlib
@@ -15,6 +21,8 @@ import sys
 
 INPUTS = '## Reviewed inputs'
 NONE = re.compile(r'None\.?')
+DISPOSITIONS = '## Dispositions'
+PENDING = 'owner decision needed: the spec changed after the second review and the owner has not accepted the dispositions'
 
 
 def fingerprint(*files: Path) -> str:
@@ -26,7 +34,55 @@ def fingerprint(*files: Path) -> str:
     return 'sha256:' + digest + '@git:' + head.decode('ascii')
 
 
-def verify(files, receipt: Path, title: str, report_heading: str, prefix: str) -> list[str]:
+def verify_owner_close(files, fields, body, report_heading: str, prefix: str) -> list[str]:
+    """A spec changed after its second review. Returns [PENDING] when only the owner's acceptance is missing."""
+    expected = {'Candidate': fingerprint(*files), 'Reviews': '2'}
+    errors = [f'{key}: expected {value}, got {fields.get(key)!r}'
+              for key, value in expected.items() if fields.get(key) != value]
+    if set(fields) - {'Accepted by'} != set(expected) | {'Result', 'BLOCKER', 'REQUIRED', 'Not verified'}:
+        errors.append('receipt header has missing or unexpected fields')
+    accepted = fields.get('Accepted by')
+    if accepted is not None and not re.fullmatch(r'owner, \d{4}-\d{2}-\d{2}', accepted):
+        errors.append('Accepted by: expected `owner, <YYYY-MM-DD>`')
+    rest, found, inputs = body.partition('\n' + INPUTS + '\n')
+    if not found or not inputs.strip() or INPUTS in inputs:
+        errors.append('missing reviewed inputs after the dispositions')
+    report, found, dispositions = rest.partition('\n' + DISPOSITIONS + '\n')
+    if not found or DISPOSITIONS in dispositions:
+        errors.append('missing dispositions after the reviewer report')
+    if not report.startswith(report_heading + '\n') or len(re.findall(rf'^{report_heading}$', body, re.M)) != 1:
+        errors.append('receipt must hold exactly one actual independent reviewer report')
+    sections = re.fullmatch(r'(.*?)^### Findings\n(.*?)^### Coverage\n(.*?)^### Not verified\n(.*)',
+                            report, re.M | re.S)
+    if not sections:
+        return errors + ['missing findings, coverage or not-verified section in reviewer report']
+    report_header, findings, coverage, not_verified = (part.strip() for part in sections.groups())
+    listed = re.findall(rf'^\s*[-*]\s*\**\[{prefix}-(\d+)\]\W*(\w+)', findings, re.M)
+    blocking = [number for number, severity in listed if severity in ('BLOCKER', 'REQUIRED')]
+    for key in ('Result', 'BLOCKER', 'REQUIRED'):
+        value = (('FAIL' if blocking else 'PASS') if key == 'Result'
+                 else str(sum(severity == key for _, severity in listed)))
+        if fields.get(key) != value or [line for line in report_header.splitlines()
+                                        if line.startswith(key + ':')] != [key + ': ' + value]:
+            errors.append(f'receipt header, reviewer report and listed findings disagree on {key}')
+    if not blocking and not NONE.fullmatch(not_verified):
+        errors.append('a PASS report with an unverified item is not a completed review')
+    if not re.search(r'^Candidate: \S', report_header, re.M):
+        errors.append('reviewer report names no candidate')
+    if not coverage:
+        errors.append('reviewer report has no coverage')
+    if (fields.get('Not verified') == 'None') != bool(NONE.fullmatch(not_verified)):
+        errors.append('Not verified: the header says None only when the report does')
+    disposed = re.findall(rf'^- \[{prefix}-(\d+)\] (?:Fixed: \S|Owner: DEC-\d)', dispositions, re.M)
+    if sorted(disposed) != sorted(blocking):
+        errors.append('dispositions must give one `Fixed:` or `Owner: DEC-n` line for each BLOCKER and REQUIRED finding')
+    if not blocking and not re.search(r'^- Changed: \S', dispositions, re.M):
+        errors.append('dispositions after a PASS must give a `Changed:` line for each change')
+    return errors or ([] if accepted else [PENDING])
+
+
+def verify(files, receipt: Path, title: str, report_heading: str, prefix: str,
+           owner_closes: bool = False) -> list[str]:
     text = receipt.read_text(encoding='utf-8')
     # Only the header, never the quoted report, may supply the receipt fields.
     blocks = re.split(r'\n[ \t]*\n', text.strip(), maxsplit=2)
@@ -38,6 +94,11 @@ def verify(files, receipt: Path, title: str, report_heading: str, prefix: str) -
         if not sep or key in fields:
             return ['malformed or duplicate receipt field']
         fields[key] = value
+    if owner_closes and 'Reviews' in fields:
+        if fields['Reviews'] == '2' and re.search(rf'^{DISPOSITIONS}$', blocks[2], re.M):
+            return verify_owner_close(files, fields, blocks[2], report_heading, prefix)
+        if fields.pop('Reviews') not in ('1', '2'):
+            return ['Reviews: expected 1 or 2']
     expected = {'Candidate': fingerprint(*files), 'Result': 'PASS', 'BLOCKER': '0',
                 'REQUIRED': '0', 'Not verified': 'None'}
     errors = [f'{key}: expected {value}, got {fields.get(key)!r}'
@@ -97,9 +158,14 @@ def main(description, label, verify_files, names):
     except (OSError, UnicodeError, subprocess.CalledProcessError) as exc:
         print(f'{label} REVIEW BLOCKED: {exc}', file=sys.stderr)
         return 2
+    if errors == [PENDING]:
+        print(f'{label} REVIEW RECEIPT PENDING: {PENDING}')
+        return 3
     if errors:
         for error in errors:
             print(f'FAIL: {error}', file=sys.stderr)
         return 1
-    print(f'{label} REVIEW RECEIPT PASS (candidate and HEAD match)')
+    header = re.split(r'\n[ \t]*\n', args.receipt.read_text(encoding='utf-8').strip(), maxsplit=2)[1]
+    accepted = re.search(r'^Accepted by: ', header, re.M)
+    print(f"{label} REVIEW RECEIPT {'ACCEPTED BY OWNER' if accepted else 'PASS'} (candidate and HEAD match)")
     return 0

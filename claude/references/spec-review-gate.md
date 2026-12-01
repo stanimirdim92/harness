@@ -31,8 +31,8 @@ fingerprint still matches.
 
 ## 2. Dispatch and disposition
 
-Dispatch a fresh `spec-reviewer` for each candidate and wait for its report.
-The packet holds:
+While a review remains (the count is below), dispatch a fresh
+`spec-reviewer` for the candidate and wait for its report. The packet holds:
 
 - the candidate path and its fingerprint;
 - the intake and every requirement-bearing source pointer;
@@ -54,18 +54,26 @@ Act on the result:
   inputs are unchanged, then write the receipt (§3).
 - **FAIL**: resolve each BLOCKER and REQUIRED finding in the draft, or through
   an owner decision recorded in the spec. Reconcile the affected sections and
-  rerun the Approval Check and the shape check. Then dispatch a fresh review
-  of the revised candidate.
+  rerun the Approval Check and the shape check. After the first review,
+  dispatch the second review of the revised candidate. After the second,
+  follow §4.
 - **BLOCKED**: report the missing evidence, the unavailable agent or the
   incomplete review. Recover it and dispatch again.
 
-Only a fresh reviewer PASS closes a BLOCKER or REQUIRED finding; your own
-re-read of the draft is not a review. An ADVISORY finding may stay open. A
-change of scope goes through the owner decision process.
+A spec gets two reviews. A review counts when it returns PASS or FAIL;
+BLOCKED does not count. The count runs from the spec's first candidate to the
+owner's approval, and an owner answer between the reviews does not reset it.
+A behavioral revision of an approved spec starts a new count.
 
-After three reviews of one revision without a PASS, stop. Show the owner the
-open findings, their evidence and a proposed repair. The next attempt starts
-this gate again.
+The receipt holds the count as `Reviews: 1` or `Reviews: 2` (§3). Read it
+before you dispatch, also after `/clear` or a rerun with decisions. A receipt
+without the line counts as review 1. A spec that changes after review 2 goes
+to §4, whatever that review's result.
+
+The second review's PASS closes the BLOCKER and REQUIRED findings of the
+first. The owner closes those of the second (§4). Your own re-read of the
+draft is not a review and closes nothing. An ADVISORY finding may stay open.
+A change of scope goes through the owner decision process.
 
 ## 3. Receipt and approval
 
@@ -79,6 +87,7 @@ Result: PASS
 BLOCKER: 0
 REQUIRED: 0
 Not verified: None
+Reviews: 1
 
 ## Independent specification review
 [the reviewer's report, copied from this heading to the end of its Not verified section]
@@ -88,7 +97,7 @@ Not verified: None
 ```
 
 The header carries the real result and counts of the latest review, PASS or
-not. Copy the report byte for byte. When a PASS report fails the check on its
+not, and that review's number in `Reviews:`. Copy the report byte for byte. When a PASS report fails the check on its
 shape, dispatch a fresh review; a retyped or repaired report is not the
 reviewer's.
 
@@ -100,11 +109,13 @@ python3 ~/.claude/skills/spec-driven-development/scripts/check-spec-review.py ch
 ```
 
 Exit 0 means the receipt holds a complete PASS for these exact spec bytes at
-this HEAD. The check cannot tell whether a reviewer ran or whether the other
-inputs are current. Record only real dispatch results, and compare each line
-under Reviewed inputs with its source yourself. Any other exit, or a changed
-input, blocks approval: review again, then ask the owner to approve the newly
-reviewed draft. An approval given before that review does not carry over.
+this HEAD, or the changes after a second review that the owner accepted (§4). The check
+cannot tell whether a reviewer ran or whether the other inputs are current.
+Record only real dispatch results, and compare each line under Reviewed
+inputs with its source yourself. Any other exit, or a changed input, blocks
+approval. While a review remains, review again, then ask the owner to approve
+the newly reviewed draft. After the second review, follow §4. An approval
+given before a review or before §4 does not carry over.
 
 After the owner approves the reviewed candidate, the approval metadata and
 the Jira comment id are the only spec lines that change without a new review.
@@ -118,3 +129,43 @@ other documents (the **Commits** rule in `ticket-ledger.md`).
 A spec approved before this gate existed stays approved; its next behavioral
 revision passes the gate. `/plan` keeps its precondition: an approved,
 committed spec.
+
+## 4. After the second review, the owner reads the changes
+
+No third review runs. A spec change after the second review is text that no
+reviewer reads, so the owner reads it. This covers the fixes for a second
+FAIL, and an owner override or any other behavioral change after a second
+PASS.
+
+1. After a FAIL, resolve each BLOCKER and REQUIRED finding as §2 says. A
+   finding that needs the owner's answer is an `OPEN QUESTION`: ask it before
+   you continue.
+2. Rerun the Approval Check and the shape check, then fingerprint the revised
+   spec.
+3. Write the receipt in the §3 shape, with these differences:
+   - `Candidate:` in the header is the fingerprint of the revised spec. The
+     report keeps the fingerprint the reviewer saw.
+   - `Result:`, `BLOCKER:` and `REQUIRED:` are those of the second review.
+     `Not verified:` is `None`, or `See report` when the report lists an
+     item.
+   - `Reviews: 2` is the last header line.
+   - Between the report and `## Reviewed inputs`, add `## Dispositions`. Give
+     one line for each BLOCKER and REQUIRED finding:
+     `- [SR-n] Fixed: <spec location and the change>` or
+     `- [SR-n] Owner: DEC-###`. Give one line for each other change since
+     the review: `- Changed: <spec location and the change>`.
+4. Run the receipt check. Exit 3, `SPEC REVIEW RECEIPT PENDING`, is the
+   expected result. Exit 1 names what to repair.
+5. Request approval. The request holds:
+   - each BLOCKER and REQUIRED finding of the second review with its
+     disposition;
+   - each other change since the review;
+   - each default you took in these changes;
+   - each item under Not verified;
+   - the sentence "No reviewer has read these changes."
+6. On the owner's explicit approval, add `Accepted by: owner, <YYYY-MM-DD>`
+   after `Reviews: 2`. The check then exits 0. Record approval as `/spec`
+   says.
+
+A spec edit after step 2 changes the fingerprint: repeat from step 2 and show
+the owner the new text.

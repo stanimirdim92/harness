@@ -70,6 +70,15 @@ None
     def test_exact_candidate_passes(self):
         self.assertEqual(self.verify(), [])
 
+    def test_owner_cannot_close_a_plan_review(self):
+        """The two-review cap and the owner's acceptance belong to the spec gate only."""
+        failed = self.good.replace('Result: PASS', 'Result: FAIL').replace('REQUIRED: 0', 'REQUIRED: 1').replace(
+            'Not verified: None\n', 'Not verified: None\nReviews: 2\nAccepted by: owner, 2026-01-05\n', 1).replace(
+            '### Findings\nNone', '### Findings\n- [PLAN-1] REQUIRED T001: no verification command').replace(
+            '\n## Reviewed inputs', '\n## Dispositions\n- [PLAN-1] Fixed: T001 names the command\n\n## Reviewed inputs')
+        self.receipt.write_text(failed)
+        self.assertTrue(self.verify())
+
     def test_changed_plan_fails(self):
         self.plan.write_text(self.plan.read_text() + '- [ ] T002 added\n')
         self.assertTrue(self.verify())

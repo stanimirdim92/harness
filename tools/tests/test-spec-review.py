@@ -142,6 +142,124 @@ None
         self.receipt.write_bytes(self.good.replace('\n', '\r\n').encode())
         self.assertEqual(checker.verify(self.spec, self.receipt), [])
 
+    def second_fail(self, accepted=True):
+        """The receipt after a second-review FAIL: two blocking findings, each with a disposition."""
+        reviewed = 'sha256:' + '0' * 64 + '@git:' + self.identity.split('@git:')[1]
+        return f'''# Specification review receipt
+
+Candidate: {self.identity}
+Result: FAIL
+BLOCKER: 1
+REQUIRED: 1
+Not verified: None
+Reviews: 2
+{'Accepted by: owner, 2026-01-05' if accepted else ''}'''.rstrip() + f'''
+
+## Independent specification review
+Candidate: {reviewed}
+Result: FAIL
+BLOCKER: 1
+REQUIRED: 1
+ADVISORY: 1
+
+### Findings
+- [SR-1] BLOCKER REQ-002: the lock key differs per writer
+- [SR-2] REQUIRED REQ-004: no scenario covers the empty list
+- [SR-3] ADVISORY REQ-001: name the column order
+
+### Coverage
+Fixture source and candidate read.
+
+### Not verified
+None
+
+## Dispositions
+- [SR-1] Fixed: REQ-002 now names one lock key
+- [SR-2] Owner: DEC-007
+
+## Reviewed inputs
+- docs/tickets/T/T-intake.md
+'''
+
+    def cli(self):
+        return subprocess.run(['python3', str(CHECKER), 'check', str(self.spec), str(self.receipt)],
+                              capture_output=True, text=True)
+
+    def test_second_fail_accepted_by_owner_passes(self):
+        self.receipt.write_text(self.second_fail())
+        self.assertEqual(checker.verify(self.spec, self.receipt), [])
+        result = self.cli()
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('ACCEPTED BY OWNER', result.stdout)
+        self.assertNotIn('RECEIPT PASS', result.stdout)
+
+    def test_second_fail_without_acceptance_is_pending(self):
+        self.receipt.write_text(self.second_fail(accepted=False))
+        self.assertTrue(checker.verify(self.spec, self.receipt))
+        result = self.cli()
+        self.assertEqual(result.returncode, 3)
+        self.assertIn('SPEC REVIEW RECEIPT PENDING', result.stdout)
+
+    def test_second_fail_binds_the_bytes_the_owner_saw(self):
+        self.receipt.write_text(self.second_fail())
+        self.spec.write_text(self.spec.read_text() + 'changed requirement\n')
+        self.assertEqual(self.cli().returncode, 1)
+
+    def test_second_fail_rejects_a_wrong_shape(self):
+        for old, new in [('Reviews: 2', 'Reviews: 1'), ('Reviews: 2', 'Reviews: 3'), ('Reviews: 2\n', ''),
+                         ('Result: FAIL', 'Result: PASS'), ('Result: FAIL', 'Result: BLOCKED'),
+                         ('BLOCKER: 1', 'BLOCKER: 0'), ('REQUIRED: 1', 'REQUIRED: 2'),
+                         ('- [SR-2] Owner: DEC-007\n', ''),
+                         ('- [SR-2] Owner: DEC-007', '- [SR-2] Owner: accepted'),
+                         ('- [SR-1] Fixed: REQ-002 now names one lock key', '- [SR-1] Fixed:'),
+                         ('- [SR-2] Owner: DEC-007', '- [SR-2] Owner: DEC-007\n- [SR-3] Fixed: REQ-001'),
+                         ('## Dispositions\n', ''),
+                         ('Accepted by: owner, 2026-01-05', 'Accepted by: the session'),
+                         ('### Not verified\nNone', '### Not verified\nFigma frame 12 was not read.'),
+                         ('- [SR-1] BLOCKER REQ-002: the lock key differs per writer\n', '')]:
+            with self.subTest(old=old, new=new):
+                self.receipt.write_text(self.second_fail().replace(old, new, 1))
+                errors = checker.verify(self.spec, self.receipt)
+                self.assertTrue(errors)
+                self.assertEqual(self.cli().returncode, 1, errors)
+
+    def test_second_fail_reports_unverified_items(self):
+        self.receipt.write_text(self.second_fail().replace('Not verified: None', 'Not verified: See report').replace(
+            '### Not verified\nNone', '### Not verified\nFigma frame 12 was not read.'))
+        self.assertEqual(checker.verify(self.spec, self.receipt), [])
+
+    def changed_after_pass(self):
+        """A second-review PASS, then an owner override changed the spec."""
+        reviewed = 'sha256:' + '0' * 64 + '@git:' + self.identity.split('@git:')[1]
+        return self.good.replace('Not verified: None', 'Not verified: None\nReviews: 2', 1).replace(
+            f'review\nCandidate: {self.identity}', f'review\nCandidate: {reviewed}').replace(
+            '\n## Reviewed inputs', '\n## Dispositions\n- Changed: DEC-004 now takes the owner\'s option B\n\n## Reviewed inputs')
+
+    def test_change_after_a_second_pass_goes_to_the_owner(self):
+        self.receipt.write_text(self.changed_after_pass())
+        self.assertEqual(self.cli().returncode, 3)
+        self.receipt.write_text(self.changed_after_pass().replace('Reviews: 2', 'Reviews: 2\nAccepted by: owner, 2026-01-05'))
+        self.assertEqual(self.cli().returncode, 0)
+
+    def test_change_after_a_second_pass_names_the_change(self):
+        for old, new in [("- Changed: DEC-004 now takes the owner's option B\n", ''),
+                         ('### Not verified\nNone', '### Not verified\nFigma frame 12 was not read.')]:
+            with self.subTest(old=old):
+                self.receipt.write_text(self.changed_after_pass().replace(old, new, 1))
+                self.assertEqual(self.cli().returncode, 1)
+
+    def test_pass_receipt_carries_the_review_number(self):
+        for line, code in (('Reviews: 1', 0), ('Reviews: 2', 0), ('Reviews: 0', 1), ('Reviews: 3', 1),
+                           ('Accepted by: owner, 2026-01-05', 1),
+                           ('Reviews: 1\nAccepted by: owner, 2026-01-05', 1)):
+            with self.subTest(line=line):
+                self.receipt.write_text(self.good.replace('Not verified: None', 'Not verified: None\n' + line, 1))
+                self.assertEqual(self.cli().returncode, code)
+
+    def test_first_fail_is_never_owner_closed(self):
+        self.receipt.write_text(self.second_fail().replace('Reviews: 2', 'Reviews: 1'))
+        self.assertEqual(self.cli().returncode, 1)
+
     def test_missing_receipt_is_cli_blocked(self):
         self.receipt.unlink()
         result = subprocess.run(['python3', str(CHECKER), 'check', str(self.spec), str(self.receipt)],

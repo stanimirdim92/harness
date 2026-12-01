@@ -106,13 +106,15 @@ the ones that are slips. Report the result.
 A draft with no `OPEN QUESTION` block that passes the Approval Check and the
 shape check is a candidate. Apply `../references/spec-review-gate.md` in full
 to every candidate before you request approval. This step is done when the
-gate's receipt check exits 0 on the saved candidate. Until then the draft is
-not approvable: report the review result and what blocks it.
+gate's receipt check exits 0 on the saved candidate, or exits 3 under the
+gate's §4. Until then the draft is not approvable: report the review result
+and what blocks it.
 
 ### Report
 
 Report the spec's path, status, independent review result and remaining
-blockers. Request approval only for a candidate whose receipt check passes.
+blockers. Request approval only for a candidate whose receipt check exits 0,
+or exits 3 under the gate's §4.
 When `OPEN QUESTION` blocks remain, number them Q1, Q2, … in spec order and end the report with one
 line the user can fill in and send back:
 `/spec <TICKET> decisions: Q1=…, Q2=…`. A rerun with that line revises the
@@ -125,7 +127,8 @@ spec with those decisions.
 On explicit approval under `../references/spec-quality-gates.md` §2:
 
 1. Re-read the exact candidate and verify the passing review receipt under
-   `../references/spec-review-gate.md`. If stale or absent, complete the gate
+   `../references/spec-review-gate.md`. After the second review, its §4
+   step 6 makes the receipt pass. If stale or absent, complete the gate
    and present the reviewed draft for approval again; stop before editing
    approval metadata. A preapproval is not approval of a newly reviewed draft.
 2. On the main checkout's default branch, first warn that ticket work

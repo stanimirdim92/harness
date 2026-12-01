@@ -5,6 +5,11 @@ The receipt holds a header, one reviewer report that is a complete PASS (advisor
 findings only, coverage, nothing unverified) and the reviewed inputs. This
 mechanical check cannot authenticate a model invocation, evaluate findings, or
 establish freshness of the other inputs. The command owns those checks.
+
+When the spec changes after its second review (`spec-review-gate.md` §4) the
+receipt holds that review's report and one disposition per BLOCKER and
+REQUIRED finding and per other change. Exit 3 means the owner has not
+accepted them yet; exit 0 means the owner has.
 """
 from pathlib import Path
 import sys
@@ -17,7 +22,7 @@ fingerprint = review_receipt.fingerprint
 
 def verify(spec: Path, receipt: Path) -> list[str]:
     return review_receipt.verify([spec], receipt, '# Specification review receipt',
-                                 '## Independent specification review', 'SR')
+                                 '## Independent specification review', 'SR', owner_closes=True)
 
 
 if __name__ == '__main__':

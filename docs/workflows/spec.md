@@ -22,10 +22,11 @@ flowchart TD
   W --> D
   O -->|no| C[Approval Check and check-spec.py]
   C --> V[Fresh spec-reviewer]
-  V -->|FAIL: fix, or owner decision| D
+  V -->|first FAIL: fix, or owner decision| D
+  V -->|second FAIL: fix, list a disposition per finding| H
   V -->|BLOCKED| B[Report the blocker; no approval request]
   V -->|PASS| P[Receipt bound to the spec bytes and HEAD]
-  P --> H[Owner approves the reviewed draft]
+  P --> H[Owner approves the draft]
   H -->|receipt stale or absent| V
   H -->|valid| A[Record approval, rerun check-spec.py, commit]
   A --> N["/clear, then /plan"]
@@ -50,7 +51,7 @@ another. Claude and Codex follow the same sequence.
 | The order of the run, defaults, the decision brief, approval and handoff | [commands/spec.md](../../claude/commands/spec.md) |
 | The method: scope check, capability map, open questions, draft forms, Approval Check | [spec-driven-development/SKILL.md](../../claude/skills/spec-driven-development/SKILL.md) |
 | What makes a requirement approvable; approval state; traceability; invariant proof; data lifecycle | [spec-quality-gates.md](../../claude/references/spec-quality-gates.md) |
-| The independent review, its receipt and its three-review stop | [spec-review-gate.md](../../claude/references/spec-review-gate.md) |
+| The independent review, its receipt and its two-review limit | [spec-review-gate.md](../../claude/references/spec-review-gate.md) |
 | The reviewer's checks and report shape | [agents/spec-reviewer.md](../../claude/agents/spec-reviewer.md) |
 | Recon scope and how reuse claims are proved | [repository-precedent.md](../../claude/references/repository-precedent.md), [agents/repo-recon.md](../../claude/agents/repo-recon.md) |
 | Risk tiers for default decisions | [risk-tiers.md](../../claude/references/risk-tiers.md) |
@@ -102,17 +103,21 @@ python3 claude/skills/spec-driven-development/scripts/check-spec-review.py check
 | --- | --- |
 | Intake | Any exit other than 0; see [intake.md](intake.md) |
 | Shape | A missing `Source:` line, a scenario with no THEN, a requirement with no RFC 2119 keyword, approval lines that disagree with Status |
-| Receipt | A report that is not a complete PASS, or spec bytes or HEAD that differ from the reviewed candidate |
+| Receipt | A report that is not a complete PASS, or spec bytes or HEAD that differ from the reviewed candidate. When the spec changes after the second review it exits 3 until the owner accepts the dispositions |
 
 ## The review contract
 
 - The reviewer gets the candidate, the intake, the source text, the owner's
   decisions, the recon reports and the design evidence. It does not get the
   author's reasoning or an earlier review.
-- BLOCKER and REQUIRED findings block approval. Only a fresh reviewer PASS
-  closes one.
-- After three reviews of one revision without a PASS, the run stops and shows
-  the owner the open findings.
+- BLOCKER and REQUIRED findings block approval.
+- A spec gets two reviews. The second review's PASS closes the findings of
+  the first.
+- No third review runs. After a second FAIL the run fixes the findings and
+  shows the owner each one with its disposition. The owner's approval closes
+  them, and the receipt records `Accepted by: owner`. A change after a second
+  PASS goes the same way.
+- The receipt header holds the review number, so a later session can read it.
 - The receipt sits beside the spec as `<name>-definition-review.md`. It keeps
   the pre-approval fingerprint, so it does not pass on the approved file. That
   is expected.
