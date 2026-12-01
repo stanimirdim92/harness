@@ -1,10 +1,10 @@
 # `/plan`: tasks from an approved spec
 
-**Status:** in use on `experiment/spec-agents`. The deterministic checks pass.
+**Status:** in use on `main`. The deterministic checks pass.
 The live gate cases have not run on the current text.
 **Scope:** from an approved, committed specification to an approved plan and
 its task packets.
-**Previous stage:** [spec.md](spec.md). **Next stage:** `/build`.
+**Previous stage:** [spec.md](spec.md). **Next stage:** [build.md](build.md).
 
 This page is a map for maintainers. The linked files hold the rules.
 
@@ -70,6 +70,10 @@ A task is one of two shapes:
 - a delivery task, which names at least one `REQ-###`;
 - a spike, which names the `TD-###` it resolves and the `REQ-###` ids it
   unblocks. A spike produces evidence and changes no production behavior.
+
+A task that restructures code with no protecting test gets a characterization
+task before it, in its own workstream. The restructuring task depends on it
+and lists those test files as `unchanged — pinned behavior`.
 
 ## Files in a task packet
 

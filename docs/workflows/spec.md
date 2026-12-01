@@ -1,6 +1,6 @@
 # `/spec`: draft, independent review, approval
 
-**Status:** in use on `experiment/spec-agents`. The deterministic checks pass.
+**Status:** in use on `main`. The deterministic checks pass.
 The live gate cases have not run on the current text.
 **Scope:** from a ready intake to an approved, committed specification.
 **Previous stage:** [intake.md](intake.md). **Next stage:** [plan.md](plan.md).

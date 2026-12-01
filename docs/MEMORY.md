@@ -10,9 +10,14 @@ session ends or hands off.
 
 ## Current state
 
-- (nothing mid-flight right now)
+- 2026-12-01: an evaluation of an external guide against the harness is in
+  progress, one area at a time. Done: spec, code review, plan, security,
+  independent review. Remaining: context and memory. Open decisions are in
+  [HANDOFF.md](HANDOFF.md) §Open.
 
 ## Recent handoffs
 
-- (none yet — log "session ended here because X, next step is Y" entries
-  as they happen, prune once they're stale)
+- 2026-12-01: the session ended after the plan review gate, the project
+  secret rules, `scan-clone.py` and the four new workflow pages. The next step
+  is the owner's decisions on the secret rules ([HANDOFF.md](HANDOFF.md) §Open,
+  item 1).

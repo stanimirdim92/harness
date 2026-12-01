@@ -1,6 +1,6 @@
 # Intake: one skill, one checked handoff
 
-**Status:** in use on `experiment/spec-agents`. The deterministic checks pass.
+**Status:** in use on `main`. The deterministic checks pass.
 No live gate case has run on it. The decision record is
 [ADR 0158](../adr/0158-one-intake-skill-for-every-source.md).
 **Scope:** everything before `/spec`: source collection, domain questions,
@@ -74,6 +74,24 @@ forms.
 The last row covers questions that talk cannot settle: layout, feel, and
 performance under load. The skill names the prototype or the measurement and
 stops asking.
+
+A `Fact:` is a repository fact only. A fact outside the repository, such as a
+vendor quota or a third-party behavior, is looked up at intake in the vendor's
+documentation and cited under Relevant context. When no source settles it, it
+becomes a `Decision:` that waits for a person or a measurement. Recon cannot
+read it.
+
+## Terms and decisions
+
+| Item | Rule |
+| --- | --- |
+| A term | One entry, with the meaning the owner accepted |
+| Its label | `existing` when the project uses that meaning today. `new` when a decision sets it; the entry cites that `OD-n` and may add `today: <current behavior>` |
+| A decision | `- OD-n (<who>, <date>): <decision>`, in id order. An id is never reused |
+| An amendment | A decision that changes a source requirement, or answers a question the source asks. The original line stays, marked `Amended by OD-n` |
+
+The check verifies the amendment links in both directions. It does not verify
+the order of the decisions or the term label.
 
 ## The check
 
