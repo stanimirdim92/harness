@@ -16,7 +16,7 @@ Initial panel and specialist responsibilities. For subsequent repairs use `fix-r
   a process/network boundary.
 
 A change that touches a path in the project's "Always a person" list
-(`always-person.py`, ADR 0096) runs all four reviewers,
+(`always-person.py`, ADR 0096) runs every reviewer,
 whatever the diff's content.
 
 A generic config edit, ordinary HTTP call, existing worker touch, or third-party

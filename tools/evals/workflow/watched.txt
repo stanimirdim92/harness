@@ -11,6 +11,7 @@ claude/references/findings.md
 claude/references/fix-routing.md
 claude/references/intake-quality-gates.md
 claude/references/plan-quality-gates.md
+claude/references/plan-review-gate.md
 claude/references/repository-precedent.md
 claude/references/reviewer-triggers.md
 claude/references/risk-tiers.md

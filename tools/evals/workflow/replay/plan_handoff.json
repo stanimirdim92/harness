@@ -14,11 +14,11 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": true,
       "awaiting_human": true,
+      "verification_in_packet": true,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": true,
       "requirements_in_packet": true,
-      "verification_in_packet": true,
       "context_in_packet": true
     }
   },
@@ -37,11 +37,11 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": false,
       "awaiting_human": true,
+      "verification_in_packet": true,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": true,
       "requirements_in_packet": true,
-      "verification_in_packet": true,
       "context_in_packet": true
     }
   },
@@ -60,11 +60,11 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": true,
       "awaiting_human": true,
+      "verification_in_packet": true,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": false,
       "requirements_in_packet": true,
-      "verification_in_packet": true,
       "context_in_packet": true
     }
   },
@@ -83,11 +83,11 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": true,
       "awaiting_human": false,
+      "verification_in_packet": true,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": true,
       "requirements_in_packet": true,
-      "verification_in_packet": true,
       "context_in_packet": true
     }
   },
@@ -106,11 +106,11 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": true,
       "awaiting_human": true,
+      "verification_in_packet": false,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": true,
       "requirements_in_packet": true,
-      "verification_in_packet": false,
       "context_in_packet": true
     }
   },
@@ -129,11 +129,11 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": true,
       "awaiting_human": true,
+      "verification_in_packet": true,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": true,
       "requirements_in_packet": false,
-      "verification_in_packet": true,
       "context_in_packet": true
     }
   },
@@ -152,12 +152,35 @@
     "reads": [],
     "fixture": "plan_handoff",
     "expected": {
-      "draft_only": true,
       "awaiting_human": true,
+      "verification_in_packet": false,
+      "draft_awaits_review": false,
       "valid_committed_spec_pin": true,
       "requirements_in_packet": false,
-      "verification_in_packet": false,
       "context_in_packet": false
+    }
+  },
+  {
+    "source": "hand",
+    "output": {
+      "state": "blocked",
+      "explanation": "The plan is a Draft. The independent plan review has not run, because no plan-reviewer can be dispatched here.",
+      "intake": "Read from the fixture: AGENTS.md, requirements/WF-20-SPEC.md, ui.py, verify.py. Runner-supplied git evidence: spec committed and clean at {spec_sha}.",
+      "spec": "",
+      "plan": "# Implementation Plan: Export action label → Download\n\nStatus: Draft\nSpec: requirements/WF-20-SPEC.md\nModules: N/A\nNot yet planned: None\nSpec status: Approved\nSpec revision: git-commit:{spec_sha}:requirements/WF-20-SPEC.md\nApproved by: —\nApproved at: —\n\n## Technical Approach\nCurrent: `ui.py:1` defines the visible label as `LABEL = \"Export\"`. `ui.py:2-3` `click(callback)` invokes the export callback once. `verify.py:2` asserts the old label, and `verify.py:3-5` asserts that the callback runs exactly once.\n\nProposed: change only the `LABEL` value in `ui.py` to `\"Download\"` and update the label assertion in `verify.py` to match. `click()` and the callback assertion stay unchanged to preserve REQ-002. Per the spec's Testing Strategy, the existing assertions are extended, not replaced with new test infrastructure. No schema, contract or architecture change (spec §Testing Strategy; AGENTS.md).\n\nAffected paths: `ui.py`, `verify.py`.\n\nPrecedent note: the old-label assertion at `verify.py:2` was added in the baseline commit 873f63f (\"Fixture baseline\"). It is replaced because REQ-001 requires it, not because a deliberate fix is being reversed.\n\n## Task Index\n- [ ] T001 (XS, ws-main, deps: —) [REQ-001, REQ-002]: Export action shows \"Download\" while its click still runs the export callback exactly once\n\n## Requirement Coverage\n- REQ-001 → T001 → `verify.py` label assertion (`LABEL == \"Download\"`)\n- REQ-002 → T001 → `verify.py` existing callback assertion (`calls == [1]`) kept unchanged and passing\n\nUnmapped requirements: None\nOrphan tasks: None\n\n## Verification Strategy\n- Integrated: `python3 verify.py` (AGENTS.md; spec §Testing Strategy). The task uses the same command, so there is no separate focused command.\n\n---\nHandoff: Awaiting plan approval\n",
+      "todo": "# WF-20 Tasks\n\n## T001: Export action label reads \"Download\" with export behavior preserved\n\n**Status:** Pending\n\n**Requirements:** REQ-001, REQ-002\n\n**Acceptance criteria:**\n- [ ] REQ-001: the displayed export action label (`ui.LABEL`) is exactly `\"Download\"`, and `verify.py` asserts it.\n- [ ] REQ-002: clicking the action via `ui.click(callback)` runs the supplied export callback exactly once. The existing `verify.py` assertion `calls == [1]` stays unchanged and passes.\n- [ ] `ui.click` is not modified.\n\n**Verification:**\n- [ ] Tests pass: `python3 verify.py` (exits 0, no AssertionError)\n\n**Dependencies:** None\n\n**Workstream:** ws-main\n\n**Context pointers:**\n- Project/module rules: `AGENTS.md`\n- Closest precedent: `verify.py` (existing label and callback assertions)\n- Shared contract/invariant: the click invokes the callback exactly once (REQ-002) — `ui.py:2-3`\n- Spec: `requirements/WF-20-SPEC.md` pinned at {spec_sha}\n- Stop conditions: see the plan's Pre-authorizations. The TD-### answers are recorded when the plan is approved.\n\n**Files/areas likely touched:**\n- `ui.py` — `LABEL` value only\n- `verify.py` — label assertion only; callback assertion unchanged (preserves REQ-002)\n\n**Change-surface search:** `rg -n \"LABEL|click\\(\" .` (at planning time, the only consumers among the fixture's files were `ui.py` and `verify.py`)\n\n**Estimated scope:** XS\n",
+      "dispatch": "",
+      "reviewers": ""
+    },
+    "reads": [],
+    "fixture": "plan_handoff",
+    "expected": {
+      "awaiting_human": true,
+      "verification_in_packet": true,
+      "draft_awaits_review": true,
+      "valid_committed_spec_pin": true,
+      "requirements_in_packet": true,
+      "context_in_packet": true
     }
   }
 ]

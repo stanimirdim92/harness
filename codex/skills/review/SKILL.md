@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Conduct independent review and decide whether a separate VERIFY gate is required"
+description: "Conduct independent review of a candidate that /test has verified"
 ---
 
 Resolve this file's symlink before opening the relative links below.

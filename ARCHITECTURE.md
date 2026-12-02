@@ -1,4 +1,4 @@
-# Dotfiles harness architecture
+# Harness architecture
 
 This repository maintains shared agent workflows and installs them into Claude
 Code and Codex. It contains instructions, adapters, configuration, and checking
@@ -56,7 +56,7 @@ README's exclusions. Editing a linked runtime file edits its repository source.
 
 ## Workflow and project boundaries
 
-The pipeline is `spec -> plan -> build -> test -> review -> ship`; `test` runs
+The pipeline is `spec -> plan -> build -> test -> review -> release`; `test` runs
 on every production change. Commands own the gates; personas perform bounded
 work and do not dispatch other personas. The details, including executor reuse
 and concurrency, live in the command sources under `claude/commands/`, and
@@ -140,7 +140,7 @@ repository with no prior specs, no branches and no stale worktrees.
   override, time window, subagent exclusion, string and array-form results.
 - `tools/checks/validate-frontmatter.py` fails when a persona loses its explicit
   `tools:` line, a read-only persona gains a mutating or dispatching tool, a
-  writing persona stops referencing its two agent-scoped hooks, the verifier
+  writing persona stops referencing its agent-scoped hooks, the verifier
   loses `isolation: worktree`, an executor gains unconditional isolation, a
   persona drifts off the model tier its role calls for,
   or a `settings.json` pin from ADR 0055 or 0056 is missing;
@@ -164,8 +164,8 @@ repository with no prior specs, no branches and no stale worktrees.
   and what its evidence does not cover.
 - [Spec eval](tools/evals/archive/spec-eval/README.md) re-runs `/spec` against a
   ticket whose right answer is known. It is frozen under `tools/evals/archive/`
-  and `eval.py` does not run it. Its judging half still runs in CI. Fixtures
-  carry real ticket content and are gitignored.
+  and `eval.py` does not run it. Fixtures carry real ticket content and are
+  gitignored.
 - `tools/checks/check-references.py` resolves every relative cross-reference between
   harness files and fails on one that no longer exists; `tools/tests/check-references-test.py`
   covers the resolution and the placeholder/URL cases it must not flag. It is the

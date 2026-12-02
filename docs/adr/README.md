@@ -3,7 +3,7 @@
 One file per decision — why this repo's `.claude` config is built the way
 it is, including choices reversed after contact with reality. Format and
 the difference from `docs/IDEAS.md` (unjudged) is defined in
-`claude/references/documentation-practices.md`; don't duplicate
+`claude/references/records.md`; don't duplicate
 that explanation here, just the index.
 
 | # | Decision | Status |

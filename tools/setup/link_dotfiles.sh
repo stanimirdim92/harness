@@ -7,7 +7,7 @@
 #
 # Prints what it is about to do and asks before changing anything, because the
 # destinations include whole directories (~/.claude/agents, skills, hooks,
-# commands, references, docs): a real directory is moved aside whole, it does
+# commands, references): a real directory is moved aside whole, it does
 # not merge with the repo's.
 #
 #   -y, --yes      skip the confirmation (required when stdin is not a terminal)
@@ -220,7 +220,7 @@ if [ "$CHANGES" -eq 0 ] && [ "$CODEX_PENDING" -eq 0 ] && [ "$CONFIG_PENDING" -eq
   exit 0
 fi
 
-echo "link_dotfiles: linking ${#DESTINATIONS[@]} path(s) from $REPO_DIR/dotfiles into \$HOME"
+echo "link_dotfiles: linking ${#DESTINATIONS[@]} path(s) from $REPO_DIR into \$HOME"
 echo
 printf '%s\n' "${PLAN[@]}"
 [ "$CODEX_PENDING" -eq 1 ] && echo "  install   Codex skill adapters in ~/.agents/skills"

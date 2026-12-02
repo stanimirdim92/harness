@@ -9,25 +9,8 @@ made-up command, and checks that the code reacts correctly. No model runs, and
 nothing outside a temporary folder is touched. CI runs all of them on every
 push.
 
-| Test | Covers |
-| --- | --- |
-| `test-hooks.sh` | The hooks that block destructive commands, force pushes, and pushes by agents |
-| `test-commit-trailers.sh` | The hook that refuses a writer's commit without a `Refs:` trailer |
-| `test-handoff-hook.sh` | The hook that stops a writer agent from finishing without its handoff report |
-| `test-worktree-hooks.sh` | The stale-base warning and the rule that writers work in a worktree |
-| `test-eval-todo-hint.sh` | The session-start line that counts shipped tickets and bugs without their eval step |
-| `test-isolated-test-runner.sh` | The rule that a project's tests run in isolation |
-| `test-filter-test-output.sh` | The hook that shortens the output of a long, passing test run |
-| `validate-frontmatter-test.py`, `validate-artifact-paths-test.py`, `check-references-test.py`, `check-writing-test.py` | The checks in `../checks/` |
-| `test-link-dotfiles.sh`, `test-fetch-figma-skill.sh` | The scripts in `../setup/` |
-| `test-run-metrics.sh` | `../run/run-metrics.sh` |
-| `test-install-skills.py`, `test-codex-harness.py`, `test-codex-worktree.py` | The Codex side: skill install, roles and hook adapters, and the worktree launcher |
-| `test-weakened-tests.py` | The guard `/review` runs for deleted or weakened tests (the script lives in the code-review skill) |
-| `test-check-spec.py`, `test-check-plan.py` | The checks `/spec` and `/plan` run on their own output (the scripts live in those skills) |
-| `test-check-intake.py` | The intake check the `intake` skill and `/spec` run: shape, derived handoff, scope identity, legacy result (the script lives in the intake skill) |
-| `test-spec-review.py` | The receipt check `/spec` runs before it asks for approval (the script lives in the spec skill) |
-| `test-suite-scope.py` | The full-suite decision `/test` runs at Deep (the script lives in the code-review skill) |
-| `test-junit-diff.py` | The baseline comparison `/build` and `/test` run by test identity (the script lives in the executor discipline skill) |
+The Self-tests section of `docs/harness-map.html` lists every test with its CI
+step and what it covers.
 
 Run the one for what you changed, from the repository root:
 

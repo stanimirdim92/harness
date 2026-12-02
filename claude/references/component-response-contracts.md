@@ -14,25 +14,25 @@ sources — review it whenever a file listed below changes shape.
 
 ## 1. Claude hooks
 
-Sixteen files live in `../hooks/`: fifteen hooks and one sourced library. Each hook is a
-`PreToolUse`, `PostToolUse`, `SubagentStop`, or `SessionStart` script that reads one JSON object on stdin and prints one JSON
+`../hooks/` holds the hooks and one sourced library. Each hook is a
+script for the event its row names. It reads one JSON object on stdin and prints one JSON
 decision object on stdout, always exiting 0 — the decision, not the exit code,
 is what the host runtime acts on (per
 [code.claude.com/docs/en/hooks](https://code.claude.com/docs/en/hooks)).
 
 | Hook | Event / matcher | Scope | Response shape |
 |---|---|---|---|
-| `block-agent-push.sh` | `PreToolUse` (`Bash`) | `executor`, `test-engineer` only (via their frontmatter `hooks:`) | `permissionDecision: "deny"` |
+| `block-agent-push.sh` | `PreToolUse` (`Bash`) | `executor`, `test-engineer` and their Figma variants only (via their frontmatter `hooks:`) | `permissionDecision: "deny"` |
 | `block-destructive-bash.sh` | `PreToolUse` (`Bash`) | global | `permissionDecision: "deny"` |
-| `require-commit-trailers.sh` | `PreToolUse` (`Bash`) | `executor`, `test-engineer` only | `permissionDecision: "deny"` on a new commit message without `Refs:` (ADR 0073) |
+| `require-commit-trailers.sh` | `PreToolUse` (`Bash`) | `executor`, `test-engineer` and their Figma variants only | `permissionDecision: "deny"` on a new commit message without `Refs:` (ADR 0073) |
 | `format-edited-file.sh` | `PostToolUse` (`Edit`\|`Write`\|`MultiEdit`) | global | no decision: runs the project's own formatter on the one file, prints one line on failure (ADR 0107) |
 | `filter-test-output.sh` | `PostToolUse` (`Bash`) | global, test runners only | `updatedToolOutput` with a shortened passing run, or silent (ADR 0123) |
 | `warn-force-push.sh` | `PreToolUse` (`Bash`) | global | `permissionDecision: "ask"` |
 | `require-isolated-test-runner.sh` | `PreToolUse` (`Bash`) | global, evidence-gated | `permissionDecision: "deny"` or silent allow |
-| `require-worktree-for-writers.sh` | `PreToolUse` (`Agent`\|`Task`) | dispatch of `executor`/`test-engineer` only | `permissionDecision: "deny"` or silent allow |
+| `require-worktree-for-writers.sh` | `PreToolUse` (`Agent`\|`Task`) | dispatch of `executor`/`test-engineer` and their Figma variants only | `permissionDecision: "deny"` or silent allow |
 | `require-pinned-model.sh` | `PreToolUse` (`Agent`\|`Task`) | dispatch with a per-call `model` to a persona in `claude/agents/` | `permissionDecision: "deny"` or silent allow (ADR 0125) |
 | `limit-recon-write.sh` | `PreToolUse` (`Write`) | `repo-recon` only (via its frontmatter `hooks:`) | `permissionDecision: "deny"` for any path but its own report, or silent allow (ADR 0127) |
-| `require-handoff-report.sh` | `SubagentStop` | `executor`, `test-engineer` only | `decision: "block"` or silent allow |
+| `require-handoff-report.sh` | `SubagentStop` | `executor`, `test-engineer` and their Figma variants only | `decision: "block"` or silent allow |
 | `warn-stale-base.sh` | `SessionStart` (`startup`\|`resume`) | global | `systemMessage` + `additionalContext`, or silent |
 | `eval-todo-hint.sh` | `SessionStart` (`startup`\|`resume`) | global | same envelope as `warn-stale-base.sh` with the one line `evals: <n> tickets without recall, <m> bugs without a case — run eval.py todo`; silent on zero, failure or more than 2 seconds |
 | `reinject-ticket-files.sh` | `SessionStart` (`compact`) | global | plain stdout naming the ticket's `docs/tickets/<TICKET>/<TICKET>-{open,todo,plan}.md`, or silent |
@@ -68,7 +68,7 @@ all — an empty response is a silent allow, not a passing decision to report.
 - **`block-agent-push.sh`** denies `git push` in every spelling (aliases and
   common typos normalized first) and the `gh` commands that publish without the
   word push (`pr create`, `pr merge`, `release create`, `repo sync`). Scoped to
-  the two writer personas by their own frontmatter, not globally.
+  the writer personas by their own frontmatter, not globally.
 - **`block-destructive-bash.sh`** hard-blocks a fixed list of destructive
   commands, globally, regardless of persona.
 - **`require-isolated-test-runner.sh`** denies a bare `php artisan test` /
@@ -78,8 +78,8 @@ all — an empty response is a silent allow, not a passing decision to report.
   a project wants the discipline. The denial reason names the replacement
   command (`composer test`) and explains the shared-database failure mode it
   prevents.
-- **`require-worktree-for-writers.sh`** gates dispatch of `executor`/
-  `test-engineer` via the `Agent`/`Task` tool. It denies when: the dispatch
+- **`require-worktree-for-writers.sh`** gates dispatch of the writer
+  personas via the `Agent`/`Task` tool. It denies when: the dispatch
   input cannot be verified (missing/malformed JSON, non-string fields); `cwd`
   is missing, unreadable, or not a verifiable Git checkout; `HEAD` is detached;
   the checkout is the default branch in the main (non-worktree) checkout; or
@@ -105,7 +105,7 @@ truth check: verification language paired with an outcome word, the word
 `agent_id` in `$HARNESS_HANDOFF_STATE_DIR`; a third stop goes through and
 resets it) and allows silently on any transcript-read failure, so a broken
 hook can never wedge a build. The Codex adapter (`policy.py`) applies the same
-contract to `last_assistant_message`. Scoped to `executor`/`test-engineer` only; every other persona passes
+contract to `last_assistant_message`. Scoped to the writer personas only; every other persona passes
 through untouched.
 
 ### `SessionStart` — `{systemMessage, hookSpecificOutput: {hookEventName, additionalContext}}`
@@ -301,7 +301,7 @@ The `## Independent specification review` template in
 the caller supplied, the result, the BLOCKER / REQUIRED / ADVISORY counts,
 then Findings (`SR-N`, severity first), Coverage and Not verified. Its
 severities are defined in that file for a specification, not in `findings.md`.
-`/spec` saves a PASS report unchanged in the review receipt, and
+`/spec` saves the report unchanged in the review receipt, and
 `check-spec-review.py` reads it there (`spec-review-gate.md` §3).
 
 ### `plan-reviewer`
@@ -309,7 +309,7 @@ severities are defined in that file for a specification, not in `findings.md`.
 The `## Independent plan review` template in `../agents/plan-reviewer.md`
 §Findings and result: the same header and sections as `spec-reviewer`, with
 `PLAN-N` findings. Its severities are defined in that file for a plan.
-`/plan` saves a PASS report unchanged in the review receipt, and
+`/plan` saves the report unchanged in the review receipt, and
 `check-plan-review.py` reads it there (`plan-review-gate.md` §3).
 
 ### Shared conventions
@@ -339,7 +339,7 @@ user orchestrates (`AGENTS.md` §Agent orchestration).
 
 ## 4. Codex roles
 
-Nine roles live in `../../codex/agents/*.toml`, one per dispatched Claude persona plus
+The roles live in `../../codex/agents/*.toml`, one per dispatched Claude persona plus
 `executor-high` (a higher-effort/different-model variant of `executor` for
 build-orchestrator-selected high-risk workstreams). **Their response contract
 is not redefined — each role's `developer_instructions` explicitly directs it
@@ -370,7 +370,7 @@ instead, but the response shape each role produces is identical either way.
 
 ## 5. Command stage-gate contracts
 
-Six commands live in `../../claude/commands/` and own the pipeline
+The commands live in `../../claude/commands/` and own the pipeline
 (`docs/harness-map.html` §Pipeline): `/spec -> /plan -> /build -> /test -> /review -> /release`.
 Intake (the `intake` skill) precedes ticket specifications. For initial verification use
 `verification-triggers.md`; for repairs and evidence requests use

@@ -5,7 +5,7 @@ commands all need and would otherwise each restate: what makes a requirement
 approvable, how approval is recorded, and how a requirement id is traced from
 spec to release.
 
-Single-sourced here for the same reason as `reviewer-triggers.md` — five
+Single-sourced here for the same reason as `reviewer-triggers.md` — its
 consumers (`/spec`, `/plan`, `/test`, `/review`, `/release`) enforcing
 copy-pasted versions of one rule set is how the copies start disagreeing.
 

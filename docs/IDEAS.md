@@ -2,7 +2,7 @@
 
 The unjudged parking lot — things worth doing that haven't been decided
 yet. Format and how this differs from `docs/adr/*.md` (judged, built) is
-defined in `claude/references/documentation-practices.md`; don't
+defined in `claude/references/records.md`; don't
 duplicate that explanation here.
 
 Add freely, one line if that's all there is, but say what makes it worth

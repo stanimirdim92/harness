@@ -11,7 +11,7 @@ after a blanket "for all" too.
 
 ## State
 
-- Harness `main`. ADRs end at 0159.
+- Harness `main`.
 - Every stage has a maintainer page under `docs/workflows/`: intake, spec,
   plan, build, test, review and release.
 - The deterministic checks pass. No live gate case has run on the text that

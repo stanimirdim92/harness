@@ -18,6 +18,7 @@ edit what it guards.
 | `check-eval-trailer.py` | A commit changes a file the gate cases read (`tools/evals/workflow/watched.txt`) without an `Eval:` trailer (the gates result line, or "not run - <reason>"). Commits before the one that added the check are skipped | the commits pushed or in the pull request |
 | `check-writing.py` | More than 20% of an ADR's sentences are over 25 words (the "Writing for humans" rule) | ADRs from 0073 on; pass a file to check any spec or plan |
 | `harness-map.py` | `docs/harness-map.html` no longer matches the files it describes | the generated map. Without `--check`, it rebuilds the page |
+| `standards.py` | `docs/STANDARDS.md` is out of date, a listed standard is cited nowhere, or a `Standard:` marker names an unlisted one | the standards registry. Without `--check`, it rebuilds the file |
 
 Run one from the repository root, for example:
 
