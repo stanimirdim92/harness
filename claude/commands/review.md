@@ -33,6 +33,21 @@ Any production change after BUILD, undeclared post-BUILD commit/change, stale
 VERIFY result, ambiguous scope, or undeclared working-tree change is **REVIEW
 BLOCKED**.
 
+Check the candidate against the current base before any reviewer runs
+(ADR 0166). Run it in every round:
+
+```bash
+~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base origin/<base branch> --merge-only
+```
+
+- Exit 0: record its `Base:` line in the report. `/release` still runs the
+  integrated checks on the merged base.
+- Exit 1: the base conflicts with the candidate. Return **REVIEW BLOCKED**
+  and list the files. The fix is a new candidate through `/build`, `/test`
+  and `/review`, with the base merged into the ticket branch.
+- Exit 2: record **Base: Not verified** with the error and continue.
+  `/release` repeats the check.
+
 Standalone review may still be performed when directly requested, but it is not
 the pipeline REVIEW gate.
 

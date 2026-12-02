@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fixture tests for skills/code-review-and-quality/scripts/base-check.sh
 # (ADR 0095): base current, base moved and clean, two changes that pass alone
-# but fail together, a merge conflict, usage errors, the candidate untouched, and
+# but fail together, a merge conflict, a merge-only run, usage errors, the candidate untouched, and
 # two concurrent checks of one candidate that must not share a scratch checkout.
 set -uo pipefail
 SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../claude/skills/code-review-and-quality/scripts" && pwd)/base-check.sh"
@@ -30,6 +30,13 @@ check scratch_removed 0 "$(git -C "$R" worktree list | grep -c base-check)"
 check scratch_dirs_after_pass 0 "$(scratch_dirs)"
 check candidate_untouched "" "$(git -C "$R" status --porcelain)"
 check candidate_lacks_base 1 "$([ ! -f "$R/README" ] && echo 1 || echo 0)"
+
+# merge only: the merge is clean and no command runs
+run --base main --merge-only
+check merge_only_rc 0 "$RC"; has merge_only_msg "Merge: clean." "$OUT"
+check merge_only_no_check 0 "$(grep -c 'Check:' <<<"$OUT")"
+check merge_only_removed 0 "$(git -C "$R" worktree list | grep -c base-check)"
+check merge_only_scratch_dirs 0 "$(scratch_dirs)"
 
 # each passes alone, together they fail: main removes what the feature needs
 g checkout -q main; rm "$R/config"; g add -A; g commit -qm "drop config"; g checkout -q ticket
@@ -65,11 +72,15 @@ run --base main -- "true"
 check conflict_rc 1 "$RC"; has conflict_msg "CONFLICT" "$OUT"; has conflict_file "feature" "$OUT"
 check conflict_removed 0 "$(git -C "$R" worktree list | grep -c base-check)"
 check conflict_scratch_dirs 0 "$(scratch_dirs)"
+run --base main --merge-only
+check merge_only_conflict_rc 1 "$RC"; has merge_only_conflict_msg "CONFLICT" "$OUT"
+check merge_only_conflict_removed 0 "$(git -C "$R" worktree list | grep -c base-check)"
 
 # usage
 run -- "true"; check no_base_rc 2 "$RC"
 run --base main; check no_cmd_rc 2 "$RC"
 run --base nope -- "true"; check bad_base_rc 2 "$RC"
+run --base main --merge-only -- "true"; check merge_only_cmd_rc 2 "$RC"
 
 echo "base-check: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

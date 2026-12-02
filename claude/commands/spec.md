@@ -161,6 +161,12 @@ Preserve the skill's durable handoff.
   (`../references/repository-precedent.md`). Next, the option that keeps
   existing behavior and data and can be undone. Last, the smaller change.
   Name the reason after `(recommended)`.
+- A flag or switch that the ticket does not ask for is a question of its
+  own, separate from the rollout it serves. Say in plain words what it turns
+  off and how the owner turns it off. Give "no switch" as an option, with the
+  stop path that exists today: a paused queue, a reverted deploy. Recommend
+  "no switch" when that path stops the behavior. A switch elsewhere in the
+  repository is not precedent for adding one here.
 - The owner already answered it for this ticket, in an earlier or archived
   spec (`Decided by: owner`, or an Approved spec): reuse that answer as a
   `DEC-###` with `Decided by: owner, <date>, <source>`. That answer is the

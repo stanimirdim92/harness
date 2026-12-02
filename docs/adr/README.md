@@ -173,6 +173,9 @@ that explanation here, just the index.
 | [0163](0163-spec-gate-two-reviews-owner-closes.md) | The spec gate runs two reviews, and the owner closes the second | Partially superseded by [0164](0164-plan-gate-two-reviews-owner-closes.md) (the plan gate takes the same rule) |
 | [0164](0164-plan-gate-two-reviews-owner-closes.md) | The plan gate runs two reviews, and the owner closes the second | Accepted |
 | [0165](0165-spec-review-runs-before-the-owner-answers.md) | The first spec review runs before the owner answers the open questions | Accepted |
+| [0166](0166-review-checks-for-a-base-conflict.md) | `/review` checks for a conflict with the current base | Accepted |
+| [0167](0167-post-deploy-work-goes-to-a-follow-up-ticket.md) | Work proven only after the deploy goes to a follow-up ticket | Accepted |
+| [0168](0168-spec-asks-about-a-switch-on-its-own.md) | `/spec` asks about an unrequested switch as its own question | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

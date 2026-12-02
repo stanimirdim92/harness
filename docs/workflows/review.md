@@ -14,7 +14,9 @@ This page is a map for maintainers. The linked files hold the rules.
 flowchart TD
   U[Owner: /review TICKET] --> C{Candidate matches BUILD plus declared test commits?}
   C -->|no| RB[REVIEW BLOCKED]
-  C -->|yes| K[Count the round from the SARIF file]
+  C -->|yes| M{base-check.sh --merge-only}
+  M -->|conflict| RB
+  M -->|clean or current| K[Count the round from the SARIF file]
   K -->|fourth round or later| O[Owner selects a fix or a changed design]
   O --> V
   K --> V{VERIFY result for this candidate and depth?}
@@ -76,6 +78,7 @@ bar.
 ## The checks
 
 ```bash
+~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base origin/<base branch> --merge-only
 python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py round <TICKET>
 python3 ~/.claude/skills/code-review-and-quality/scripts/weakened-tests.py --base <base>
 python3 ~/.claude/skills/code-review-and-quality/scripts/always-person.py --base <base>
@@ -139,6 +142,7 @@ and one evidence line for each `REQ-###`.
 | Situation | What `/review` does |
 | --- | --- |
 | A production change after BUILD, or an undeclared commit or tree change | REVIEW BLOCKED |
+| The current base conflicts with the candidate | REVIEW BLOCKED, next step `/build` with the base merged |
 | No VERIFY result for this candidate, or one at a lower depth than the tier needs | REVIEW BLOCKED, next step `/test` |
 | An exemption that does not hold | REVIEW BLOCKED, next step `/test` |
 | The fourth ticket-wide round with no owner selection | Stops and shows the open blockers |

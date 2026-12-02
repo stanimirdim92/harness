@@ -178,6 +178,8 @@ ADRs. Code, commit messages, identifiers and quoted evidence are exempt.
 - Put steps, conditions and parallel items in a vertical list.
 - One topic per paragraph. Give the result first, then the reason.
 - When a result needs context, connect it to the user's goal in one sentence.
+- In a question to the owner, give each id (`DEC-004`, `OPEN-002`, `TD-001`)
+  with its meaning in a few words on first use.
 - If the user says an explanation was unclear, explain it again in plain words.
   Use a concrete example when it helps. State any decision the user still needs to make.
 

@@ -31,12 +31,9 @@
       "Bash(wc:*)",
       "Edit(~/.claude/plans/**)",
       "mcp__ide__getDiagnostics",
-      "mcp__plugin_episodic-memory_episodic-memory__read",
-      "mcp__plugin_episodic-memory_episodic-memory__search",
       "mcp__plugin_Notion_notion__notion-fetch",
       "Skill(agent-browser:agent-browser)",
       "Skill(agent-browser)",
-      "Skill(episodic-memory:search-conversations)",
       "WebFetch(domain:code.claude.com)",
       "WebFetch(domain:community.cloudflare.com)",
       "WebFetch(domain:developers.cloudflare.com)",
@@ -270,7 +267,7 @@
     "refreshInterval": 10
   },
   "enabledPlugins": {
-    "episodic-memory@superpowers-marketplace": true,
+    "episodic-memory@superpowers-marketplace": false,
     "typescript-lsp@claude-plugins-official": true,
     "php-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,

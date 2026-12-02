@@ -14,25 +14,34 @@
 #
 # Usage:
 #   base-check.sh --base origin/main [--setup "bin/worktree-setup.sh"] -- "composer test" "yarn build"
+#   base-check.sh --base origin/main --merge-only
+#
+# --merge-only stops after step 3's merge and runs no command: /review uses it
+# to find a conflict before the reviewers run (ADR 0166).
 #
 # Exit: 0 base current or every check passed · 1 merge conflict or a check
 # failed · 2 usage error or the base cannot be fetched. Project-agnostic: the
 # commands come from the plan's integrated verification.
 set -uo pipefail
 
-BASE="" SETUP="" KEEP=0
+BASE="" SETUP="" KEEP=0 MERGE_ONLY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) BASE="${2:?--base needs a ref}"; shift 2 ;;
     --setup) SETUP="${2:?--setup needs a command}"; shift 2 ;;
     --keep) KEEP=1; shift ;;
-    -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --merge-only) MERGE_ONLY=1; shift ;;
+    -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --) shift; break ;;
     *) echo "base-check: unknown argument $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$BASE" ] || { echo "base-check: --base is required" >&2; exit 2; }
-[ $# -gt 0 ] || { echo "base-check: give the check commands after --" >&2; exit 2; }
+if [ "$MERGE_ONLY" = 1 ]; then
+  [ $# -eq 0 ] && [ -z "$SETUP" ] || { echo "base-check: --merge-only takes no setup or check command" >&2; exit 2; }
+else
+  [ $# -gt 0 ] || { echo "base-check: give the check commands after --" >&2; exit 2; }
+fi
 
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "base-check: not in a git repository" >&2; exit 2; }
 remote="${BASE%%/*}"
@@ -65,6 +74,7 @@ if ! git -C "$scratch" -c user.email=base-check@local -c user.name=base-check \
   exit 1
 fi
 echo "Merge: clean."
+[ "$MERGE_ONLY" = 1 ] && exit 0
 
 status=0
 if [ -n "$SETUP" ]; then

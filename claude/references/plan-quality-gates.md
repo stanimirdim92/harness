@@ -106,6 +106,16 @@ takes the next unused number.
 - **Every external tool a task depends on is probed, not asserted.** The plan's
   External Tool Access table records the probe and its result. Read access
   does not prove write access. An unprobed dependency fails the approval check.
+- **Every task and every requirement can be proven before the production
+  deploy.** `/release` gives GO only with evidence for each requirement, so
+  work whose only proof is in production blocks its own ticket: an owner
+  action there, live traffic, a waiting period. Move it to a named follow-up
+  ticket before the approval request. A task moves by a plan edit. A
+  requirement moves through `/spec` as a `SPEC CONFLICT`, and its coverage row
+  stays, marked withdrawn. The plan's Migration and Rollout section names the
+  follow-up ticket. Its Post-deployment evidence line stays for rollout
+  observation that proves no task or requirement. Work left in the plan with
+  post-deploy proof only fails the approval check.
 - In a full plan, Open Questions reads `None`; a compact plan omits the section
   when none exist. Anything about feature behavior is a `SPEC CONFLICT`, not an
   open question.

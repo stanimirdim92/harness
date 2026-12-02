@@ -196,7 +196,10 @@ deployment shape.
 - Backfill strategy:
 - Locking/downtime constraints:
 - Rollback mechanism:
-- Post-deployment evidence:
+- Post-deployment evidence: [what someone observes after the deploy to
+  confirm the rollout. It proves no task or requirement of this plan; work
+  that needs such proof goes to the follow-up ticket named here
+  (`../plan-quality-gates.md` §4)]
 
 ## Sizing Exceptions
 **Conditional** — include only for a task kept at L/XL, with why splitting it
