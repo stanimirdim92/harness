@@ -190,6 +190,8 @@ Send only what is needed to start correctly:
 - workstream verification command when applicable;
 - useful pointers to project/module rules, one or two precedents, and any shared
   contract/invariant;
+- the task's `Design:` pointer, when it names a Figma locator;
+- the task's `Change-surface search` commands, when it has them;
 - the path of the project's `REVIEW.md` from the base branch, when there is one.
 
 Prefer pointers over pasted documents. Do not dump the full spec, plan, project

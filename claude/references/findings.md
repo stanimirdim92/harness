@@ -93,7 +93,8 @@ candidate evidence, cite that evidence in the report and omit this field.
 `resolution` is `open`, `fixed`, `refuted` (the claim is false), `answered`
 (the approved spec answers it, or it restates the owner's request; never a
 BLOCKER), `accepted`, `deferred`, `follow-up` or `declined`. `/review` sets
-`answered`; `/release` sets the rest. `review-noise.py` counts `answered` as
+`answered`. The stage that reconciles a repair or attaches its evidence sets
+`fixed` or `refuted` (`fix-routing.md`); `/release` sets the owner's decisions. `review-noise.py` counts `answered` as
 neither a finding fixed nor noise.
 `aliases` lists the other ids of a duplicate group (`["BLIND-7"]`). Each id
 stays its own result.

@@ -33,7 +33,9 @@ staged, unstaged, or untracked changes.
 Reconcile differences from BUILD, accepting only declared passing test-only
 changes; unexplained differences or changed production code block the pipeline
 VERIFY gate. Check the plan's spec pin under `../references/spec-pin.md`
-so verification uses the approved behavior for this candidate.
+so verification uses the approved behavior for this candidate. `/test` leaves
+the plan as it is: on a branch that re-pins, verify against the committed
+spec and report the re-pin as outstanding for `/build`.
 
 If BUILD evidence is missing, do not invent it or rerun implementation. An
 explicitly requested standalone test investigation may still run against a
@@ -175,7 +177,8 @@ If a new test proves a production defect:
 
 ## 4. Result
 
-Return exactly one result.
+Return exactly one result. **VERIFY PASS (fix diff)** is a VERIFY PASS whose
+scope is a fix diff (§Re-verification).
 
 ### VERIFY PASS
 
