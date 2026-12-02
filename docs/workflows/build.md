@@ -127,6 +127,8 @@ browser is listed as `Needs real-browser check` for `/test`.
 | `/build <TICKET> verify fixes` | Each `REQ-###` that the VERIFY FAIL names, with its reproduction | `/test` on the new candidate |
 
 - A bare ticket key selects review fixes when the last review asks for them.
+- After a VERIFY FAIL with no review, a bare ticket key reports
+  `/build <TICKET> verify fixes` as the pending command and stops.
 - Each repair uses a fresh executor and fixes test-first. Each commit carries a
   `Task:` trailer with the finding or requirement ids.
 - An executor that finds the code already right changes nothing and reports the

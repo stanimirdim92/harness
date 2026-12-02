@@ -29,11 +29,8 @@ independently planned behavior wins over file count.
 The harness has these user-invoked stages:
 
 ```text
-INTAKE      DEFINE      PLAN       BUILD       REVIEW       RELEASE
-/intake ->  /spec  ->   /plan  ->  /build  ->  /review  ->  /release
-                                          \
-                                           -> /test -> /review
-                                              VERIFY, when required
+INTAKE      DEFINE      PLAN       BUILD       VERIFY     REVIEW       RELEASE
+/intake ->  /spec  ->   /plan  ->  /build  ->  /test  ->  /review  ->  /release
 ```
 
 ### Phase 0: Scope Check
@@ -186,11 +183,12 @@ In every form:
 - design-backed behavior is enumerated from the design itself, never from memory
   of similar UIs: each observable state — including empty, loading, error, and
   undo states and their copy strings — becomes its own scenario citing the
-  design node in `Source:`, or an out-of-scope exclusion in the Objective. A
-  design fact that could not be read is an explicit Assumption naming the
-  unread reference and what would confirm it, never a silent one, and a
-  design/ticket conflict goes to the human rather than being resolved in the
-  draft;
+  design node in `Source:`, or an out-of-scope exclusion in the Objective. An
+  unread required reference blocks
+  (`../../references/intake-quality-gates.md`). A context reference that
+  could not be read is an explicit Assumption naming the unread reference and
+  what would confirm it. A design/ticket conflict goes to the human rather
+  than being resolved in the draft;
 - testing maps each requirement to credible evidence at the layer that
   guarantees it; and
 - applicable invariant and lifecycle checks follow
@@ -214,7 +212,9 @@ Before presenting a spec for human approval:
 - claimed reuse matches the implementation and accepted user decisions under
   `../../references/repository-precedent.md` §1, including scenario wording;
 - no sections contradict each other;
-- no `OPEN QUESTION` remains before the approval request; and
+- no `OPEN QUESTION` remains before the approval request; at the first
+  review, a block with a recommended option may remain
+  (`../../references/spec-review-gate.md` §1); and
 - applicable checks in `../../references/spec-quality-gates.md` §1 and §4–5
   pass.
 
@@ -268,6 +268,8 @@ spec sections from later PRs so the behavior remains traceable.
 
 ## Verification
 
-The Approval Check and any applicable human capability-map review must
-pass before independent specification review. Follow `../../commands/spec.md`
-§Independent specification review and §Approval and handoff.
+Run the Approval Check and any applicable human capability-map review before
+independent specification review. `../../references/spec-review-gate.md` §1
+says when the review starts while an `OPEN QUESTION` remains. Follow
+`../../commands/spec.md` §Independent specification review and §Approval and
+handoff.

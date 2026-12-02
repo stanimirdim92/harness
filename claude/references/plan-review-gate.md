@@ -57,7 +57,8 @@ Act on the result:
 When the code contradicts a finding, record the claim and its `file:line`
 evidence in the plan, so the next reader finds it.
 
-A plan gets two reviews. A review counts when it returns PASS or FAIL;
+A plan gets at most two reviews. A first PASS goes to approval (§3). A review
+counts when it returns PASS or FAIL;
 BLOCKED does not count. The count runs from the plan's first candidate to the
 owner's approval, and an owner answer between the reviews does not reset it.
 A plan that returns from `Needs replan` starts a new count.

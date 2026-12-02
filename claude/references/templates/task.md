@@ -17,8 +17,10 @@ independently verifiable value before the production task.
 **Status:** Pending
 [`Pending` until the executor's commit that completes the task changes it to
 `Done`, in that same commit — so progress is committed with the code it
-describes and a crashed or fresh `/build` resumes from it. Only `/build`'s
-executor changes this line; it is progress, not a plan revision.]
+describes and a crashed or fresh `/build` resumes from it. `/build`'s
+executor changes this line. `/test` changes it for a task handed on to it
+(`/test` §3), and `/release` for a task handed on to a person (`/release`
+§1). It is progress, not a plan revision.]
 
 **Requirements:** [A delivery task names one or more `REQ-###` ids from the
 approved spec. A spike names the `TD-###` it resolves plus the `REQ-###` ids it

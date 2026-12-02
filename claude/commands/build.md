@@ -17,6 +17,7 @@ Resolve the target per `../references/target-selection.md`, and announce it ("Us
 For a bare ticket key, read the latest REVIEW handoff for this worktree under `../references/target-selection.md` §Gate handoffs before selecting planned tasks.
 
 - With no review history, continue the approved plan. An explicit task selection or explicit repair mode still selects that path.
+- With no review history and a `/test` handoff that is a **VERIFY FAIL** routed to `/build` for this candidate, report `/build <TICKET> verify fixes` as the pending command and stop.
 - When a completed ticket review matches the candidate, reconcile its next step with all open ticket findings. If the next step is BUILD, enter §Review fixes for the eligible BLOCKER and REQUIRED repairs. Announce the IDs. A bare ticket selects no advisory. The round limit and owner decisions still apply.
 - When that review requires only an observation or is ready for release, report the pending command and stop. Preserve the existing BUILD handoff on this no-op. If an already-completed repair BUILD matches HEAD, repeat its recorded next step instead of fixing the same IDs again.
 - With a blocked or stale review, missing handoff for recorded findings, or conflicting candidate or route, report what needs reconciliation before dispatch. For a partial repair use the resume checks in §Review fixes. An explicitly approved new plan superseding an old review follows the planned-task path.

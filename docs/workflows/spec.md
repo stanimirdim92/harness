@@ -115,7 +115,8 @@ python3 claude/skills/spec-driven-development/scripts/check-spec-review.py check
   option. The reviewer reads each as decided that way, and the owner gets the
   draft's questions and the review's questions in one list.
 - BLOCKER and REQUIRED findings block approval.
-- A spec gets two reviews. The second review's PASS closes the findings of
+- A spec gets at most two reviews; a first PASS with no open question goes to
+  approval. The second review's PASS closes the findings of
   the first.
 - No third review runs. After a second FAIL the run fixes the findings and
   shows the owner each one with its disposition. The owner's approval closes

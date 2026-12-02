@@ -26,7 +26,8 @@ conversation — the user may have edited them since.
 
 The current candidate may differ from BUILD only by passing test-only commits
 that `/test` declared in a **VERIFY PASS** for this exact current candidate.
-Confirm those commits contain only tests, fixtures, or test configuration.
+Confirm those commits contain only tests, fixtures, test configuration, or
+the `Status` line of a task handed on to `/test`.
 
 Any production change after BUILD, undeclared post-BUILD commit/change, stale
 VERIFY result, ambiguous scope, or undeclared working-tree change is **REVIEW
@@ -316,6 +317,9 @@ Report, starting with one count line before anything else (ADR 0099):
 - BUILD candidate and any accepted post-BUILD test-only commits;
 - **Independent verification: NOT REQUIRED | PASS | PASS (fix diff) | NOT RUN (fix round) | STALE (depth)**;
 - **Risk: <tier> — <reason> · Depth: <depth>** (ADR 0106);
+- at Deep, **Deep evidence: <mutation evidence> · Full suite: <the VERIFY
+  report's line>**, from the full VERIFY PASS. A later round copies the line
+  of the round before it unchanged;
 - required-reviewer list and trigger decisions;
 - whether the project has a `REVIEW.md`, and which ones were used;
 - the "Always a person" result: no list, no match, or the matched files;

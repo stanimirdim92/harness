@@ -119,7 +119,8 @@ A fix round makes a new candidate. The verdict does not apply to it.
 | --- | --- |
 | The candidate differs from the reviewed one | SHIP BLOCKED. A ledger-only commit is reported, not blocked |
 | An `Open` item with no recorded owner decision | Asks the owner once. SHIP BLOCKED until the answer |
-| A missing Risk line, or missing Deep evidence | SHIP BLOCKED |
+| A missing Risk line, or missing Deep evidence in the review report | SHIP BLOCKED |
+| A `Pending` task handed on to a person | `/release` asks the owner for its result, then sets it `Done` |
 | A missing requirement proof | NO-GO, routed to `/build` or `/test` |
 
 ## Limits

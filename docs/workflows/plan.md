@@ -137,7 +137,7 @@ complete. Those go to the independent review.
 - It walks the tasks in order, checks each claim about existing code, reruns
   the change-surface searches, maps scenarios to acceptance criteria and
   tests each verification step. It refutes a finding before it reports it.
-- BLOCKER and REQUIRED findings block approval. A plan gets two reviews. The
+- BLOCKER and REQUIRED findings block approval. A plan gets at most two reviews; a first PASS goes to approval. The
   second review's PASS closes the findings of the first.
 - No third review runs. After a second FAIL the run corrects the findings and
   lists one disposition for each. The owner's approval closes them, and the

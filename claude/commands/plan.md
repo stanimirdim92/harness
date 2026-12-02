@@ -94,8 +94,8 @@ whose receipt check exits 0, or exits 3 under the gate's §4.
 
 End the approval request with `Pre-authorizations`: list foreseeable stops
 (schema, external access, or task-specific conditions) and recommend a default
-for each. Unanswered stops still apply. Apply §Changes and Reapproval if an
-answer changes the plan materially.
+for each. Unanswered stops still apply. An answer that changes the plan
+materially follows `../references/plan-review-gate.md` §3.
 
 Only explicit human approval authorizes the skill’s Output and Handoff.
 Run the receipt check again first; a stale or absent receipt returns to the

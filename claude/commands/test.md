@@ -134,8 +134,8 @@ VERIFY result does not cover it. Re-verify at the higher depth.
 ### Re-verification
 
 Apply `../references/fix-routing.md`. Attach a requested observation to the
-existing review. A completed fix round with PASS (fix diff) or NOT RUN (fix
-round) and no open BLOCKER or REQUIRED goes to `/release`.
+existing review. A fix-round VERIFY PASS (fix diff) goes to `/review` of the
+repair; `/review` §1 says when that round goes to `/release`.
 
 For a repair, compare the previous verified commit with the candidate. Cite
 unaffected checks from the previous report. For each affected check, credit
@@ -159,6 +159,10 @@ It must not modify production code.
 Passing test-only changes may be committed as a separate `test:` local commit
 ending with the `Refs: <TICKET>` trailer. Pass the ticket key in the
 `test-engineer` packet.
+
+When the runtime line of a task handed on to `/test` passes, set that task's
+`Status` to `Done` in the todo, in a `test:` commit. Without a passing runtime
+line the task stays `Pending`.
 No push, deploy, history rewrite, or unrelated change is authorized; local
 tags are allowed but never pushed.
 
@@ -180,7 +184,8 @@ checks to pass, no known production defect in scope, and any test-only changes
 to be committed.
 
 Before issuing PASS, reconcile the final tree with the recorded candidate:
-only the declared, verified test-only changes may have been introduced.
+only the declared, verified test-only changes and the `Status` lines of
+handed-on tasks (§3) may have been introduced.
 Confirm the cited BUILD or verifier run supplied executed evidence per requirement, not merely
 recommended tests. Each changed surface needs a runtime line: what was run,
 against what, and what was observed. A green suite with no runtime line is
@@ -207,7 +212,8 @@ Name the exemption for each file, and cite `/build`'s verification evidence.
 ### VERIFY FAIL
 
 Report the failing behavior/criterion with its `REQ-###`, reproduction evidence,
-expected vs actual, and the exact handoff back to `/build`.
+expected vs actual, and the next command: `/build <TICKET> verify fixes` for a production fix, or
+the `/spec` or `/plan` route of §3.
 
 ### VERIFY BLOCKED
 

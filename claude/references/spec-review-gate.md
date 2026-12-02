@@ -48,7 +48,8 @@ While a review remains (the count is below), dispatch a fresh
 - the accepted owner decisions;
 - the recon report paths and their stated limits;
 - the design evidence;
-- the checkout path.
+- the checkout path;
+- for a draft with `OPEN QUESTION` blocks, the instruction of §1.
 
 The reviewer cannot reach Jira or Figma. For each external source, copy the
 original requirement-bearing text and the pinned design evidence from your
@@ -72,7 +73,8 @@ Act on the result:
 - **BLOCKED**: report the missing evidence, the unavailable agent or the
   incomplete review. Recover it and dispatch again.
 
-A spec gets two reviews. A review counts when it returns PASS or FAIL;
+A spec gets at most two reviews. A first PASS with no `OPEN QUESTION` left
+goes to approval (§3). A review counts when it returns PASS or FAIL;
 BLOCKED does not count. The count runs from the spec's first candidate to the
 owner's approval, and an owner answer between the reviews does not reset it.
 A behavioral revision of an approved spec starts a new count.

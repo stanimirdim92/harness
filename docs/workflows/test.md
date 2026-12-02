@@ -102,6 +102,7 @@ python3 ~/.claude/skills/code-review-and-quality/scripts/suite-scope.py --base <
 
 - `/test` may commit tests, fixtures and test configuration as one `test:`
   commit with a `Refs:` trailer.
+- `/test` sets a task handed on to it to `Done` when its runtime line passes.
 - When a new test proves a production defect, the verifier keeps the
   reproduction as a patch or report and restores its own uncommitted test
   changes.

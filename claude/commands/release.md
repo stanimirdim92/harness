@@ -51,9 +51,12 @@ in the approved spec, or the owner's answer to the question below. Quote the
 `DEC-###` id, or the owner's words with the date, in the disposition. Put every
 other `Open` item to the owner in one question before the verdict: one numbered
 line per item, with what it means for the release. Until the owner answers,
-the item stays `Open` and the result stays **SHIP BLOCKED**. A commit that
-changes only `docs/tickets/<TICKET>/<TICKET>-open.md` or `docs/tickets/<TICKET>/<TICKET>.sarif`
-after review leaves the reviewed code unchanged. Report it as "Ledger-only commit after review: <sha>". Any
+the item stays `Open` and the result stays **SHIP BLOCKED**. A `Pending` task
+handed on to a person goes the same way: ask the owner for its result in that
+question, then set the task's `Status` to `Done` and quote the owner's words
+with the date in its packet. A commit that
+changes only `docs/tickets/<TICKET>/<TICKET>-open.md`, `docs/tickets/<TICKET>/<TICKET>.sarif`
+or such a task's packet after review leaves the reviewed code unchanged. Report it as "Ledger-only commit after review: <sha>". Any
 other change is still **SHIP BLOCKED**.
 
 Do not independently re-run the trigger matrix or substitute new inline testing
@@ -93,10 +96,12 @@ Carry `/review`'s **Risk · Depth** line forward (ADR 0106) and put it at the
 top of the report. Say what the owner should read before merging, from the
 depth's row in `../references/risk-tiers.md`: the summary, the diff, or every
 changed file and a second person. A missing Risk line is **SHIP BLOCKED**.
-At Deep, missing risk-based mutation evidence (probes or an evidenced no-target result) in the VERIFY PASS is **SHIP BLOCKED** too,
+At Deep, read `/review`'s **Deep evidence** line. Missing risk-based mutation evidence (probes or an evidenced no-target result) is **SHIP BLOCKED** too,
 and so is a missing full-suite run when its `suite-scope.py` output said the
-suite was due (ADR 0154). After a converged fix round, that check reads the
-last full VERIFY PASS before the fix rounds. A `PASS (fix diff)` carries scoped mutation evidence and any suite-wide test-infrastructure verification due on that fix; a `NOT RUN (fix round)` needs no mutation probes (ADR 0153, 0154). For a suite-wide test-infrastructure fix, check the matching full-suite evidence from BUILD or VERIFY before GO.
+suite was due (ADR 0154). After a converged fix round, the line still holds the
+last full VERIFY PASS before the fix rounds. A review report saved before the
+line existed has none: read the same evidence from the `/test` handoff when it
+holds the full VERIFY PASS, or run `/review` again. A `PASS (fix diff)` carries scoped mutation evidence and any suite-wide test-infrastructure verification due on that fix; a `NOT RUN (fix round)` needs no mutation probes (ADR 0153, 0154). For a suite-wide test-infrastructure fix, check the matching full-suite evidence from BUILD or VERIFY before GO.
 
 ### Paths that always need a person
 
