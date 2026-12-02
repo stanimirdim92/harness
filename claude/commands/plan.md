@@ -51,6 +51,12 @@ For each external tool the plan needs, record one cheap read probe and its
 result in External Tool Access. Record write access as unproven until a probe
 or the owner confirms it.
 
+A probe can need a credential or a file this session is denied. Ask the owner
+for it while you draft, before the first review: give the exact command to run
+with `!`, and accept a written confirmation in its place. Record which one the
+owner gave. An unsettled probe blocks approval, so name it and the owner's
+action in the first line of every status report until it is settled.
+
 New plans start as Draft. For existing plans, apply
 `../references/plan-quality-gates.md` §1: editorial changes preserve approval;
 material changes set Needs replan immediately and require renewed approval.
