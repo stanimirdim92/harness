@@ -7,9 +7,9 @@
 #
 # It reads the message where the command carries it: `-m` / `--message`
 # (heredocs included, since they are part of the command text) and
-# `-F` / `--file`. A commit that reuses a message (`--amend --no-edit`, `-C`,
-# `-c`, `--fixup`, `--squash`) or opens an editor is allowed: there is no new
-# message to check, or none this hook can see. A file it cannot read is allowed
+# `-F` / `--file`. A commit with neither reuses a message (`--amend --no-edit`,
+# `-C`, `-c`, `--fixup`, `--squash`) or opens an editor, and is allowed: there
+# is no new message to check, or none this hook can see. A file it cannot read is allowed
 # too — a broken hook must not wedge a build. `Task:` is not required: an
 # unplanned commit has no task id.
 #
@@ -40,33 +40,71 @@ deny() {
   exit 0
 }
 
-# Strip git global options (`git -C dir`, `git -c k=v`, `git --no-pager`), the
-# same normalisation block-agent-push.sh uses, so `git -C x commit` is seen.
+
+# Strip git global options (`git -C dir`, `git -c k=v`, `git --no-pager`) and
+# expand the .gitconfig aliases that reach `commit`, the same normalisation
+# block-agent-push.sh uses, so `git -C x commit` and `git ci` are seen. Keep
+# the alias list in sync with that [alias] section.
 normalized="$(sed -E \
   -e "s/\bgit((([[:space:]]+(-C|-c|--git-dir|--work-tree|--exec-path|--namespace)([[:space:]]+|=)(\"[^\"]*\"|'[^']*'|[^[:space:]]+)))|([[:space:]]+(--no-pager|--paginate|--bare|--literal-pathspecs|--no-optional-locks|--no-replace-objects)))+/git/g" \
+  -e 's/\bgit[[:space:]]+(ci|cia|vi|via|vin|viaa)\b/git commit/g' \
   <<<"$command")"
-# Detect the commit with quoted text removed, so `echo "git commit"` is not one.
-unquoted="$(sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g" <<<"$normalized")"
-grep -Eq '\bgit[[:space:]]+commit\b' <<<"$unquoted" || exit 0
+grep -Eq '\bgit[[:space:]]+commit\b' <<<"$normalized" || exit 0
 
-# No new message: reuse, fixup, or an amend that keeps the old one.
-if grep -Eq '(^|[[:space:]])(--no-edit|-C|-c|--reuse-message(=|[[:space:]])|--reedit-message(=|[[:space:]])|--fixup(=|[[:space:]])|--squash(=|[[:space:]]))' <<<"$normalized"; then
-  exit 0
-fi
+# Split the command into its simple commands at the separators outside quotes
+# (`;`, `&`, `|`, newline). Each commit is then checked against its own text,
+# so a `Refs:` in another command, or a flag of another command, does not count.
+# `$( … )` inside double quotes is read as one piece: a heredoc message lives
+# there, and its body may hold quotes and separators.
+segments=()
+cur="" quote="" depth=0
+len=${#normalized}
+for ((i = 0; i < len; i++)); do
+  c="${normalized:i:1}"
+  if [ "$depth" -gt 0 ]; then
+    cur+="$c"
+    case "$c" in '(') depth=$((depth + 1)) ;; ')') depth=$((depth - 1)) ;; esac
+  elif [ "$quote" = "'" ]; then
+    cur+="$c"; [ "$c" = "'" ] && quote=""
+  elif [ "$quote" = '"' ]; then
+    if [ "$c" = "\\" ]; then cur+="$c${normalized:i+1:1}"; i=$((i + 1))
+    elif [ "$c" = '$' ] && [ "${normalized:i+1:1}" = "(" ]; then cur+='$('; i=$((i + 1)); depth=1
+    else cur+="$c"; [ "$c" = '"' ] && quote=""; fi
+  else
+    case "$c" in
+      "'"|'"') quote="$c"; cur+="$c" ;;
+      "\\") cur+="$c${normalized:i+1:1}"; i=$((i + 1)) ;;
+      ';'|'&'|'|'|$'\n') segments+=("$cur"); cur="" ;;
+      *) cur+="$c" ;;
+    esac
+  fi
+done
+segments+=("$cur")
 
-message=""
-if grep -Eq '(^|[[:space:]])(-m|--message)([[:space:]=]|$)|(^|[[:space:]])-[a-zA-Z]*m([[:space:]]|$)' <<<"$normalized"; then
-  message="$command"
-else
-  file="$(grep -Eo '(^|[[:space:]])(-F|--file)(=|[[:space:]]+)("[^"]+"|'"'"'[^'"'"']+'"'"'|[^[:space:]]+)' <<<"$normalized" | head -1 \
-          | sed -E 's/^[[:space:]]*(-F|--file)(=|[[:space:]]+)//; s/^["'"'"']//; s/["'"'"']$//')"
-  [ -z "$file" ] && exit 0            # editor: nothing to check here
-  [ "$file" = "-" ] && exit 0          # message on stdin
-  case "$file" in /*) path="$file" ;; *) path="${cwd:-.}/$file" ;; esac
-  message="$(cat "$path" 2>/dev/null)" || exit 0
-fi
+refs="(^|[[:space:]\"'])Refs:[[:space:]]*[A-Z][A-Z0-9]+-[0-9]+"
+for segment in "${segments[@]}"; do
+  # Quoted text removed, on one line: what is left are the words of the command.
+  words="$(tr '\n' ' ' <<<"$segment" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")"
+  grep -Eq '\bgit[[:space:]]+commit\b' <<<"$words" || continue
+  flags="${words#*git}"
 
-if ! grep -Eq "(^|[[:space:]\"'])Refs:[[:space:]]*[A-Z][A-Z0-9]+-[0-9]+" <<<"$message"; then
-  deny "End the commit message with git trailers: a blank line, then \`Refs: <TICKET>\` (for example \`Refs: LD-442\`) and, for a planned task, \`Task: T###\` on the next line (executor-development-discipline §Ticket trailers). Plan coverage finds a ticket's commits by \`Refs:\`."
-fi
+  # A commit with no -m and no -F reuses a message (`--amend --no-edit`, `-C`,
+  # `--fixup`) or opens an editor: nothing to check here.
+  if grep -Eq '(^|[[:space:]])(-m|--message)([[:space:]=]|$)|(^|[[:space:]])-[a-zA-Z]*m([[:space:]]|$)' <<<"$flags"; then
+    message="$segment"
+  elif grep -Eq '(^|[[:space:]])(-F|--file)([[:space:]=]|$)' <<<"$flags"; then
+    file="$(grep -Eo '(^|[[:space:]])(-F|--file)(=|[[:space:]]+)("[^"]+"|'"'"'[^'"'"']+'"'"'|[^[:space:]]+)' <<<"$segment" | head -1 \
+            | sed -E 's/^[[:space:]]*(-F|--file)(=|[[:space:]]+)//; s/^["'"'"']//; s/["'"'"']$//')"
+    [ -z "$file" ] && continue
+    [ "$file" = "-" ] && continue        # message on stdin
+    case "$file" in /*) path="$file" ;; *) path="${cwd:-.}/$file" ;; esac
+    message="$(cat "$path" 2>/dev/null)" || continue
+  else
+    continue
+  fi
+
+  if ! grep -Eq "$refs" <<<"$message"; then
+    deny "End the commit message with git trailers: a blank line, then \`Refs: <TICKET>\` (for example \`Refs: LD-442\`) and, for a planned task, \`Task: T###\` on the next line (executor-development-discipline §Ticket trailers). Plan coverage finds a ticket's commits by \`Refs:\`."
+  fi
+done
 exit 0

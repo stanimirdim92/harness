@@ -23,6 +23,7 @@ import argparse
 import fnmatch
 import re
 import subprocess
+from pathlib import Path
 import sys
 
 WATCHED = (
@@ -42,6 +43,19 @@ WATCHED = (
 NOT_RUN = re.compile(r'^not run\s*[-—:]\s*\S', re.I)
 
 
+SCRIPT_PATH = 'tools/checks/check-rescore.py'
+EXEMPT_FILE = Path(__file__).resolve().parent / 'trailer-exempt.txt'
+
+
+def read_exempt(path=EXEMPT_FILE):
+    """Commit ids listed as exempt: one per line, then the reason."""
+    try:
+        lines = Path(path).read_text().splitlines()
+    except OSError:
+        return []
+    return [line.split()[0] for line in lines if line.strip() and not line.startswith('#')]
+
+
 def git(*args):
     out = subprocess.run(['git', *args], capture_output=True, text=True)
     if out.returncode:
@@ -49,10 +63,19 @@ def git(*args):
     return out.stdout
 
 
-def missing(rng):
+def start_commit():
+    """The commit that added this script, or None when history has none."""
+    added = git('log', '--reverse', '--diff-filter=A', '--format=%H', '--', SCRIPT_PATH).split()
+    return added[0] if added else None
+
+
+def missing(rng, exempt=(), start=None):
     """[(short sha, subject, watched files)] for reviewer changes without a result."""
     bad = []
+    older = set(git('rev-list', '--no-merges', start).split()) if start else set()
     for sha in git('rev-list', '--no-merges', rng).split():
+        if sha in older or any(sha.startswith(e) for e in exempt):
+            continue
         files = git('diff-tree', '--no-commit-id', '--name-only', '-r', sha).split()
         hit = [f for f in files if any(fnmatch.fnmatch(f, g) for g in WATCHED)]
         if not hit:
@@ -72,7 +95,7 @@ def main(argv=None):
         print('Rescore: new branch, no range to check.')
         return 0
     try:
-        bad = missing(args.range)
+        bad = missing(args.range, read_exempt(), start_commit())
     except SystemExit:
         print(f'check-rescore: cannot read {args.range}', file=sys.stderr)
         return 2

@@ -13,7 +13,11 @@ command -v jq >/dev/null || {
 }
 
 input="$(cat)"
-command="$(jq -r '.tool_input.command // empty' <<<"$input")"
+command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)" || {
+  # Fail closed on input this guard cannot parse, for the same reason as above.
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"block-destructive-bash.sh could not parse the hook input. Retry the command."}}'
+  exit 0
+}
 
 deny() {
   jq -n --arg reason "$1" '{
@@ -48,31 +52,33 @@ command="$(sed -E \
 # operation this policy classifies. Remove it so it cannot hide the following
 # recursive/force flags from the matcher.
 command="$(sed -E 's/(^|[[:space:]])--preserve-root=no([[:space:]]|$)/ /g' <<<"$command")"
+# Join backslash-newline continuations, so a target on the next line is seen.
+command="$(sed -E ':a;N;$!ba;s/\\\n/ /g' <<<"$command")"
 
 # rm -rf (or -fr, or -r -f) targeting root, home, a bare dot/dotdot, or a
 # top-level wildcard. The target must be its own whitespace-delimited word
 # (immediately followed by a space or end-of-string) so this does NOT match
 # a real path like `rm -rf ./build` or `rm -rf /srv/app` — only bare `/`,
 # `~`, `$HOME`, `.`, `..`, `/*`, or `~/*`.
-if echo "$command" | grep -Eq 'rm[[:space:]]+(-[a-zA-Z]*[rf][a-zA-Z]*|--recursive|--force)([[:space:]]+-[a-zA-Z-]+)*[[:space:]]+["'"'"']?(/\*?|~/?\*?|\$\{?HOME\}?/?\*?|\.{1,2})["'"'"']?([[:space:]]|$)'; then
+if echo "$command" | grep -Eq 'rm[[:space:]]+(-[a-zA-Z]*[rRf][a-zA-Z]*|--recursive|--force)([[:space:]]+-[a-zA-Z-]+)*[[:space:]]+["'"'"']?(/\*?|~/?\*?|\$\{?HOME\}?/?\*?|\.{1,2})["'"'"']?(/\*?)?([[:space:]]|$)'; then
   deny "rm -rf against /, ~, \$HOME, or . is almost never intended — confirm the exact path with the user first."
 fi
 
 # GNU rm accepts options after operands too (`rm "$HOME" -rf`). Match that
 # spelling separately so argument reordering cannot bypass the same policy.
-if echo "$command" | grep -Eq 'rm[[:space:]]+["'"'"']?(/\*?|~/?\*?|\$\{?HOME\}?/?\*?|\.{1,2})["'"'"']?([[:space:]]+[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*[rf][a-zA-Z]*|--recursive|--force)([[:space:]]|$)'; then
+if echo "$command" | grep -Eq 'rm[[:space:]]+["'"'"']?(/\*?|~/?\*?|\$\{?HOME\}?/?\*?|\.{1,2})["'"'"']?(/\*?)?([[:space:]]+[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*[rRf][a-zA-Z]*|--recursive|--force)([[:space:]]|$)'; then
   deny "rm -rf against /, ~, \$HOME, or . is almost never intended — confirm the exact path with the user first."
 fi
 
 # Writing directly to a block device.
-if echo "$command" | grep -Eq '(dd|mkfs\.\w+|shred)[[:space:]].*(of=)?/dev/(sd|nvme|xvd|vd|hd)[a-z0-9]+'; then
+if echo "$command" | grep -Eq '(dd|mkfs(\.\w+)?|shred)[[:space:]].*(of=)?/dev/(sd|nvme|xvd|vd|hd)[a-z0-9]+'; then
   deny "Direct write to a block device ($command) — confirm this isn't a typo'd path before running it."
 fi
 
 # chmod/chown -R on root or home. Allows the mode/owner argument to appear
 # on either side of -R (`chmod -R 777 /` or `chmod 777 -R /`), same
 # word-boundary logic as rm above so a real path doesn't match.
-if echo "$command" | grep -Eq '(chmod|chown)[[:space:]]+(-R[[:space:]]+[^[:space:]]+|[^[:space:]]+[[:space:]]+-R)[[:space:]]+(/|~|\$HOME)([[:space:]]|$)'; then
+if echo "$command" | grep -Eq '(chmod|chown)[[:space:]]+(-R[[:space:]]+[^[:space:]]+|[^[:space:]]+[[:space:]]+-R)[[:space:]]+["'"'"']?(/|~|\$\{?HOME\}?)["'"'"']?/?([[:space:]]|$)'; then
   deny "Recursive chmod/chown on / or \$HOME — almost always a mistyped path."
 fi
 
@@ -112,7 +118,7 @@ fi
 # git checkout . / git restore .: discards all uncommitted changes in the
 # working tree. Same word-boundary logic as rm above — a real path like
 # `git checkout ./src` does NOT match, only a bare `.` as its own argument.
-if echo "$command" | grep -Eq 'git[[:space:]]+(checkout|restore)([[:space:]]+-[a-zA-Z-]+)*[[:space:]]+\.([[:space:]]|$)'; then
+if echo "$command" | grep -Eq 'git[[:space:]]+(checkout|restore)([[:space:]]+-[a-zA-Z-]+)*[[:space:]]+\.([[:space:]]|$)|git[[:space:]]+checkout[[:space:]]+[^[:space:];&|]+[[:space:]]+--[[:space:]]+\.([[:space:]]|$)'; then
   deny "This discards every uncommitted change in the working tree with no undo — confirm that's really intended."
 fi
 

@@ -9,7 +9,7 @@
 # Run: tools/tests/test-commit-trailers.sh
 set -uo pipefail
 
-HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../claude/hooks" && pwd)/require-commit-trailers.sh"
+HOOK="${HOOK:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../claude/hooks" && pwd)/require-commit-trailers.sh}"
 command -v jq >/dev/null || { echo "test-commit-trailers: jq is required" >&2; exit 1; }
 
 TMP="$(mktemp -d)"
@@ -34,6 +34,26 @@ run deny  'git commit -F bad.txt'
 run deny  "git commit --file=$TMP/bad.txt"
 run deny  'git commit -m "Refs: see the ticket"'
 run deny  'git add -A && git commit -m "Rank the feed"'
+# deny: the same commit through an alias, an attached message, or beside a
+# flag that only looks like a reuse flag
+run deny  'git ci -m "Rank the feed"'
+run deny  'git vin -m "Rank the feed"'
+run deny  'git commit -m"Rank the feed"'
+run deny  'git commit -am"Rank the feed"'
+run deny  'git commit -m "support the -c flag"'
+run deny  'tar -C out -xf a.tar && git commit -m "Rank the feed"'
+run deny  'git commit -m "Rank the feed" --no-edit'
+# deny: every commit in the command is read, and message text is not a commit
+run deny  "git commit -m \"\$(cat <<'EOF'
+Fix the git commit hook
+EOF
+)\""
+run deny  'git commit -m "Rank the feed" && git commit --amend --no-edit'
+run deny  'echo git commit; git commit -m "Rank the feed"'
+# deny: a Refs: in another command is not this commit's trailer
+run deny  'git commit -m "Rank the feed" && echo "Refs: LD-442"'
+run deny  'echo "Refs: LD-442"; git commit -m "Rank the feed"'
+run deny  'git commit -m "Rank the feed" && git commit -m "Next" -m "Refs: LD-442"'
 
 # allow: trailers present, in every way a message is passed
 run allow 'git commit -m "Rank the feed" -m "Refs: LD-442
@@ -45,6 +65,13 @@ Refs: LD-442
 Task: T002
 EOF
 )\""
+run allow "git commit -m \"\$(cat <<'EOF'
+Say \"done; next\" (twice)
+
+Refs: LD-442
+EOF
+)\""
+run allow 'git add -A && git commit -m "Rank; then sort | filter" -m "Refs: LD-442" && git status'
 run allow 'git commit -F good.txt'
 run allow "git commit --file $TMP/good.txt"
 run allow 'git commit -m "test: pin Latest order" -m "Refs: LD-441"'
@@ -56,6 +83,8 @@ run allow 'git commit -C HEAD'
 run allow 'git commit'
 run allow 'git commit -F -'
 run allow 'git commit -F missing.txt'
+run allow 'git viaa --no-edit'
+run allow 'git commit --amend --no-edit && ls -m'
 
 # allow: not a commit
 run allow 'git status'

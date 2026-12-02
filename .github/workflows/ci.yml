@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # check-rescore reads the pushed commit range
+          fetch-depth: 0   # the trailer checks read the whole history
 
       - name: Preflight — required tools
         run: |
@@ -173,22 +173,15 @@ jobs:
         run: python3 test_review_eval.py
       # A reviewer change says how the review eval scored it (adr/0111).
       - name: Reviewer changes carry a rescore
-        env:
-          BEFORE: ${{ github.event.before }}
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python3 tools/tests/test-check-rescore.py
-          if [ -n "$BASE" ]; then range="$BASE..HEAD"; elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then range="$BEFORE..HEAD"; else exit 0; fi
-          python3 tools/checks/check-rescore.py --range "$range"
+          # The whole history, so a later push cannot hide a commit without its trailer.
+          python3 tools/checks/check-rescore.py --range HEAD
       # A change to a file the gate cases read says how the gates scored it (REQ-017).
       - name: Gate-file changes carry an Eval line
-        env:
-          BEFORE: ${{ github.event.before }}
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           python3 tools/tests/test-check-eval-trailer.py
-          if [ -n "$BASE" ]; then range="$BASE..HEAD"; elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then range="$BEFORE..HEAD"; else exit 0; fi
-          python3 tools/checks/check-eval-trailer.py --range "$range"
+          python3 tools/checks/check-eval-trailer.py --range HEAD
 
       # How review findings ended, per reviewer, and which classes repeat (adr/0093, adr/0105).
       - name: Review noise count

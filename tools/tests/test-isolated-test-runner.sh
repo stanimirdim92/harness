@@ -74,6 +74,10 @@ check versioned_php             deny 'php8.2 artisan test'                    "$
 check php_runs_phpunit          deny 'php vendor/bin/phpunit'                 "$ISO"
 check paratest                  deny 'php vendor/bin/paratest'                "$ISO"
 check absolute_phpunit          deny '/app/vendor/bin/phpunit --filter=X'     "$ISO"
+check pest                      deny 'vendor/bin/pest --parallel'             "$ISO"
+check time_prefix               deny 'time php artisan test'                  "$ISO"
+check timeout_prefix            deny 'timeout 600 php artisan test'           "$ISO"
+check inside_if                 deny 'if true; then php artisan test; fi'     "$ISO"
 check inside_a_worktree         deny 'php artisan test'                       "$TMP/wt1"
 
 # ------------------------------------------------------------------- allows

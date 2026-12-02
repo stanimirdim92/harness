@@ -68,6 +68,18 @@ blk "rm -rf '\$HOME'"                           deny
 blk 'rm -rf ${HOME}'                            deny
 blk 'rm -rf "${HOME}"'                          deny
 blk 'rm -rf ~/'                                 deny
+blk 'rm -rf "$HOME"/*'                          deny   # wildcard after the closing quote
+blk 'rm -R ~'                                   deny   # capital -R
+blk 'rm -Rf "${HOME}"/'                         deny
+blk $'rm -rf \\\n /'                            deny   # line continuation
+blk 'rm -R ./build'                             allow
+blk 'chown -R me:me "$HOME"'                    deny
+blk 'chmod -R 777 ~/'                           deny
+blk 'chmod -R 755 "${HOME}"'                    deny
+blk 'chmod -R 755 ~/project'                    allow
+blk 'mkfs -t ext4 /dev/sdb1'                    deny
+blk 'git checkout HEAD -- .'                    deny
+blk 'git checkout HEAD -- ./src'                allow
 blk 'rm -rf /*'                                 deny
 blk 'rm -rf .'                                  deny
 blk 'rm -fr ..'                                 deny
@@ -189,6 +201,9 @@ push 'git status'                               allow
 push 'git log --oneline -5'                     allow
 push 'git fetch origin main'                    allow
 push 'git pull origin main'                     allow
+push 'gh -R owner/repo pr merge 5'              deny   # --repo anywhere
+push 'gh pr --repo=owner/repo create'           deny
+push 'gh -R owner/repo pr view 42'              allow
 push 'gh pr view 42'                            allow
 push 'gh pr list'                               allow
 push 'echo "do not git push"'                   deny   # conservative: text mentions push; documented false positive
@@ -206,6 +221,14 @@ for hook in "$BLOCK" "$WARN" "$PUSH" "$HOOKS/require-commit-trailers.sh" "$HOOKS
   got="$(jq -r '.hookSpecificOutput.permissionDecision // "allow"' <<<"$out" 2>/dev/null)"
   [ -n "$got" ] || got="allow"
   if [ "$got" = "deny" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); FAILED+=("[no-jq] $(basename "$hook") — expected deny, got $got"); fi
+done
+
+# ------------------------------------------------------------ bad input
+# Input that is not JSON must deny too, with exit 0 and a JSON decision.
+for hook in "$BLOCK" "$WARN" "$PUSH"; do
+  got="$(printf 'not json' | bash "$hook" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "allow"' 2>/dev/null)"
+  [ -n "$got" ] || got="allow"
+  if [ "$got" = "deny" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); FAILED+=("[bad-input] $(basename "$hook") — expected deny, got $got"); fi
 done
 
 # ------------------------------------------------------------ pinned model

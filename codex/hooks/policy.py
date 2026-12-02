@@ -79,9 +79,12 @@ def shell_active(command):
 def read_only_shell(command):
     # Keep read-only personas from running tests, project code, interpreters,
     # substitutions, output redirection, or executable git/search options.
-    if shell_active(command):
+    if not isinstance(command, str) or shell_active(command):
         return False
     lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
+    # shlex drops everything after a `#`, also inside a word, where bash does
+    # not start a comment. Read `#` as text, so no command hides behind it.
+    lexer.commenters = ""
     lexer.whitespace_split = True
     groups = [[]]
     for token in lexer:
@@ -225,7 +228,7 @@ def policy(payload, role=""):
         if not isinstance(command, str) or not command:
             raise ValueError("Shell command must be a nonempty string.")
         normalized["tool_input"]["command"] = command
-        for name in ["block-destructive-bash.sh", "require-isolated-test-runner.sh"] + (["block-agent-push.sh", "require-commit-trailers.sh"] if role in WRITERS else ["warn-force-push.sh"]):
+        for name in ["block-destructive-bash.sh", "require-isolated-test-runner.sh"] + (["block-agent-push.sh", "require-commit-trailers.sh"] if role in WRITERS else []) + ["warn-force-push.sh"]:
             result = shared(name, normalized)
             if result:
                 return result

@@ -76,6 +76,8 @@ class CodexHarnessTest(unittest.TestCase):
             # A local commit is allowed when it carries the Refs: trailer (ADR 0081).
             self.assertEqual(self.invoke(self.payload(command='git commit -m task -m "Refs: LD-1"'), role), {})
             self.assertEqual(self.decision(self.invoke(self.payload(command="git commit -m task"), role)), "deny")
+            # The publishing commands that only ask in Claude ask here too.
+            self.assertEqual(self.decision(self.invoke(self.payload(command="gh release delete v1"), role)), "ask")
 
     def test_raw_exec_arguments_are_normalized(self):
         payload = {"hook_event_name": "PreToolUse", "cwd": str(self.ticket),
@@ -147,6 +149,16 @@ class CodexHarnessTest(unittest.TestCase):
                 self.assertEqual(self.decision(self.invoke(self.payload(command=command, cwd=self.repo), "blind-reviewer")), "deny")
         self.assertFalse((self.repo / "marker").exists())
         self.assertFalse((self.repo / "out").exists())
+
+    def test_reader_shell_reads_a_hash_as_bash_does(self):
+        # Bash starts a comment only at a word start; `a#b` is one word, so the
+        # command after it runs.
+        result = self.invoke(self.payload(command="ls a#b; touch marker", cwd=self.repo), "blind-reviewer")
+        self.assertEqual(self.decision(result), "deny")
+
+    def test_reader_shell_denies_a_command_that_is_not_a_string(self):
+        result = self.invoke(self.payload(command=["bash", "-lc", "ls"], cwd=self.repo), "blind-reviewer")
+        self.assertEqual(self.decision(result), "deny")
 
     def test_failed_doctor_denies_writer_and_surfaces_startup_warning(self):
         (self.ticket / "bin").mkdir()

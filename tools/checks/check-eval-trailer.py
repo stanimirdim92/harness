@@ -17,6 +17,11 @@ paragraph of the message only, so the `Eval:` line goes there.
 Usage:
     check-eval-trailer.py --range origin/main..HEAD
     check-eval-trailer.py --range "$BEFORE..$AFTER"
+    check-eval-trailer.py --range HEAD      (CI: every commit since the rule began)
+
+A commit listed in tools/checks/trailer-exempt.txt is skipped. CI checks the
+whole history, so a commit without its trailer keeps CI red until it is
+listed there with a reason.
 
 Exit: 0 clean · 1 a watched change without a result · 2 git or file error.
 """
@@ -30,6 +35,18 @@ from pathlib import Path
 SCRIPT_PATH = 'tools/checks/check-eval-trailer.py'
 WATCHED_FILE = Path(__file__).resolve().parents[1] / 'evals' / 'workflow' / 'watched.txt'
 NOT_RUN = re.compile(r'^not run\s*[-—:]\s*\S', re.I)
+
+
+EXEMPT_FILE = Path(__file__).resolve().parent / 'trailer-exempt.txt'
+
+
+def read_exempt(path=EXEMPT_FILE):
+    """Commit ids listed as exempt: one per line, then the reason."""
+    try:
+        lines = Path(path).read_text().splitlines()
+    except OSError:
+        return []
+    return [line.split()[0] for line in lines if line.strip() and not line.startswith('#')]
 
 
 def git(*args):
@@ -56,7 +73,7 @@ def has_result(sha):
                for v in values)
 
 
-def missing(rng, watched, start):
+def missing(rng, watched, start, exempt=()):
     """[(short sha, subject, watched files)] for watched changes without a result."""
     commits = git('rev-list', '--no-merges', rng).split()
     if start is None:
@@ -64,7 +81,7 @@ def missing(rng, watched, start):
     older = set(git('rev-list', '--no-merges', start).split()) - {start}
     bad = []
     for sha in commits:
-        if sha in older:
+        if sha in older or any(sha.startswith(e) for e in exempt):
             continue
         files = git('diff-tree', '--no-commit-id', '--name-only', '-r', sha).split()
         hit = [f for f in files if any(fnmatch.fnmatch(f, g) for g in watched)]
@@ -88,7 +105,7 @@ def main(argv=None):
         print(f'check-eval-trailer: cannot read {args.watched}: {err}', file=sys.stderr)
         return 2
     try:
-        bad = missing(args.range, watched, start_commit())
+        bad = missing(args.range, watched, start_commit(), read_exempt())
     except SystemExit:
         print(f'check-eval-trailer: cannot read {args.range}', file=sys.stderr)
         return 2

@@ -69,6 +69,12 @@ class EvalTrailer(unittest.TestCase):
         self.commit('other command', 'claude/commands/other.md')
         self.assertEqual(self.bad(), [])
 
+    def test_an_exempt_commit_is_skipped_and_an_unlisted_one_fails(self):
+        listed = self.commit('listed', 'claude/commands/build.md')
+        self.commit('unlisted', 'claude/commands/build.md')
+        bad = [b[1] for b in cet.missing(f'{self.base}..HEAD', WATCHED, self.base, [listed[:12]])]
+        self.assertEqual(bad, ['unlisted'])
+
     def test_glob_in_the_watched_list_matches(self):
         self.commit('glob', 'claude/agents/executor.md')
         self.assertEqual(self.bad(), ['glob'])

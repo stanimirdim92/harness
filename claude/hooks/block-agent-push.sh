@@ -16,7 +16,11 @@ command -v jq >/dev/null || {
 }
 
 input="$(cat)"
-command="$(jq -r '.tool_input.command // empty' <<<"$input")"
+command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)" || {
+  # Fail closed on input this guard cannot parse, for the same reason as above.
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"block-agent-push.sh could not parse the hook input. Retry the command."}}'
+  exit 0
+}
 
 [ -z "$command" ] && exit 0
 
@@ -47,7 +51,12 @@ fi
 
 # `gh` can push or publish without the word push: pr create pushes the branch
 # when it isn't upstream yet, pr merge lands it, release create publishes.
-if echo "$command" | grep -Eq '\bgh[[:space:]]+(pr[[:space:]]+(create|merge)|release[[:space:]]+create|repo[[:space:]]+sync)\b'; then
+# gh accepts --repo/-R anywhere and attached, so strip it first (the same
+# normalisation as warn-force-push.sh).
+gh_command="$(sed -E \
+  -e "s/(^|[[:space:]])(-R|--repo)(=|[[:space:]]+)?(\"[^\"]*\"|'[^']*'|[^[:space:]-][^[:space:]]*)//g" \
+  <<<"$command")"
+if echo "$gh_command" | grep -Eq '\bgh[[:space:]]+(pr[[:space:]]+(create|merge)|release[[:space:]]+create|repo[[:space:]]+sync)\b'; then
   deny "This persona may not open, merge, or publish anything on the remote — leave that to the orchestrator or a human after /review."
 fi
 

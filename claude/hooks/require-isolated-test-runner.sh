@@ -45,7 +45,9 @@ cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
 # anyone reaches for after reading that script -- and it is the one that
 # reintroduces the shared database this hook exists to prevent.
 assign='[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'"'"'[^'"'"']*'"'"'|[^[:space:]]*)[[:space:]]+'
-sep="(^|[;&|(])[[:space:]]*(env[[:space:]]+)?($assign)*"
+# A wrapper (`time`, `nice`, `timeout 600`) or a shell keyword (`then`, `do`,
+# `else`) in front leaves the same command in command position.
+sep="(^|[;&|(]|(^|[[:space:]])(then|do|else)[[:space:]])[[:space:]]*((env|time|nice|timeout[[:space:]]+[0-9a-z.]+)[[:space:]]+)*($assign)*"
 # A PHP interpreter by any spelling: `php`, `php8.2`, `/usr/bin/php`,
 # `./bin/php`. Anchoring on the literal word `php` missed every absolute path,
 # which is what a CI script or a multi-version box actually writes.
@@ -57,7 +59,7 @@ end='([[:space:];&|<>)]|$)'
 artisan="${sep}($php([^;&|()]*[[:space:]]+)?)?\.?/?artisan[[:space:]]+test${end}"
 # phpunit and paratest are the same shared database by another entry point,
 # and both are commonly run through the interpreter: `php vendor/bin/phpunit`.
-phpunit="${sep}($php)?(\.?/)?([A-Za-z0-9_./-]*/)?(phpunit|paratest)${end}"
+phpunit="${sep}($php)?(\.?/)?([A-Za-z0-9_./-]*/)?(phpunit|paratest|pest)${end}"
 echo "$command" | grep -Eq "$artisan|$phpunit" || exit 0
 
 # `test:foo` is a different artisan command and never matches above; the

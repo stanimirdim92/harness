@@ -17,7 +17,11 @@ command -v jq >/dev/null || {
 }
 
 input="$(cat)"
-command="$(jq -r '.tool_input.command // empty' <<<"$input")"
+command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)" || {
+  # Fail closed on input this guard cannot parse, for the same reason as above.
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"warn-force-push.sh could not parse the hook input. Retry the command."}}'
+  exit 0
+}
 cwd="$(jq -r '.cwd // empty' <<<"$input")"
 raw_command="$command"
 

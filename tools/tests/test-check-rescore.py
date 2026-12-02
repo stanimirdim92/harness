@@ -49,6 +49,13 @@ class Rescore(unittest.TestCase):
         bad = cr.missing(f'{base}..HEAD')
         self.assertEqual([b[1] for b in bad], ['lazy', 'reviewer tweak'])
 
+    def test_an_exempt_commit_is_skipped_and_an_unlisted_one_fails(self):
+        base = self.git('rev-parse', 'HEAD')
+        listed = self.commit('listed', 'claude/agents/code-reviewer.md')
+        self.commit('unlisted', 'claude/commands/review.md')
+        bad = cr.missing(f'{base}..HEAD', [listed[:12]])
+        self.assertEqual([b[1] for b in bad], ['unlisted'])
+
     def test_clean_range_and_new_branch(self):
         base = self.git('rev-parse', 'HEAD')
         self.commit('unrelated', 'claude/agents/executor.md')
