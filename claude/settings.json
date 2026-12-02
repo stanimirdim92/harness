@@ -275,7 +275,8 @@
     "php-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "qdrant-skills@knowledge-work-plugins": false,
-    "llm-application-dev@claude-code-workflows": false
+    "llm-application-dev@claude-code-workflows": false,
+    "hallmark@hallmark": true
   },
   "extraKnownMarketplaces": {
     "knowledge-work-plugins": {
@@ -288,6 +289,12 @@
       "source": {
         "source": "github",
         "repo": "wshobson/agents"
+      }
+    },
+    "hallmark": {
+      "source": {
+        "source": "github",
+        "repo": "nutlope/hallmark"
       }
     }
   },

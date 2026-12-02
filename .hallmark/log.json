@@ -1,0 +1,16 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "theme": "wayfind",
+  "axes": "light/mono/cool",
+  "nav": "kept index with look picker",
+  "signature": "the pipeline as a route board",
+  "waived": [
+   "64"
+  ],
+  "prompt": "generated reference map of an engineering harness",
+  "date": "2026-12-02"
+ }
+]
