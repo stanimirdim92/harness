@@ -41,7 +41,7 @@ and `/test` check it.
 
 ## 3. Id stability
 
-Three id spaces, one owner each, none reused:
+Each id space has one owner, and no id is reused:
 
 | Id | Lives in | Owner | Meaning |
 |---|---|---|---|
