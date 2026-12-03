@@ -5,6 +5,7 @@ Use the actual diff and the finding that prompted it. For mixed changes combine 
 | Event | Verification | Review |
 | --- | --- | --- |
 | Initial build or materially changed approved design | Initial verification gate | Initial panel |
+| Base merged into the candidate (`/build <TICKET> base merge`) | BUILD integrated commands on the merged tree, then targeted VERIFY of the resolved files and fixed checks | Fresh code reviewer on the conflict resolutions and fixes |
 | Production defect reproduced by VERIFY | BUILD verify fixes, then targeted VERIFY | Initial panel if never reviewed, otherwise review the repair |
 | Named production repair changing a protected boundary | BUILD reproduction and targeted VERIFY | Fresh code reviewer plus matching specialists |
 | Other named production repair from REVIEW | BUILD reproduction | Fresh code reviewer |

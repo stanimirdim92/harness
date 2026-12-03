@@ -128,8 +128,8 @@ setup command from the project's `CLAUDE.md` when a fresh worktree needs one
 (dependencies, environment).
 
 - Exit 0: record the result line ("Base: current" or every check passing).
-- Exit 1: a merge conflict or a failing check is **NO-GO**. The fix is a new
-  candidate through `/build`, `/test` and `/review`. A failure listed in the project's
+- Exit 1: a merge conflict or a failing check is **NO-GO**. The next command
+  is `/build <TICKET> base merge`. A failure listed in the project's
   known-failures file is pre-existing; say so.
 - Exit 2: **SHIP BLOCKED** with the error; the check did not run.
 

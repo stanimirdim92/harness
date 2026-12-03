@@ -2,6 +2,7 @@ claude/AGENTS.md
 claude/agents/executor.md
 claude/agents/test-engineer.md
 claude/commands/build.md
+claude/commands/chain.md
 claude/commands/plan.md
 claude/commands/release.md
 claude/commands/review.md

@@ -126,7 +126,8 @@ spec with those decisions.
 
 ### Approval and handoff
 
-On explicit approval under `../references/spec-quality-gates.md` §2:
+On explicit approval, or auto-approval in a `/chain` run, under
+`../references/spec-quality-gates.md` §2:
 
 1. Re-read the exact candidate and verify the passing review receipt under
    `../references/spec-review-gate.md`. After the second review, its §4

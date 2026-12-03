@@ -43,8 +43,7 @@ Check the candidate against the current base before any reviewer runs
 - Exit 0: record its `Base:` line in the report. `/release` still runs the
   integrated checks on the merged base.
 - Exit 1: the base conflicts with the candidate. Return **REVIEW BLOCKED**
-  and list the files. The fix is a new candidate through `/build`, `/test`
-  and `/review`, with the base merged into the ticket branch.
+  and list the files. The next command is `/build <TICKET> base merge`.
 - Exit 2: record **Base: Not verified** with the error and continue.
   `/release` repeats the check.
 
@@ -67,7 +66,7 @@ Round 1 reviews the whole candidate. A later round reviews a fix (§3 Later
 rounds). The first round of a new approach is a later round too when every
 commit after the last `reviewedCommit` comes from `/build <TICKET> review
 fixes` or touches only the ticket's SARIF file or open-items ledger: it
-reviews that fix. A ticket-wide count of four or more triggers a decision before dispatch.
+reviews that fix. A ticket-wide count of five or more triggers a decision before dispatch (ADR 0169).
 Read `latest <TICKET> --all --open --blocking`. Show remaining release blockers,
 which fixes introduced new failures, and the smallest viable repair. Give each
 offered fix or design its route line (`../references/fix-routing.md`). Stop unless

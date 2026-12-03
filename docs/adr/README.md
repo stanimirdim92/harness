@@ -96,7 +96,7 @@ that explanation here, just the index.
 | [0086](0086-public-repo-and-permission-hardening.md) | Public-repo and permission hardening after the 2026-10-09 review | Accepted |
 | [0087](0087-guards-fail-closed-without-jq.md) | Command guards fail closed without jq | Accepted; amended 2026-11-13 (`onFailure: "block"` on every guard) |
 | [0088](0088-ticket-ledger-check.md) | A ticket ledger check after planning | Accepted |
-| [0089](0089-review-converges-in-three-rounds.md) | Review converges in three rounds | Accepted |
+| [0089](0089-review-converges-in-three-rounds.md) | Review converges in three rounds | Superseded by [0169](0169-review-converges-in-four-rounds.md) (the owner stop moves to the fifth round) |
 | [0090](0090-pre-existing-findings-do-not-block.md) | Pre-existing findings do not block | Accepted |
 | [0091](0091-review-md-guides-every-reviewer.md) | A project REVIEW.md guides every reviewer | Amended by [0094](0094-review-md-from-the-base-branch.md) (read from the base branch); nit cap removed by [0130](0130-no-advisory-cap.md) |
 | [0092](0092-every-blocker-gets-an-independent-check.md) | Every BLOCKER gets an independent check | Amended by [0141](0141-review-adopts-failure-scenarios-and-gap-sweep.md) (REQUIRED findings checked at Standard and Deep) |
@@ -126,7 +126,7 @@ that explanation here, just the index.
 | [0116](0116-lessons-from-ld-507.md) | Lessons from LD-507: same quality, less owner time and fewer tokens | Accepted (evals pending) |
 | [0117](0117-evals-carry-tags-and-a-holdout-split.md) | Evals carry tags and a holdout split | Accepted |
 | [0118](0118-figma-tools-only-in-figma-copies.md) | Figma tools only in figma- copies of executor and test-engineer | Amended 2026-11-07 (d97010b): the copies grant a fixed read-only set of ten Figma tools (`FIGMA_TOOLS` in `validate-frontmatter.py`), not `mcp__figma__*` |
-| [0119](0119-headless-runners-removed.md) | Headless runners removed | Accepted |
+| [0119](0119-headless-runners-removed.md) | Headless runners removed | Partially superseded by [0170](0170-chain-runs-build-test-review.md) (`/chain` starts `/build`, `/test`, `/review` and `/release`) |
 | [0120](0120-review-sarif-committed-under-docs.md) | Review SARIF committed under docs/reviews | Partially superseded by [0145](0145-one-review-sarif-per-ticket.md) (one file per ticket, not per round) |
 | [0121](0121-git-workflow-skill-removed.md) | The git-workflow-and-versioning skill is removed | Accepted |
 | [0122](0122-agents-md-worktree-rules-moved-to-reference.md) | Worktree rules moved from AGENTS.md to a reference | Accepted |
@@ -155,7 +155,7 @@ that explanation here, just the index.
 | [0145](0145-one-review-sarif-per-ticket.md) | One review SARIF per ticket | Accepted |
 | [0146](0146-remove-explain-command.md) | Remove the /explain command | Accepted |
 | [0147](0147-fix-rounds-run-test-on-the-fix-diff.md) | Fix rounds run /test on the fix diff | Partially superseded by [0153](0153-converged-fix-round-goes-to-release.md) (no full-depth `/test` and no closing round after a converged fix round) and by [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) (the fix-diff `/test` runs only when the owner asks) |
-| [0148](0148-owner-messages-do-not-override-pipeline-gates.md) | Owner messages do not override pipeline gates | Accepted |
+| [0148](0148-owner-messages-do-not-override-pipeline-gates.md) | Owner messages do not override pipeline gates | Superseded by [0171](0171-owner-gate-override-and-chain-auto-approval.md) |
 | [0149](0149-laravel-kit-mirrors-leadbuster-verbatim.md) | The Laravel kit mirrors Leadbuster verbatim | Partially superseded by [0150](0150-harness-private-laravel-kit-complete.md) (repository visibility, SECURITY.md and ARCHITECTURE.md) |
 | [0150](0150-harness-private-laravel-kit-complete.md) | The harness is private; the Laravel kit mirrors the security and architecture docs | Accepted |
 | [0151](0151-ship-renamed-release.md) | `/ship` is renamed `/release`, so the built-in `/ship` no longer hides it | Accepted |
@@ -176,6 +176,9 @@ that explanation here, just the index.
 | [0166](0166-review-checks-for-a-base-conflict.md) | `/review` checks for a conflict with the current base | Accepted |
 | [0167](0167-post-deploy-work-goes-to-a-follow-up-ticket.md) | Work proven only after the deploy goes to a follow-up ticket | Accepted |
 | [0168](0168-spec-asks-about-a-switch-on-its-own.md) | `/spec` asks about an unrequested switch as its own question | Accepted |
+| [0169](0169-review-converges-in-four-rounds.md) | Review converges in four rounds | Accepted |
+| [0170](0170-chain-runs-build-test-review.md) | `/chain` runs build, test, review and release after plan approval | Accepted |
+| [0171](0171-owner-gate-override-and-chain-auto-approval.md) | The owner can skip a gate; `/chain` auto-approves a spec or plan with no open questions | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

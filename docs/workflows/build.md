@@ -125,6 +125,7 @@ browser is listed as `Needs real-browser check` for `/test`.
 | --- | --- | --- |
 | `/build <TICKET> review fixes` | Each open BLOCKER and REQUIRED finding that is not pre-existing, plus any ADVISORY the owner named | From [fix-routing.md](../../claude/references/fix-routing.md), for the fix diff |
 | `/build <TICKET> verify fixes` | Each `REQ-###` that the VERIFY FAIL names, with its reproduction | `/test` on the new candidate |
+| `/build <TICKET> base merge` | The base conflict or failing check that `/review` or `/release` reported | From [fix-routing.md](../../claude/references/fix-routing.md), for the merge |
 
 - A bare ticket key selects review fixes when the last review asks for them.
 - After a VERIFY FAIL with no review, a bare ticket key reports
@@ -133,7 +134,7 @@ browser is listed as `Needs real-browser check` for `/test`.
   `Task:` trailer with the finding or requirement ids.
 - An executor that finds the code already right changes nothing and reports the
   finding as disputed. The next review round decides.
-- From the fourth ticket-wide review round, the run stops until the owner
+- From the fifth ticket-wide review round, the run stops until the owner
   selects a fix or a changed design.
 - The plan and the todo do not change on either path.
 

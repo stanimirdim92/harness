@@ -16,7 +16,7 @@ readable by a later session or a downstream gate.
 | Status | Meaning | Set by |
 |---|---|---|
 | `Draft` | Being written, or an Open Question remains | `/plan`, on creation |
-| `Approved` | The human approved this exact plan | `/plan`, only after explicit human approval |
+| `Approved` | The human approved this exact plan, or `/chain` auto-approved it | `/plan`, only after explicit human approval or under auto-approval below |
 | `Needs replan` | Approved once, then materially changed — or its spec pin went stale behaviorally | whichever stage made or discovered the change |
 | `Superseded` | Replaced by a later plan for the same work | the superseding plan's `/plan` run |
 
@@ -25,6 +25,16 @@ readable by a later session or a downstream gate.
 - `/plan` never sets `Approved` on its own judgment, and a passing approval check
   is not approval. Record `Approved by` as the human identified themselves and
   `Approved at` as the date; never invent a name.
+- **Auto-approval** (ADR 0171). In a `/chain` run, `/plan` approves the
+  candidate itself when all of these hold:
+  - no Open Question, `SPEC CONFLICT` or unsettled probe remains, and no
+    question from this run waits for the owner;
+  - the Approval Check and `check-plan.py` pass;
+  - the review receipt check exits 0 with no `Accepted by` line.
+
+  Record `Approved by: auto (/chain, no open questions)` and the date. The
+  `Pre-authorizations` stay unanswered, so their stops still apply. Any other
+  state goes to the owner as an approval request.
 - A material plan change sets `Needs replan` in the same edit: a task added,
   removed or rescoped, a dependency or workstream reassignment, a changed
   decision, a changed contract, or a changed verification command. Fixing a typo

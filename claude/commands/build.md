@@ -1,6 +1,6 @@
 ---
 description: Dispatch implementation for one or more planned tasks by workstream
-argument-hint: "[ticket, planned task(s), or ticket verify fixes]"
+argument-hint: "[ticket, planned task(s), ticket verify fixes, or ticket base merge]"
 ---
 
 Dispatch `executor` agents for implementation.
@@ -19,6 +19,7 @@ For a bare ticket key, read the latest REVIEW handoff for this worktree under `.
 - With no review history, continue the approved plan. An explicit task selection or explicit repair mode still selects that path.
 - With no review history and a `/test` handoff that is a **VERIFY FAIL** routed to `/build` for this candidate, report `/build <TICKET> verify fixes` as the pending command and stop.
 - When a completed ticket review matches the candidate, reconcile its next step with all open ticket findings. If the next step is BUILD, enter §Review fixes for the eligible BLOCKER and REQUIRED repairs. Announce the IDs. A bare ticket selects no advisory. The round limit and owner decisions still apply.
+- When the latest REVIEW or RELEASE handoff for this candidate reports a conflict with, or a failing check on, the current base, enter §Base merge.
 - When that review requires only an observation or is ready for release, report the pending command and stop. Preserve the existing BUILD handoff on this no-op. If an already-completed repair BUILD matches HEAD, repeat its recorded next step instead of fixing the same IDs again.
 - With a blocked or stale review, missing handoff for recorded findings, or conflicting candidate or route, report what needs reconciliation before dispatch. For a partial repair use the resume checks in §Review fixes. An explicitly approved new plan superseding an old review follows the planned-task path.
 
@@ -104,7 +105,8 @@ project provides executable `bin/worktree-doctor.sh`, run it with
 `--infrastructure` and require exit 0. The contract is a fast, nonmutating check
 that needs no installed project dependencies; nonzero output names the repair.
 If the main registered checkout provides the doctor but the ticket checkout
-lacks it, reconcile the project runner changes first. Do not force arbitrary
+lacks it, or the doctor reports that the ticket's runtime is older than the
+base's, run §Base merge before dispatch. Do not force arbitrary
 merges or refresh dependencies merely because a ticket is behind the default
 branch. Claude's dispatch hook enforces this; other runtimes must perform the
 same readiness check explicitly.
@@ -356,7 +358,7 @@ The plan checks in §1 still apply; task resume does not.
    first, never fix it blind. After a BUILD BLOCKED fix run, a rerun also
    accepts that run's fix commits (each `Task:` trailer names finding ids)
    and leaves out the findings they name. Run `review-sarif.py round <TICKET>`. When it
-   reports a fourth or later ticket round, reconcile open findings across all rounds
+   reports a fifth or later ticket round, reconcile open findings across all rounds
    with `latest <TICKET> --all --open --blocking`. Show the oldest unresolved blocker,
    including the release consequence of declining it. Continue only on a named fix
    or changed design the owner selected with those findings visible. Give each
@@ -415,6 +417,36 @@ does not.
    blocked defect, report **BUILD COMPLETE**; the next stage is `/test`
    again, targeting the reproduced defect and affected checks on the new candidate per `../references/fix-routing.md`. Complete any outstanding initial verification before the initial review.
    Otherwise report **BUILD BLOCKED**, with the stage each blocker routes to.
+
+## Base merge
+
+`/build <TICKET> base merge` merges the current base into the ticket branch,
+instead of planned tasks. Use it only when a `/review` or `/release` report
+for this candidate shows a merge conflict with the base, or a check that fails
+on the merged tree, or when the project's doctor reports that the ticket's
+runtime is older than the base's (§Checkout and infrastructure readiness). A branch that is only behind its base needs no merge
+(§Checkout and infrastructure readiness). The plan checks in §1 still apply;
+task resume does not.
+
+1. The base is the ref the failing check used. Fetch it.
+   For a runtime older than the base's, the writer-dispatch hook refuses
+   every executor until the runtime is current. Merge the base yourself:
+   commit a clean merge, then rerun the doctor and continue at step 4. On a
+   conflict, abort the merge and report **BUILD BLOCKED**, routed to a human
+   decision.
+2. Otherwise dispatch one fresh executor. Its packet carries the base ref, the
+   conflicted files or failing checks from the report, the ticket's task ids,
+   and the base commits that touch those files.
+3. The executor merges the base into the ticket branch. It resolves each
+   conflict so both sides keep their behavior, and fixes a failing check
+   test-first. A conflict where the ticket and the base change the same
+   behavior in different ways is a blocker routed to a human decision.
+4. Run the plan's Verification Strategy → Integrated commands on the merged
+   tree, and compare with the test baseline (§Test baseline).
+5. Report one line per conflicted file or failing check: resolved (commit) or
+   blocked (why). With no blocked item, report **BUILD COMPLETE** with the
+   merge commit; the next stage follows `../references/fix-routing.md`.
+   Otherwise report **BUILD BLOCKED**. The plan and todo do not change.
 
 ## 4. Work outside `/build`
 

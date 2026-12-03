@@ -17,7 +17,7 @@ flowchart TD
   C -->|yes| M{base-check.sh --merge-only}
   M -->|conflict| RB
   M -->|clean or current| K[Count the round from the SARIF file]
-  K -->|fourth round or later| O[Owner selects a fix or a changed design]
+  K -->|fifth round or later| O[Owner selects a fix or a changed design]
   O --> V
   K --> V{VERIFY result for this candidate and depth?}
   V -->|missing or stale| RB
@@ -44,7 +44,7 @@ No reviewer sees another reviewer's output.
 | `code-reviewer` | Reviews the diff against the goal and the acceptance criteria. Answers each REVIEW.md "Always check" rule | Read-only |
 | `blind-reviewer` | Reads the diff with no goal, criteria or ticket id. Reports what the change appears to do | Read-only. Runs only when triggered |
 | `security-auditor`, `distributed-systems-reviewer` | Specialist review when a trigger matches | Read-only |
-| Owner | Selects the repair from the fourth round. Selects advisories to fix | Explicit choice only |
+| Owner | Selects the repair from the fifth round. Selects advisories to fix | Explicit choice only |
 
 ## Who owns which rule
 
@@ -89,7 +89,7 @@ python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py add <TI
 
 | Check | Result |
 | --- | --- |
-| Round count | `approach`, `round` and `counted`. Four or more needs the owner's decision before dispatch |
+| Round count | `approach`, `round` and `counted`. Five or more needs the owner's decision before dispatch |
 | Weakened tests | Exit 1 gives a list to `code-reviewer`. Each entry ends as a finding or a stated reason |
 | Always a person | Exit 1 runs every specialist and requires `/test` |
 | Stale instructions | Each hit is a REQUIRED `STALE-#` finding |
@@ -145,7 +145,7 @@ and one evidence line for each `REQ-###`.
 | The current base conflicts with the candidate | REVIEW BLOCKED, next step `/build` with the base merged |
 | No VERIFY result for this candidate, or one at a lower depth than the tier needs | REVIEW BLOCKED, next step `/test` |
 | An exemption that does not hold | REVIEW BLOCKED, next step `/test` |
-| The fourth ticket-wide round with no owner selection | Stops and shows the open blockers |
+| The fifth ticket-wide round with no owner selection | Stops and shows the open blockers |
 
 ## Limits
 

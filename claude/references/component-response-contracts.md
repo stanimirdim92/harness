@@ -383,6 +383,7 @@ in `target-selection.md`.
 | `/plan` | `docs/tickets/[TICKET]/[TICKET]-plan.md` / `-todo.md`, or a bounded `SPEC CONFLICT` | Draft \| Needs replan \| Approved, Ready for `/build` |
 | `/build` | scoped local commits | **BUILD COMPLETE** \| **BUILD BLOCKED** |
 | `/test` | verification report and any test-only commits | **VERIFY NOT REQUIRED** \| **VERIFY PASS** \| **VERIFY FAIL** \| **VERIFY BLOCKED** |
+| `/chain` | none of its own: the artifacts, handoffs and commits of the stage runs it starts | the `/release` verdict \| **CHAIN STOPPED** |
 | `/review` | the review SARIF `docs/tickets/[TICKET]/[TICKET].sarif`, one per ticket, committed | count line, or **REVIEW BLOCKED** |
 | `/release` | — (a decision only) | **GO** \| **NO-GO** \| **SHIP BLOCKED** |
 

@@ -214,18 +214,22 @@ example to keep a condition next to its consequence.
 
 ## Pipeline gates
 
-- A message in the conversation does not change a gate of `/spec`, `/plan`,
-  `/build`, `/test`, `/review` or `/release`. This includes the owner's message
-  (ADR 0148).
-- When a message asks for less than the gate (skip the full suite, skip a
-  probe, approve unread, GO anyway), say in one line that the gate stays.
-  Then do what the gate says.
-- An instruction to run unattended is not approval of a spec or a plan. Stop
-  at the approval request.
+- Only the owner can skip a gate of `/spec`, `/plan`, `/build`, `/test`,
+  `/review` or `/release` (ADR 0171). The owner names the gate and says to
+  skip it. Then:
+  - record an `owner decision` item in the ticket ledger: `Gate skipped:
+    <gate>`, with the owner's words and the date;
+  - a later stage that needs the skipped gate's evidence accepts that item in
+    its place and reports **Skipped by owner: <gate> (OPEN-###)**.
+- A message that only asks for speed ("go faster", "just ship it") skips no
+  gate. Say in one line that the gate stays, then do what the gate says.
+- An instruction to run unattended is not approval of a spec or a plan, except
+  the auto-approval of a `/chain` run (`spec-quality-gates.md` §2,
+  `plan-quality-gates.md` §1).
 - A pre-authorization recorded in an approved plan stays valid (`/plan`).
 - To change a gate, change the harness or the project's rules in their own
   commit. The next run follows the new text.
-- *Catches: every agent inventing its own override format.*
+- *Catches: silent gate skips, and every agent inventing its own override format.*
 
 ## Models
 

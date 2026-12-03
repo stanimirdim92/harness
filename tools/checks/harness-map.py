@@ -53,13 +53,13 @@ LOOPS = [
     ('build', 'plan', 'plan defect', 'commands/build.md', 'routes toward `/plan`'),
     ('test', 'build', 'VERIFY FAIL: fix the code', 'commands/test.md', 'a production fix returns to `/build`'),
     ('test', 'spec', 'the spec does not settle it', 'commands/test.md', 'spec does not settle routes to `/spec`'),
-    ('review', 'build', 'BLOCKER / REQUIRED: choose repair after 3 rounds', 'commands/review.md',
-     'A ticket-wide count of four or more triggers a decision'),
+    ('review', 'build', 'BLOCKER / REQUIRED: choose repair after 4 rounds', 'commands/review.md',
+     'A ticket-wide count of five or more triggers a decision'),
     ('release', 'build', 'NO-GO: route the repair by risk', 'commands/release.md', 'A production fix returns to `/build`'),
     ('release', 'spec', 'withdraw a requirement', 'commands/release.md',
      'withdrawn from the spec through `/spec` with re-approval'),
 ]
-ROUND_CAP_NOTE = 'After three review rounds /review stops, and you rethink the approach (ADR 0089).'
+ROUND_CAP_NOTE = 'After four review rounds /review stops, and you rethink the approach (ADR 0169).'
 # What each stage leaves behind. Artifact paths are the ones
 # validate-artifact-paths.py guards; the gate words are the commands' own.
 STAGE_OUTPUT = {
