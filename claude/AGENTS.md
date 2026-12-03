@@ -223,8 +223,8 @@ example to keep a condition next to its consequence.
     its place and reports **Skipped by owner: <gate> (OPEN-###)**.
 - A message that only asks for speed ("go faster", "just ship it") skips no
   gate. Say in one line that the gate stays, then do what the gate says.
-- An instruction to run unattended is not approval of a spec or a plan, except
-  the auto-approval of a `/chain` run (`spec-quality-gates.md` §2,
+- An instruction to run unattended is not approval of a spec or a plan. Only
+  the owner or auto-approval approves one (`spec-quality-gates.md` §2,
   `plan-quality-gates.md` §1).
 - A pre-authorization recorded in an approved plan stays valid (`/plan`).
 - To change a gate, change the harness or the project's rules in their own

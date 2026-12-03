@@ -77,7 +77,7 @@ in the conversation where approval happened.
 | Status | Meaning | Set by |
 |---|---|---|
 | `Draft` | Being written, or an `OPEN QUESTION` remains | `/spec`, on creation |
-| `Approved` | The human approved this exact content, or `/chain` auto-approved it | `/spec`, only after explicit human approval or under auto-approval below |
+| `Approved` | The human approved this exact content, or it was auto-approved | `/spec`, only after explicit human approval or under auto-approval below |
 | `Needs reapproval` | Approved once, then edited in a way that changes behavior | whichever stage made or discovered the edit |
 | `Superseded` | Replaced by a later spec, which names it in `Supersedes` | the superseding spec's `/spec` run |
 
@@ -85,14 +85,14 @@ in the conversation where approval happened.
   or auto-approval below, is the only thing that moves `Draft` or `Needs
   reapproval` → `Approved`. A passing approval check is not approval; neither
   is silence, nor an instruction to continue, nor the absence of objections.
-- **Auto-approval** (ADR 0171). In a `/chain` run, `/spec` approves the
+- **Auto-approval** (ADR 0171). `/spec` approves the
   candidate itself when all of these hold:
   - no `OPEN QUESTION` remains, and no question from this run waits for the
     owner;
   - the shape check and the Approval Check pass;
   - the review receipt check exits 0 with no `Accepted by` line.
 
-  Record `Approved by: auto (/chain, no open questions)` and the date. Any
+  Record `Approved by: auto (no open questions)` and the date. Any
   other state goes to the owner as an approval request.
 - Set `Status: Approved`, `Approved by`, and `Approved at` in one edit.
   Record `Approved by` as the human identified themselves and `Approved at` as

@@ -20,8 +20,8 @@ of failing `bin/worktree-doctor.sh` until someone merges it.
 - In a `/chain` run, `/spec` and `/plan` approve their own candidate when no
   open question remains, the checks pass, and the review receipt is a clean
   PASS with no owner acceptance (`spec-quality-gates.md` §2,
-  `plan-quality-gates.md` §1). `Approved by: auto (/chain, no open
-  questions)` records it. Anything else still goes to the owner.
+  `plan-quality-gates.md` §1). `Approved by: auto (no open questions)`
+  records it. Anything else still goes to the owner.
 - `/chain` starts at the first unfinished stage: `/spec`, `/plan` or
   `/build`.
 - When the project's doctor reports a runtime older than the base's,
@@ -39,3 +39,7 @@ This supersedes ADR 0148.
 **Cost.** A skipped gate is still a check that did not run; the record only
 makes the gap visible. An auto-approved spec or plan may hold a default
 (`DEC-###`) the owner would have changed; the owner reads it after the fact.
+
+**Amended 2026-12-04.** The owner extended auto-approval to every `/spec` and
+`/plan` run, not only a `/chain` run ("y" to "plain `/spec` and `/plan` too").
+The conditions are unchanged.

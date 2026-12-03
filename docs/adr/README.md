@@ -178,7 +178,7 @@ that explanation here, just the index.
 | [0168](0168-spec-asks-about-a-switch-on-its-own.md) | `/spec` asks about an unrequested switch as its own question | Accepted |
 | [0169](0169-review-converges-in-four-rounds.md) | Review converges in four rounds | Accepted |
 | [0170](0170-chain-runs-build-test-review.md) | `/chain` runs build, test, review and release after plan approval | Accepted |
-| [0171](0171-owner-gate-override-and-chain-auto-approval.md) | The owner can skip a gate; `/chain` auto-approves a spec or plan with no open questions | Accepted |
+| [0171](0171-owner-gate-override-and-chain-auto-approval.md) | The owner can skip a gate; `/chain` auto-approves a spec or plan with no open questions | Accepted; amended 2026-12-04 (auto-approval in every `/spec` and `/plan` run) |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

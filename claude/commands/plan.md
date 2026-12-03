@@ -103,7 +103,7 @@ End the approval request with `Pre-authorizations`: list foreseeable stops
 for each. Unanswered stops still apply. An answer that changes the plan
 materially follows `../references/plan-review-gate.md` §3.
 
-Only explicit human approval, or auto-approval in a `/chain` run
+Only explicit human approval, or auto-approval
 (`../references/plan-quality-gates.md` §1), authorizes the skill’s Output and Handoff.
 Run the receipt check again first; a stale or absent receipt returns to the
 review gate. After the second review, the gate's §4 step 6 makes the receipt

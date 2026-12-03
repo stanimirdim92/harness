@@ -21,8 +21,8 @@ fix is not a stop: the chain runs that fix.
    - an Approved spec and no plan, or a plan that is `Draft` or `Needs
      replan` → `/plan <TICKET>`;
    - an Approved spec and plan → `/build <TICKET>`.
-3. `/spec` and `/plan` approve their own candidate in a `/chain` run only
-   under auto-approval (`../references/spec-quality-gates.md` §2,
+3. `/spec` and `/plan` approve their own candidate only under
+   auto-approval (`../references/spec-quality-gates.md` §2,
    `../references/plan-quality-gates.md` §1). When it does not hold, the
    approval request goes to the owner and the run stops. After an Approved
    spec the next command is `/plan`; after an Approved plan it is `/build`.
