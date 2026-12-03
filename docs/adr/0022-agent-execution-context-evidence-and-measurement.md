@@ -9,7 +9,7 @@ make the execution contract more explicit:
 2. Related tasks reuse the same executor within a workstream; unrelated work
    gets a fresh context.
 3. Writer concurrency remains one active executor in a shared checkout, per
-   [0003](0003-executor-concurrency-sequential-only.md). Future parallel writers
+   0003. Future parallel writers
    require isolated worktrees/branches; integration remains sequential.
 4. Executors do not broaden permissions or seek credentials to escape their tool
    boundary. Missing privileged capabilities are surfaced to the orchestrator.
@@ -25,7 +25,7 @@ make the execution contract more explicit:
 
 These refine rather than replace
 [0002](0002-model-split-sonnet-orchestrator-tiered-subagents.md),
-[0003](0003-executor-concurrency-sequential-only.md), and
+0003, and
 [0020](0020-build-test-review-pipeline-split.md).
 
 **Rejected — full spec/plan in every executor prompt.** It repeats context that

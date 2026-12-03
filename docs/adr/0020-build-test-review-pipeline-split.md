@@ -7,7 +7,7 @@ together:
 
 - **`/build`** — implements only. Dispatches `executor` per workstream
   (unchanged: sequential, one active writing executor at a time, per
-  [0003](0003-executor-concurrency-sequential-only.md)). The dispatched
+  0003). The dispatched
   `executor` owns incremental/TDD execution discipline directly (it has no
   `Skill` tool, so the discipline is inlined in `agents/executor.md` rather
   than invoked as a skill). `/build` explicitly does not perform the
@@ -28,7 +28,7 @@ together:
   the GO/NO-GO verdict. NO-GO sends fixes back through `/build`, which
   re-triggers `/test` then `/review` again.
 
-**This does not reverse [0004](0004-reviewer-batch-cap-no-high-risk-exception.md),
+**This does not reverse 0004,
 [0005](0005-reviewer-trigger-matrix-single-source.md),
 [0006](0006-review-thin-wrapper-over-code-reviewer.md), or
 [0009](0009-infra-security-reviewers-merged-into-security-auditor.md).**

@@ -8,7 +8,7 @@ and `llm-application-dev` in it is exactly what was vendored here — same
 three agents, same eight skills, same three commands, same author (Seth
 Hobson) confirmed by the plugin's own `plugin.json`. Already at `v2.0.6`
 upstream versus whatever was vendored under
-[0012](0012-replaced-llm-integration-reviewer-with-builder-trio.md).
+0012.
 
 Surfaced the real tradeoff to the user rather than switching unprompted:
 `0012` deliberately hand-edited the three agents' frontmatter to pin

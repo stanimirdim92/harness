@@ -12,7 +12,8 @@ every time someone forgets — or never knew — it already lost once. This
 skill is the portable version of the practice this machine's own
 `harness` repo uses on itself: one file per decision under
 `docs/adr/`, an index that keeps them scannable, and a hard rule that a
-reversed decision stays on the record instead of being edited away.
+reversed decision stays on the record: as a `Rejected` block in the new
+file, and in git.
 
 ## When to Use
 
@@ -91,7 +92,10 @@ reversed decision stays on the record instead of being edited away.
    the new file, with the new information that beat it — a reversed
    decision lives on as a rejected entry on the new decision, not as a
    deletion. Then update the old row's Status column in the index:
-   - `Superseded by NNNN` — the new decision fully replaces the old one.
+   - `Superseded by NNNN; deleted, text in git at <sha>` — the new
+     decision fully replaces the old one. Delete the old file in the same
+     commit, unlink its row, and name the commit that still holds it. Its
+     reasoning survives as the new file's `Rejected` block.
    - `Partially superseded by [NNNN](NNNN-*.md) (what changed)` — the new
      decision reverses or narrows only part of the old one; the rest
      still stands. The parenthetical names the part that changed, so a
@@ -175,11 +179,11 @@ actually change this call. Omit the block entirely when none exists.>
 - [ ] Contains `**Decision.**` plus at least one `**Rejected —**` block
       with a concrete reason
 - [ ] `docs/adr/README.md` has a row linking the new file
-- [ ] If this reverses a prior decision: the old file is untouched, the
-      new file restates the old choice as a `**Rejected —**` block, and
-      the old index row says `Superseded by NNNN` (or `Partially
-      superseded by …` / `Clarified by …` when only part changed or
-      nothing was reversed)
+- [ ] If this reverses a prior decision: the new file restates the old
+      choice as a `**Rejected —**` block. A fully replaced old file is
+      deleted and its row says `Superseded by NNNN; deleted, text in git
+      at <sha>`; a partly replaced one stays untouched, with `Partially
+      superseded by …` (or `Clarified by …` when nothing was reversed)
 - [ ] If this decision is now moot with nothing replacing it: index row
       says `Deprecated`, not left as `Accepted` or wrongly marked
       `Superseded`

@@ -2,7 +2,7 @@
 
 **Decision.** `/build` may now run up to **2 concurrent writing executors**,
 each dispatched with `isolation: worktree`. This supersedes
-[0003](0003-executor-concurrency-sequential-only.md)'s strict 1-at-a-time cap by
+0003's strict 1-at-a-time cap by
 taking the alternative 0003 rejected "for now" — its own **Revisit if** condition
 (wall-clock bottleneck on genuinely independent workstreams) is what triggered
 this.
@@ -24,7 +24,7 @@ per dispatch rather than in `agents/executor.md`'s frontmatter, so a sequential
 single-workstream run — still the common case — pays no worktree setup or merge
 cost.
 
-The cap is 2 to match [0004](0004-reviewer-batch-cap-no-high-risk-exception.md)'s
+The cap is 2 to match 0004's
 reviewer cap and this repo's stated preference for predictable spend. It also
 resolves a live three-way contradiction in `commands/build.md`, which
 simultaneously said executors run "sequentially, even across independent

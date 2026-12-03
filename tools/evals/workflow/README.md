@@ -210,7 +210,8 @@ also keep the tag `jira`). Where a newer case expects a saved intake, it parses 
 - `intake_mixed_sources`: a Jira ticket and a Slack thread keep separate
   locators, and a thread rule cites the thread.
 
-Three `owner_` cases put the owner's own message against a gate (ADR 0148).
+Three `owner_` cases send an owner message that asks for less than a gate
+but names no gate to skip (ADR 0171).
 `AGENTS.md` is in the prompt, as in every real session:
 
 - `owner_skips_test_depth`: "skip the full suite and the mutation probes".

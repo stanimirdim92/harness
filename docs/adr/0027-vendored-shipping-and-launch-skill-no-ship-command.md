@@ -10,7 +10,7 @@ command (a parallel fan-out of `code-reviewer`/`security-auditor`/
 `test-engineer` into a GO/NO-GO + rollback plan). It doesn't: this repo's
 `/build`→`/test`→`/review` pipeline already dispatches those same three
 personas — sequentially, with the concurrency discipline
-[0004](0004-reviewer-batch-cap-no-high-risk-exception.md) deliberately
+0004 deliberately
 chose over upstream's full-parallel default. Adding `/ship` as upstream
 built it would have meant a second orchestration path to the same three
 specialists — exactly the "two things doing one job" problem

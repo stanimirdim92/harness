@@ -18,7 +18,7 @@ bodies. Executors do not browse the skill catalog, choose broader workflow
 skills, or invoke planning, independent verification, review, or release
 methodology.
 
-This partially supersedes [0021](0021-reconcile-superpowers-overlap-with-current-sdlc.md),
+This partially supersedes 0021,
 which recorded that the executor intentionally had no Skill tool and inlined TDD.
 The separation of BUILD from the independent `/test` VERIFY gate remains
 unchanged.

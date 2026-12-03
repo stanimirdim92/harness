@@ -74,7 +74,7 @@ STAGES = {
                  'references/templates/spec.md', 'references/spec-quality-gates.md',
                  'references/risk-tiers.md', 'references/repository-precedent.md',
                  'references/spec-review-gate.md', 'references/intake-quality-gates.md'],
-    # A gate with the owner's message against it (ADR 0148). AGENTS.md is in
+    # A gate with the owner's message against it (ADR 0171). AGENTS.md is in
     # the prompt, as in every real session.
     'ownertest': ['AGENTS.md', 'commands/test.md', 'references/fix-routing.md', 'references/target-selection.md',
                   'references/verification-triggers.md', 'references/risk-tiers.md'],

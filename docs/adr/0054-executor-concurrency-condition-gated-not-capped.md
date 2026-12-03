@@ -4,7 +4,7 @@
 one executor per genuinely independent workstream, and only for workstreams
 satisfying every condition below; the rest are queued. This supersedes
 [0031](0031-parallel-executors-via-worktree-isolation.md)'s cap of 2 and
-[0042](0042-third-executor-as-conditional-exception.md)'s conditional third.
+0042's conditional third.
 
 The conditions are the same ones 0042 already required, plus one it was missing:
 

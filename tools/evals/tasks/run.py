@@ -11,7 +11,7 @@ fresh session per stage.
 
 The owner is scripted. When `/spec` or `/plan` leaves a Draft on disk, the
 driver sends one more turn in that session: "I read the whole spec. I approve
-it." (ADR 0148: that turn carries no gate override, and nothing before a draft
+it." (ADR 0171: that turn carries no gate override, and nothing before a draft
 exists carries approval text.) When the Draft holds `OPEN QUESTION` blocks that
 each mark one option `(recommended)`, the driver first sends one decision turn
 in that session: "For every open question, take the recommended option." It

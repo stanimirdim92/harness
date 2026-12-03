@@ -2,7 +2,7 @@
 
 **Decision.** `CLAUDE_CODE_AUTO_COMPACT_WINDOW` and `autoCompactWindow` are
 `500000` in `claude/settings.json` (owner's call, 2026-12-01). This reverses
-the window in [0129](0129-compaction-window-400k.md). The main session stays
+the window in 0129. The main session stays
 on `opus[1m]`, and the variable still applies to every subagent.
 
 The two settings disagreed before this decision: the variable held `400000`

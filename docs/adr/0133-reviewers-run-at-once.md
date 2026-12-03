@@ -2,7 +2,7 @@
 
 **Decision.** `/review` dispatches every reviewer for the round at once, with
 no concurrency cap (owner's call, 2026-11-13). This supersedes
-[0004](0004-reviewer-batch-cap-no-high-risk-exception.md)'s cap of 2.
+0004's cap of 2.
 
 Reviewers stay independent: no reviewer sees another's findings. `/review`
 merges duplicates after all reports arrive.

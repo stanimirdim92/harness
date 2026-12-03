@@ -57,7 +57,7 @@ Claude's automatic project memory stays disabled per [0037](0037-fixed-session-c
 This disables the Code Simplifier addition from
 [0011](0011-plugin-set-dropped-feature-dev-added-official-plugins.md), and closes
 the remaining Superpowers routing from
-[0021](0021-reconcile-superpowers-overlap-with-current-sdlc.md).
+0021.
 
 **Rejected — uninstall the plugins.** Installation is not the token cost; global
 discovery is. Keeping them installed makes project-scoped opt-in reversible and

@@ -138,11 +138,11 @@ driver sends one decision turn: "For every open question, take the recommended
 option." It then sends "I read the whole spec. I approve it." The driver stops
 on any other question, on BLOCKED, on a stage that runs too long, and after 90
 minutes. No prompt sent before a draft exists contains approval text, so no
-gate text changes ([0148](0148-owner-messages-do-not-override-pipeline-gates.md)).
+gate text changes (0148).
 Hidden tests grade each trial.
 
 **Rejected — *a harness flag that skips approval.*** It is a gate bypass inside
-the harness, which [0148](0148-owner-messages-do-not-override-pipeline-gates.md)
+the harness, which 0148
 forbids.
 
 **Rejected — *keep `tasks` a manual run, or script an answer for each question.***

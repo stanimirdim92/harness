@@ -8,10 +8,10 @@ that explanation here, just the index.
 
 | # | Decision | Status |
 |---|---|---|
-| [0001](0001-superpowers-overlap.md) | Superpowers overlap | Superseded by [0021](0021-reconcile-superpowers-overlap-with-current-sdlc.md) and [0039](0039-runtime-catalog-narrowed-by-observed-use.md) |
+| 0001 | Superpowers overlap | Superseded by 0021 and [0039](0039-runtime-catalog-narrowed-by-observed-use.md); deleted, text in git at `dc9979a` |
 | [0002](0002-model-split-sonnet-orchestrator-tiered-subagents.md) | Model split: Sonnet orchestrator, tiered subagents | Accepted |
-| [0003](0003-executor-concurrency-sequential-only.md) | Executor concurrency: sequential only, no parallel writers | Superseded by [0031](0031-parallel-executors-via-worktree-isolation.md) (2 concurrent with worktree isolation) |
-| [0004](0004-reviewer-batch-cap-no-high-risk-exception.md) | Reviewer batch cap: no high-risk exception | Superseded by [0133](0133-reviewers-run-at-once.md) |
+| 0003 | Executor concurrency: sequential only, no parallel writers | Superseded by [0031](0031-parallel-executors-via-worktree-isolation.md) (2 concurrent with worktree isolation); deleted, text in git at `dc9979a` |
+| 0004 | Reviewer batch cap: no high-risk exception | Superseded by [0133](0133-reviewers-run-at-once.md); deleted, text in git at `dc9979a` |
 | [0005](0005-reviewer-trigger-matrix-single-source.md) | Reviewer trigger matrix: one file, not two copies | Accepted |
 | [0006](0006-review-thin-wrapper-over-code-reviewer.md) | `/review`: thin wrapper over `code-reviewer`, not a second rubric | Accepted |
 | [0007](0007-agents-doc-trimmed-to-match-built.md) | docs/agents.md: trimmed to match what's actually built | Accepted |
@@ -19,16 +19,16 @@ that explanation here, just the index.
 | [0009](0009-infra-security-reviewers-merged-into-security-auditor.md) | Infra + security reviewers merged into `security-auditor` | Accepted |
 | [0010](0010-new-vendored-skills-deprecation-migration-security-hardening.md) | New vendored skills: `deprecation-and-migration`, `security-and-hardening` | Accepted |
 | [0011](0011-plugin-set-dropped-feature-dev-added-official-plugins.md) | Plugin set: dropped `feature-dev`, added four `@claude-plugins-official` | Partially superseded by [0039](0039-runtime-catalog-narrowed-by-observed-use.md) (`code-simplifier` no longer globally enabled) |
-| [0012](0012-replaced-llm-integration-reviewer-with-builder-trio.md) | Replaced `llm-integration-reviewer` with the `llm-application-dev` plugin's builder trio | Superseded by [0018](0018-llm-application-dev-switched-to-installed-plugin.md) (vendored → installed plugin) |
+| 0012 | Replaced `llm-integration-reviewer` with the `llm-application-dev` plugin's builder trio | Superseded by [0018](0018-llm-application-dev-switched-to-installed-plugin.md) (vendored → installed plugin); deleted, text in git at `dc9979a` |
 | [0013](0013-added-qdrant-skills-skipped-langsmith.md) | Added `qdrant-skills@knowledge-work-plugins`, skipped langsmith | Accepted |
-| [0014](0014-extracted-spec-plan-task-templates.md) | Extracted spec/plan/task templates to `references/templates/` | Superseded by [0015](0015-adopted-docs-adr-split-technical-decisions.md) (its `docs/adr/*.md` rejection) |
+| 0014 | Extracted spec/plan/task templates to `references/templates/` | Superseded by [0015](0015-adopted-docs-adr-split-technical-decisions.md) (its `docs/adr/*.md` rejection); deleted, text in git at `dc9979a` |
 | [0015](0015-adopted-docs-adr-split-technical-decisions.md) | Adopted `docs/adr/*.md`, split `TECHNICAL_DECISIONS.md` | Accepted |
 | [0016](0016-c4-architecture-rewritten-around-structurizr-mcp.md) | `c4-architecture` rewritten around Structurizr MCP, DSL instead of Markdown | Accepted |
 | [0017](0017-c4-architecture-people-vs-external-systems-plus-opt-in-deployment-dynamic.md) | `c4-architecture`: fixed people/external-system terminology, added opt-in Deployment/Dynamic views | Accepted |
 | [0018](0018-llm-application-dev-switched-to-installed-plugin.md) | `llm-application-dev` switched from vendored files to an installed plugin | Accepted |
 | [0019](0019-adr-recording-compared-against-adr-github-vercel-ecc.md) | `adr-recording` compared against adr.github.io, vercel/ai, and ECC's ADR skills | Accepted |
 | [0020](0020-build-test-review-pipeline-split.md) | `/build` → `/test` → `/review`: split implementation from verification and review | Partially superseded by [0035](0035-independent-verify-made-risk-triggered.md) (VERIFY made risk-triggered) |
-| [0021](0021-reconcile-superpowers-overlap-with-current-sdlc.md) | Reconcile Superpowers overlap with the current SDLC | Superseded by [0029](0029-build-selects-executor-skills.md) and [0039](0039-runtime-catalog-narrowed-by-observed-use.md) |
+| 0021 | Reconcile Superpowers overlap with the current SDLC | Superseded by [0029](0029-build-selects-executor-skills.md) and [0039](0039-runtime-catalog-narrowed-by-observed-use.md); deleted, text in git at `dc9979a` |
 | [0022](0022-agent-execution-context-evidence-and-measurement.md) | Agent execution: bounded context, evidence, and measurement | Accepted |
 | [0023](0023-agents-doc-moved-to-synced-dotfiles-claude-docs.md) | `docs/agents.md` moved to `claude/docs/`, now synced | Accepted |
 | [0024](0024-vendored-test-engineer-persona-for-test-verify-gate.md) | Vendored `test-engineer` persona, `/test` now dispatches it instead of investigating inline | Accepted |
@@ -38,7 +38,7 @@ that explanation here, just the index.
 | [0028](0028-ship-command-as-synthesis-gate.md) | `/ship` added as a synthesis gate, reversing 0027 | Partially superseded by [0030](0030-ship-accessibility-axis-dropped.md) (accessibility axis dropped) |
 | [0029](0029-build-selects-executor-skills.md) | `/build` selects a compact execution skill for each executor | Accepted |
 | [0030](0030-ship-accessibility-axis-dropped.md) | `/ship`'s accessibility axis dropped rather than improvised | Accepted |
-| [0031](0031-parallel-executors-via-worktree-isolation.md) | Parallel executors enabled via worktree isolation, superseding 0003 | Partially superseded by [0042](0042-third-executor-as-conditional-exception.md) (conditional third executor) and [0054](0054-executor-concurrency-condition-gated-not-capped.md) (cap removed; worktree isolation shown not to cover runtime state) |
+| [0031](0031-parallel-executors-via-worktree-isolation.md) | Parallel executors enabled via worktree isolation, superseding 0003 | Partially superseded by 0042 (conditional third executor) and [0054](0054-executor-concurrency-condition-gated-not-capped.md) (cap removed; worktree isolation shown not to cover runtime state) |
 | [0032](0032-unblock-triage-persona-removed.md) | `unblock-triage` persona removed; blocked-item triage belongs to each gate | Accepted |
 | [0033](0033-canonical-disposition-and-scoped-commit-authority.md) | Canonical release disposition, scoped commit authority, gate-state integrity | Clarified by [0038](0038-verify-pass-test-only-candidate-identity.md); local tags allowed and push hook-denied by [0055](0055-multi-agent-enforcement-and-parallel-when-safe.md); reviewers label with the dispositions directly per [0082](0082-reviewers-label-with-dispositions.md) |
 | [0034](0034-spec-driven-development-narrowed-to-define.md) | `spec-driven-development` narrowed to the DEFINE stage | Accepted |
@@ -49,7 +49,7 @@ that explanation here, just the index.
 | [0039](0039-runtime-catalog-narrowed-by-observed-use.md) | Runtime plugins narrowed; standalone engineering skills retained | Partially superseded by [0043](0043-automatic-memory-and-compaction-window-restored.md) (automatic memory no longer disabled); TDD skill re-enabled by [0083](0083-tdd-skill-back-in-the-executor.md); `incremental-implementation` removed by [0139](0139-incremental-implementation-skill-removed.md); Qdrant Skills and LLM Application Dev disabled in `settings.json` on 2026-11-08 (7b9a49c), no ADR |
 | [0040](0040-openspec-conventions-adopted.md) | Four conventions adopted from Fission-AI/openspec; nothing vendored | Accepted |
 | [0041](0041-recon-delegated-to-repo-recon-subagent.md) | Repository recon delegated to a `repo-recon` subagent | Partially superseded by [0051](0051-repository-recon-made-evidence-triggered.md) (agent isolation retained; dispatch is no longer mandatory); recon gains a limited Write by [0127](0127-repo-recon-writes-its-report-file.md) |
-| [0042](0042-third-executor-as-conditional-exception.md) | A third concurrent executor as a conditional exception, not a raised cap | Superseded by [0054](0054-executor-concurrency-condition-gated-not-capped.md) |
+| 0042 | A third concurrent executor as a conditional exception, not a raised cap | Superseded by [0054](0054-executor-concurrency-condition-gated-not-capped.md); deleted, text in git at `dc9979a` |
 | [0043](0043-automatic-memory-and-compaction-window-restored.md) | Automatic memory and the 500k compaction window restored, reversing 0037 | Partially superseded by [0124](0124-compaction-window-200k-orchestrator-stays-1m.md) (window back to 200k; automatic memory stands) |
 | [0044](0044-config-security-hardening-pass.md) | Config security hardening: enforcement made to match the stated guarantees | Partially superseded by [0049](0049-durable-spec-pin-and-hook-bypasses.md) (alias-awareness was one normalisation gap of several) and [0086](0086-public-repo-and-permission-hardening.md) (project MCP servers off) |
 | [0045](0045-spec-approval-state-change-impact-and-requirement-traceability.md) | Spec approval state, change-impact semantics, and requirement traceability | Accepted |
@@ -96,7 +96,7 @@ that explanation here, just the index.
 | [0086](0086-public-repo-and-permission-hardening.md) | Public-repo and permission hardening after the 2026-10-09 review | Accepted |
 | [0087](0087-guards-fail-closed-without-jq.md) | Command guards fail closed without jq | Accepted; amended 2026-11-13 (`onFailure: "block"` on every guard) |
 | [0088](0088-ticket-ledger-check.md) | A ticket ledger check after planning | Accepted |
-| [0089](0089-review-converges-in-three-rounds.md) | Review converges in three rounds | Superseded by [0169](0169-review-converges-in-four-rounds.md) (the owner stop moves to the fifth round) |
+| [0089](0089-review-converges-in-three-rounds.md) | Review converges in three rounds | Partially superseded by [0169](0169-review-converges-in-four-rounds.md) (the owner stop moves to the fifth round) |
 | [0090](0090-pre-existing-findings-do-not-block.md) | Pre-existing findings do not block | Accepted |
 | [0091](0091-review-md-guides-every-reviewer.md) | A project REVIEW.md guides every reviewer | Amended by [0094](0094-review-md-from-the-base-branch.md) (read from the base branch); nit cap removed by [0130](0130-no-advisory-cap.md) |
 | [0092](0092-every-blocker-gets-an-independent-check.md) | Every BLOCKER gets an independent check | Amended by [0141](0141-review-adopts-failure-scenarios-and-gap-sweep.md) (REQUIRED findings checked at Standard and Deep) |
@@ -116,13 +116,13 @@ that explanation here, just the index.
 | [0106](0106-risk-tiers-and-review-depth.md) | Risk tiers set review depth | Accepted; `/test` column amended by [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) (the full suite runs when `suite-scope.py` says so) |
 | [0107](0107-project-formatter-hook-and-no-style-findings.md) | The project's formatter formats; reviewers drop style | Accepted |
 | [0108](0108-overnight-review-fixes.md) | Review findings are fixed overnight | Accepted; the overnight runner removed by [0119](0119-headless-runners-removed.md) |
-| [0109](0109-unattended-pipeline-with-batched-decisions.md) | Unattended pipeline with batched decisions | Superseded by [0119](0119-headless-runners-removed.md) |
+| 0109 | Unattended pipeline with batched decisions | Superseded by [0119](0119-headless-runners-removed.md); deleted, text in git at `dc9979a` |
 | [0110](0110-shipped-bugs-become-bug-tickets.md) | A shipped bug becomes a bug ticket the pipeline fixes | Accepted |
 | [0111](0111-reviewer-changes-are-rescored.md) | Reviewer changes are rescored | Accepted |
 | [0112](0112-person-time-per-ticket.md) | Person-time and shipped bugs are counted per ticket | Accepted |
 | [0113](0113-active-time-and-cost-per-ticket.md) | Active time and cost are counted per ticket | Accepted |
-| [0114](0114-pipeline-runner-supplies-gate-handoffs.md) | The pipeline runner supplies gate handoffs | Superseded by [0119](0119-headless-runners-removed.md) |
-| [0115](0115-ticket-runner-end-to-end.md) | One ticket runs end to end; only High-risk questions wait | Superseded by [0119](0119-headless-runners-removed.md) |
+| 0114 | The pipeline runner supplies gate handoffs | Superseded by [0119](0119-headless-runners-removed.md); deleted, text in git at `dc9979a` |
+| 0115 | One ticket runs end to end; only High-risk questions wait | Superseded by [0119](0119-headless-runners-removed.md); deleted, text in git at `dc9979a` |
 | [0116](0116-lessons-from-ld-507.md) | Lessons from LD-507: same quality, less owner time and fewer tokens | Accepted (evals pending) |
 | [0117](0117-evals-carry-tags-and-a-holdout-split.md) | Evals carry tags and a holdout split | Accepted |
 | [0118](0118-figma-tools-only-in-figma-copies.md) | Figma tools only in figma- copies of executor and test-engineer | Amended 2026-11-07 (d97010b): the copies grant a fixed read-only set of ten Figma tools (`FIGMA_TOOLS` in `validate-frontmatter.py`), not `mcp__figma__*` |
@@ -131,12 +131,12 @@ that explanation here, just the index.
 | [0121](0121-git-workflow-skill-removed.md) | The git-workflow-and-versioning skill is removed | Accepted |
 | [0122](0122-agents-md-worktree-rules-moved-to-reference.md) | Worktree rules moved from AGENTS.md to a reference | Accepted |
 | [0123](0123-filter-passing-test-output.md) | Filter the output of passing test runs | Accepted |
-| [0124](0124-compaction-window-200k-orchestrator-stays-1m.md) | Compaction window back to 200k; the orchestrator stays on opus[1m] | Partially superseded by [0129](0129-compaction-window-400k.md) (window raised to 400k; opus[1m] stands) |
+| [0124](0124-compaction-window-200k-orchestrator-stays-1m.md) | Compaction window back to 200k; the orchestrator stays on opus[1m] | Partially superseded by 0129 (window raised to 400k; opus[1m] stands) |
 | [0125](0125-subagent-doc-alignment-pins-fields-cache.md) | Subagent model pins enforced, frontmatter fields checked, executor cache 1h | Revised: 1h cache for every subagent |
 | [0126](0126-repo-recon-effort-medium.md) | repo-recon runs at effort medium | Revised: recon back on `high` |
 | [0127](0127-repo-recon-writes-its-report-file.md) | repo-recon writes its report to a file | Accepted |
 | [0128](0128-explore-runs-on-haiku.md) | Explore runs on Haiku | Retired; custom override removed |
-| [0129](0129-compaction-window-400k.md) | Compaction window raised to 400k | Superseded by [0160](0160-compaction-window-500k.md) |
+| 0129 | Compaction window raised to 400k | Superseded by [0160](0160-compaction-window-500k.md); deleted, text in git at `dc9979a` |
 | [0130](0130-no-advisory-cap.md) | No cap on ADVISORY findings | Partially superseded by [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) (under the default `Scope: diff`, ADVISORY findings are one line each) |
 | [0131](0131-executor-searches-before-adding.md) | The executor searches before it adds, and checks its own diff | Accepted |
 | [0132](0132-test-before-review.md) | `/test` runs after every `/build`, before `/review` | Accepted |
@@ -149,13 +149,13 @@ that explanation here, just the index.
 | [0139](0139-incremental-implementation-skill-removed.md) | The incremental-implementation skill is removed | Accepted |
 | [0140](0140-spec-always-invokes-jira-ticket.md) | `/spec` always takes its Jira intake from the jira-ticket skill | Partially superseded by [0158](0158-one-intake-skill-for-every-source.md) (the skill is now `intake`; the rule stands) |
 | [0141](0141-review-adopts-failure-scenarios-and-gap-sweep.md) | Review adopts failure scenarios, a wider check and a gap sweep | Accepted |
-| [0142](0142-built-in-code-review-as-trial-reviewer.md) | Claude Code's built-in `/code-review` runs in `/review` as a trial reviewer | Superseded by 0157 |
+| 0142 | Claude Code's built-in `/code-review` runs in `/review` as a trial reviewer | Superseded by 0157; deleted, text in git at `dc9979a` |
 | [0143](0143-review-eval-judges-the-defect-not-the-location.md) | review-eval judges the defect, not only the location | Accepted |
 | [0144](0144-fix-rounds-skip-test-until-review-converges.md) | Fix rounds skip /test until review converges | Partially superseded by [0147](0147-fix-rounds-run-test-on-the-fix-diff.md) (fix rounds run `/test` on the fix diff; the closing round and the executor's same-failure sweep stand) |
 | [0145](0145-one-review-sarif-per-ticket.md) | One review SARIF per ticket | Accepted |
 | [0146](0146-remove-explain-command.md) | Remove the /explain command | Accepted |
 | [0147](0147-fix-rounds-run-test-on-the-fix-diff.md) | Fix rounds run /test on the fix diff | Partially superseded by [0153](0153-converged-fix-round-goes-to-release.md) (no full-depth `/test` and no closing round after a converged fix round) and by [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) (the fix-diff `/test` runs only when the owner asks) |
-| [0148](0148-owner-messages-do-not-override-pipeline-gates.md) | Owner messages do not override pipeline gates | Superseded by [0171](0171-owner-gate-override-and-chain-auto-approval.md) |
+| 0148 | Owner messages do not override pipeline gates | Superseded by [0171](0171-owner-gate-override-and-chain-auto-approval.md); deleted, text in git at `dc9979a` |
 | [0149](0149-laravel-kit-mirrors-leadbuster-verbatim.md) | The Laravel kit mirrors Leadbuster verbatim | Partially superseded by [0150](0150-harness-private-laravel-kit-complete.md) (repository visibility, SECURITY.md and ARCHITECTURE.md) |
 | [0150](0150-harness-private-laravel-kit-complete.md) | The harness is private; the Laravel kit mirrors the security and architecture docs | Accepted |
 | [0151](0151-ship-renamed-release.md) | `/ship` is renamed `/release`, so the built-in `/ship` no longer hides it | Accepted |
@@ -182,6 +182,8 @@ that explanation here, just the index.
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and
-add one row here. If it reverses an earlier entry, leave that entry's
-text as-is, mark its Status column "Superseded by NNNN", and state the
-reversal in the new entry instead of editing the old one.
+add one row here. If it fully replaces an earlier entry, state the reversal
+in the new entry, delete the old file, unlink its row and mark it
+"Superseded by NNNN; deleted, text in git at <sha>". If it replaces only
+part, leave the old file as-is and mark it "Partially superseded by NNNN
+(what changed)".
