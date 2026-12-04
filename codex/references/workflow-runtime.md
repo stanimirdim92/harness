@@ -57,7 +57,6 @@ runtime's dispatch tool supports it:
 | Shared persona | Codex role | Model / effort |
 | --- | --- | --- |
 | executor | executor | gpt-6.2-sol / medium |
-| executor, high-risk work | executor-high | gpt-6.2-sol / high |
 | test-engineer | test-engineer | gpt-6.2-sol / medium |
 | repo-recon | repo-recon | gpt-6.2-sol / medium |
 | spec-reviewer | spec-reviewer | gpt-6.2-sol / high |
@@ -68,8 +67,8 @@ runtime's dispatch tool supports it:
 | distributed-systems-reviewer | distributed-systems-reviewer | gpt-6.2-sol / high |
 
 The orchestrating turn keeps the user's session model. A native role's model
-pin overrides a per-call model argument: use `executor-high` for the shared
-build command's high-risk escalation, not `executor` with a model override.
+pin overrides a per-call model argument, so every workstream, high-risk ones
+included, uses `executor` (ADR 0172).
 
 Some Codex surfaces expose only `spawn_agent(message, model, reasoning_effort,
 fork_turns, ...)`, with no native-role selector. On that surface, supply the

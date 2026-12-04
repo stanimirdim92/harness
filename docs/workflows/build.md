@@ -57,7 +57,7 @@ run one after another unless the owner asks for parallel work in that run.
 | Unplanned commits and the ledger check | [ticket-ledger.md](../../claude/references/ticket-ledger.md) |
 | The baseline comparison | [junit-diff.py](../../claude/skills/executor-development-discipline/scripts/junit-diff.py) |
 | Open review findings for a repair | [review-sarif.py](../../claude/skills/code-review-and-quality/scripts/review-sarif.py) |
-| Codex entry point and executor roles | [codex/skills/build/SKILL.md](../../codex/skills/build/SKILL.md), [executor.toml](../../codex/agents/executor.toml), [executor-high.toml](../../codex/agents/executor-high.toml) |
+| Codex entry point and executor roles | [codex/skills/build/SKILL.md](../../codex/skills/build/SKILL.md), [executor.toml](../../codex/agents/executor.toml) |
 
 ## Dispatch
 

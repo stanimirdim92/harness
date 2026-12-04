@@ -339,9 +339,7 @@ user orchestrates (`AGENTS.md` §Agent orchestration).
 
 ## 4. Codex roles
 
-The roles live in `../../codex/agents/*.toml`, one per dispatched Claude persona plus
-`executor-high` (a higher-effort/different-model variant of `executor` for
-build-orchestrator-selected high-risk workstreams). **Their response contract
+The roles live in `../../codex/agents/*.toml`, one per dispatched Claude persona. **Their response contract
 is not redefined — each role's `developer_instructions` explicitly directs it
 to read and follow the matching file in §3**, e.g.:
 
@@ -354,7 +352,6 @@ Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.
 |---|---|---|---|
 | `repo-recon` | `repo-recon` | `gpt-6.2-sol` (medium) | read-only |
 | `executor` | `executor` | `gpt-6.2-sol` (medium) | workspace-write |
-| `executor-high` | `executor` | `gpt-6.2-sol` (high) | workspace-write |
 | `test-engineer` | `test-engineer` | — | workspace-write |
 | `code-reviewer` | `code-reviewer` | — | read-only |
 | `blind-reviewer` | `blind-reviewer` | — | read-only |

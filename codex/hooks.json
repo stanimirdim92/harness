@@ -9,7 +9,7 @@
       "hooks": [{"type": "command", "command": "python3 \"$HOME/.codex/hooks/policy.py\"", "timeout": 20}]
     }],
     "SubagentStop": [{
-      "matcher": "executor|executor-high|test-engineer",
+      "matcher": "executor|test-engineer",
       "hooks": [{"type": "command", "command": "python3 \"$HOME/.codex/hooks/policy.py\"", "timeout": 5}]
     }]
   }

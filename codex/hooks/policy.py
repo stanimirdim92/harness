@@ -15,12 +15,12 @@ import subprocess
 import sys
 
 SHARED = Path(__file__).resolve().parents[2] / "claude" / "hooks"
-WRITERS = {"executor", "executor-high", "test-engineer"}
+WRITERS = {"executor", "test-engineer"}
 READERS = {"repo-recon", "code-reviewer", "blind-reviewer", "security-auditor",
            "distributed-systems-reviewer", "spec-reviewer", "plan-reviewer"}
 # MCP servers each persona may call, as the Claude frontmatter grants them.
 # Readers get none: a reviewer that can edit Jira is not read-only (ADR 0086).
-MCP_SERVERS = {"executor": {"figma"}, "executor-high": {"figma"},
+MCP_SERVERS = {"executor": {"figma"},
                "test-engineer": {"figma", "chrome-devtools", "chrome_devtools"}}
 
 
@@ -205,7 +205,7 @@ def policy(payload, role=""):
             raise ValueError("Invalid agent type.")
         if persona not in WRITERS:
             return {}
-        return shared("require-worktree-for-writers.sh", {**payload, "tool_input": {"agent_type": "executor" if persona == "executor-high" else persona}})
+        return shared("require-worktree-for-writers.sh", {**payload, "tool_input": {"agent_type": persona}})
     shell = tool in {"Bash", "exec_command", "shell", "shell_command"}
     edit = tool in {"apply_patch", "Edit", "Write"}
     if role and tool.startswith("mcp__"):
@@ -233,7 +233,7 @@ def policy(payload, role=""):
             if result:
                 return result
     if role in WRITERS and (shell or edit):
-        result = shared("require-worktree-for-writers.sh", {**normalized, "tool_input": {"agent_type": "executor" if role == "executor-high" else role}})
+        result = shared("require-worktree-for-writers.sh", {**normalized, "tool_input": {"agent_type": role}})
         if result:
             return result
     return {}
