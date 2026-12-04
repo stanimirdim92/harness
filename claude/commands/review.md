@@ -191,8 +191,9 @@ with `REVIEW.md`, to
 ```
 
 in the same batch as the reviewers. Its `XM-#` findings are a reviewer's
-findings. Exit 2 means it did not run: record **Cross-model: Not verified**
-with the error.
+findings. Exit 3 means `codex` is not installed: no model runs, and you
+record **Cross-model: skipped (no codex)**. Exit 2 means it failed: record
+**Cross-model: Not verified** with the error.
 
 Give each triggered specialist the code reviewer’s packet and the project's `REVIEW.md` too. Give `distributed-systems-reviewer` the plan's
 Failure Modes table as well, when the plan has one.

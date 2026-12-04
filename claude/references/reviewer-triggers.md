@@ -4,7 +4,8 @@ Initial panel and specialist responsibilities. For subsequent repairs use `fix-r
 
 - **`code-reviewer`** — always.
 - **cross-model reviewer** (`cross-model-review.sh`, ADR 0172) — a second
-  model family reads the change, when the session runs on Claude and the diff
+  model family reads the change, when the session runs on Claude, `codex` is
+  installed, and the diff
   changes CI or workflow files (`.github/**`), infrastructure (deploy,
   containers, server or queue configuration), or the review's Risk is High; or
   when the owner asks for it.

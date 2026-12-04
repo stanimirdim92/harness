@@ -6,7 +6,8 @@
 #   cross-model-review.sh --checkout DIR < packet.md
 #
 # CROSS_MODEL and CROSS_MODEL_EFFORT override the model (gpt-6.2-sol, high).
-# Exit: 0 report printed · 2 the review did not run (no codex, error, no report).
+# Exit: 0 report printed · 2 the review failed (error, no report) ·
+# 3 skipped: codex is not installed, so no model runs.
 set -euo pipefail
 MODEL="${CROSS_MODEL:-gpt-6.2-sol}"
 EFFORT="${CROSS_MODEL_EFFORT:-high}"
@@ -14,12 +15,12 @@ checkout=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --checkout) checkout="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "cross-model-review: unknown argument $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$checkout" ] && [ -d "$checkout" ] || { echo "cross-model-review: --checkout DIR is required" >&2; exit 2; }
-command -v codex >/dev/null || { echo "cross-model-review: codex is not installed" >&2; exit 2; }
+command -v codex >/dev/null || { echo "cross-model-review: skipped, codex is not installed" >&2; exit 3; }
 packet="$(cat)"
 [ -n "$packet" ] || { echo "cross-model-review: the packet on stdin is empty" >&2; exit 2; }
 

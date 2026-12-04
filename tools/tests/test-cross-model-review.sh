@@ -31,6 +31,6 @@ FAKE_MODE=fail "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>&1; check "c
 FAKE_MODE=empty "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>&1; check "empty report exits 2" "$?" 2
 "$script" --checkout "$tmp/repo" </dev/null >/dev/null 2>&1; check "empty packet exits 2" "$?" 2
 "$script" <<<'x' >/dev/null 2>&1; check "missing checkout exits 2" "$?" 2
-PATH="/usr/bin:/bin" "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>&1; check "no codex exits 2" "$?" 2
+PATH="/usr/bin:/bin" "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>&1; check "no codex skips with exit 3" "$?" 3
 
 [ "$fails" -eq 0 ]

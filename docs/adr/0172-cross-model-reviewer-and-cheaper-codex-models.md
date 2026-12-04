@@ -15,7 +15,9 @@ owner also said `gpt-6-astra` at high effort uses far too many tokens.
   infrastructure, or the Risk is High, or when the owner asks
   (`reviewer-triggers.md`). In a Codex session the reviewers are already the
   other model family, so it does not run.
-- Exit 2 records **Cross-model: Not verified**; it never reads as clean.
+- Without `codex` installed it is skipped: no model runs, and the report says
+  **Cross-model: skipped (no codex)** (owner, 2026-12-04). A failed run
+  (exit 2) records **Cross-model: Not verified**; it never reads as clean.
 - Codex models: `gpt-6.2-sol` everywhere, at medium for the session,
   executor, test-engineer and repo-recon, and high for every reviewer and
   the cross-model review. `executor-high` uses `gpt-6.2-astra` at medium.
