@@ -1,7 +1,7 @@
 name = "executor-high"
 description = "Implement high-risk workstreams selected explicitly by the build orchestrator."
-model = "gpt-6.2-astra"
-model_reasoning_effort = "medium"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """
 Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.

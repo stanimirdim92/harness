@@ -354,7 +354,7 @@ Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.
 |---|---|---|---|
 | `repo-recon` | `repo-recon` | `gpt-6.2-sol` (medium) | read-only |
 | `executor` | `executor` | `gpt-6.2-sol` (medium) | workspace-write |
-| `executor-high` | `executor` | `gpt-6.2-astra` (medium) | workspace-write |
+| `executor-high` | `executor` | `gpt-6.2-sol` (high) | workspace-write |
 | `test-engineer` | `test-engineer` | — | workspace-write |
 | `code-reviewer` | `code-reviewer` | — | read-only |
 | `blind-reviewer` | `blind-reviewer` | — | read-only |

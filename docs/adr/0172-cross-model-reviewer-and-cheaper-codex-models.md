@@ -20,7 +20,8 @@ owner also said `gpt-6-astra` at high effort uses far too many tokens.
   (exit 2) records **Cross-model: Not verified**; it never reads as clean.
 - Codex models: `gpt-6.2-sol` everywhere, at medium for the session,
   executor, test-engineer and repo-recon, and high for every reviewer and
-  the cross-model review. `executor-high` uses `gpt-6.2-astra` at medium.
+  the cross-model review. `executor-high` uses `gpt-6.2-sol` at high
+  (owner, 2026-12-04; first set to `gpt-6.2-astra` at medium).
   This replaces `gpt-6-astra` / high and `gpt-5.6-terra` / xhigh.
 
 The owner named no path that must never be sent to OpenAI.

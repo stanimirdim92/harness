@@ -57,7 +57,7 @@ runtime's dispatch tool supports it:
 | Shared persona | Codex role | Model / effort |
 | --- | --- | --- |
 | executor | executor | gpt-6.2-sol / medium |
-| executor, high-risk work | executor-high | gpt-6.2-astra / medium |
+| executor, high-risk work | executor-high | gpt-6.2-sol / high |
 | test-engineer | test-engineer | gpt-6.2-sol / medium |
 | repo-recon | repo-recon | gpt-6.2-sol / medium |
 | spec-reviewer | spec-reviewer | gpt-6.2-sol / high |
