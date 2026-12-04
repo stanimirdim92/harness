@@ -236,9 +236,12 @@ class CodexHarnessTest(unittest.TestCase):
             writer = name in POLICIES.WRITERS
             self.assertEqual(role["agents"]["enabled"], False)
             self.assertEqual(role["sandbox_mode"], "workspace-write" if writer else "read-only")
-            terra = name in {"executor", "test-engineer", "repo-recon"}
-            self.assertEqual(role["model"], "gpt-5.6-terra" if terra else "gpt-6-astra")
-            self.assertEqual(role["model_reasoning_effort"], "xhigh" if terra else "high")
+            worker = name in {"executor", "test-engineer", "repo-recon"}
+            if name == "executor-high":
+                expected = ("gpt-6.2-astra", "medium")
+            else:
+                expected = ("gpt-6.2-sol", "medium" if worker else "high")
+            self.assertEqual((role["model"], role["model_reasoning_effort"]), expected)
             persona, = re.findall(r"~/\.claude/agents/([\w-]+)\.md", role["developer_instructions"])
             self.assertTrue((ROOT / "claude/agents" / f"{persona}.md").is_file())
             group, = role["hooks"]["PreToolUse"]

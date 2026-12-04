@@ -1,7 +1,7 @@
 name = "executor"
 description = "Implement a planned workstream; resume for later tasks in that workstream."
-model = "gpt-5.6-terra"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 developer_instructions = """
 Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.

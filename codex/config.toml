@@ -3,8 +3,8 @@
 # writes trusted projects, desktop preferences, plugins and hook trust there,
 # and none of that belongs in this public repository (ADR 0086).
 sandbox_mode = "workspace-write"
-model = "gpt-6-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 personality = "pragmatic"
 approval_policy = "on-request"
 # A person answers escalation requests, not a reviewer model (ADR 0086).

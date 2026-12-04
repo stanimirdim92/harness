@@ -56,16 +56,16 @@ runtime's dispatch tool supports it:
 
 | Shared persona | Codex role | Model / effort |
 | --- | --- | --- |
-| executor | executor | gpt-5.6-terra / xhigh |
-| executor, high-risk work | executor-high | gpt-6-astra / high |
-| test-engineer | test-engineer | gpt-5.6-terra / xhigh |
-| repo-recon | repo-recon | gpt-5.6-terra / xhigh |
-| spec-reviewer | spec-reviewer | gpt-6-astra / high |
-| plan-reviewer | plan-reviewer | gpt-6-astra / high |
-| code-reviewer | code-reviewer | gpt-6-astra / high |
-| blind-reviewer | blind-reviewer | gpt-6-astra / high |
-| security-auditor | security-auditor | gpt-6-astra / high |
-| distributed-systems-reviewer | distributed-systems-reviewer | gpt-6-astra / high |
+| executor | executor | gpt-6.2-sol / medium |
+| executor, high-risk work | executor-high | gpt-6.2-astra / medium |
+| test-engineer | test-engineer | gpt-6.2-sol / medium |
+| repo-recon | repo-recon | gpt-6.2-sol / medium |
+| spec-reviewer | spec-reviewer | gpt-6.2-sol / high |
+| plan-reviewer | plan-reviewer | gpt-6.2-sol / high |
+| code-reviewer | code-reviewer | gpt-6.2-sol / high |
+| blind-reviewer | blind-reviewer | gpt-6.2-sol / high |
+| security-auditor | security-auditor | gpt-6.2-sol / high |
+| distributed-systems-reviewer | distributed-systems-reviewer | gpt-6.2-sol / high |
 
 The orchestrating turn keeps the user's session model. A native role's model
 pin overrides a per-call model argument: use `executor-high` for the shared

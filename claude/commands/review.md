@@ -183,6 +183,17 @@ is for; this one asks only what the code does.
 Do not send any reviewer the full spec, the plan, or another reviewer's
 output.
 
+When the cross-model reviewer is triggered, pipe the code reviewer's packet,
+with `REVIEW.md`, to
+
+```bash
+~/.claude/skills/code-review-and-quality/scripts/cross-model-review.sh --checkout <checkout>
+```
+
+in the same batch as the reviewers. Its `XM-#` findings are a reviewer's
+findings. Exit 2 means it did not run: record **Cross-model: Not verified**
+with the error.
+
 Give each triggered specialist the code reviewer’s packet and the project's `REVIEW.md` too. Give `distributed-systems-reviewer` the plan's
 Failure Modes table as well, when the plan has one.
 
@@ -263,7 +274,7 @@ or an unresolved failure path still needs a fresh independent check.
 
 Group aliases and check each failure scenario once. Give a fresh checker the
 candidate range, relevant hunks, base rules and claims. Use `blind-reviewer`
-for CODE and GAP findings (withhold intent), `code-reviewer` for BLIND findings, and a
+for CODE and GAP findings (withhold intent), `code-reviewer` for BLIND and XM findings, and a
 fresh matching specialist for SEC or DIST. Batch related scenarios and record
 a verdict with evidence for each.
 

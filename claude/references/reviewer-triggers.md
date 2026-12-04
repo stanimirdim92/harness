@@ -3,6 +3,11 @@
 Initial panel and specialist responsibilities. For subsequent repairs use `fix-routing.md` and match these responsibilities to the repair diff.
 
 - **`code-reviewer`** — always.
+- **cross-model reviewer** (`cross-model-review.sh`, ADR 0172) — a second
+  model family reads the change, when the session runs on Claude and the diff
+  changes CI or workflow files (`.github/**`), infrastructure (deploy,
+  containers, server or queue configuration), or the review's Risk is High; or
+  when the owner asks for it.
 - **`blind-reviewer`** — for incompatible contract changes, data migrations, or an explicitly requested blind pass. Send only the diff, scope and trusted repository rules.
 - **`security-auditor`** — when the diff changes a trust boundary:
   authentication/authorization, permissions, tenant isolation,

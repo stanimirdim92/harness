@@ -1,7 +1,7 @@
 name = "repo-recon"
 description = "Read-only repository reconnaissance; return evidence pointers without running project code."
-model = "gpt-5.6-terra"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 developer_instructions = """
 Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/repo-recon.md.

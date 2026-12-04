@@ -352,16 +352,16 @@ Read ~/.codex/references/workflow-runtime.md, then ~/.claude/agents/executor.md.
 
 | Role | Claude persona followed | Model | Sandbox |
 |---|---|---|---|
-| `repo-recon` | `repo-recon` | `gpt-5.6-terra` (xhigh) | read-only |
-| `executor` | `executor` | `gpt-5.6-terra` (xhigh) | workspace-write |
-| `executor-high` | `executor` | `gpt-6-astra` (high) | workspace-write |
+| `repo-recon` | `repo-recon` | `gpt-6.2-sol` (medium) | read-only |
+| `executor` | `executor` | `gpt-6.2-sol` (medium) | workspace-write |
+| `executor-high` | `executor` | `gpt-6.2-astra` (medium) | workspace-write |
 | `test-engineer` | `test-engineer` | — | workspace-write |
 | `code-reviewer` | `code-reviewer` | — | read-only |
 | `blind-reviewer` | `blind-reviewer` | — | read-only |
 | `security-auditor` | `security-auditor` | — | read-only |
 | `distributed-systems-reviewer` | `distributed-systems-reviewer` | — | read-only |
-| `spec-reviewer` | `spec-reviewer` | `gpt-6-astra` (high) | read-only |
-| `plan-reviewer` | `plan-reviewer` | `gpt-6-astra` (high) | read-only |
+| `spec-reviewer` | `spec-reviewer` | `gpt-6.2-sol` (high) | read-only |
+| `plan-reviewer` | `plan-reviewer` | `gpt-6.2-sol` (high) | read-only |
 
 `[agents] enabled = false` on every role (no further dispatch), and every role
 wires `[[hooks.PreToolUse]]` to `policy.py <role-name>` (§2) as its enforcement

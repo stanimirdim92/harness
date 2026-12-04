@@ -56,6 +56,9 @@ jobs:
       # and re-run the checks (adr/0095).
       - name: Current-base check
         run: bash tools/tests/test-base-check.sh
+
+      - name: Cross-model review script
+        run: bash tools/tests/test-cross-model-review.sh
       # Paths that always need a person, read from the base branch's REVIEW.md
       # (adr/0096).
       - name: Always-a-person paths

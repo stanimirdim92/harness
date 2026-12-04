@@ -44,6 +44,7 @@ No reviewer sees another reviewer's output.
 | `code-reviewer` | Reviews the diff against the goal and the acceptance criteria. Answers each REVIEW.md "Always check" rule | Read-only |
 | `blind-reviewer` | Reads the diff with no goal, criteria or ticket id. Reports what the change appears to do | Read-only. Runs only when triggered |
 | `security-auditor`, `distributed-systems-reviewer` | Specialist review when a trigger matches | Read-only |
+| Cross-model reviewer | `cross-model-review.sh`: the code-reviewer method, run by a Codex model, on CI, infrastructure or High-risk changes | Read-only. `XM-#` findings get the independent check like any other |
 | Owner | Selects the repair from the fifth round. Selects advisories to fix | Explicit choice only |
 
 ## Who owns which rule

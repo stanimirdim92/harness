@@ -38,7 +38,7 @@ not isolate development servers, fixed ports, or other shared services.
 
 Use `codex-worktree --dry-run LD-123` to inspect without changes, or
 `codex-worktree --no-setup LD-123` for specification/planning without dependency
-setup. Pass Codex arguments after `--`, e.g. `codex-worktree LD-123 -- -m gpt-6-astra`.
+setup. Pass Codex arguments after `--`, e.g. `codex-worktree LD-123 -- -m gpt-6.2-sol`.
 Setup failures stop before Codex and retain the checkout for repair/retry.
 Worktrees remain after exit; use the project's cleanup procedure and
 `git worktree remove` when a ticket is finished. The launcher locally excludes
