@@ -99,7 +99,7 @@ select,input[type=search]{font:inherit;color:var(--ink);background:var(--surface
 .links{display:flex;gap:10px;flex-wrap:wrap;font-size:.84rem;margin-top:4px}
 .chip{font:500 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:5px;white-space:nowrap}
 .chip.core{background:var(--core-soft);color:var(--core)}
-.chip.alt,.chip.opt,.chip.ref,.chip.blog,.chip.book{background:var(--route-soft);color:var(--route)}
+.chip.alt,.chip.opt,.chip.ref,.chip.blog,.chip.book,.chip.job{background:var(--route-soft);color:var(--route)}
 .chip.skip{background:var(--skip-soft);color:var(--skip)}
 .chip.done{background:var(--ok-soft);color:var(--ok)}
 .chip.doing{background:var(--core-soft);color:var(--core)}
@@ -178,6 +178,7 @@ footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padd
     <button role="tab" id="tab-blogs" data-view="blogs" aria-selected="false">Follow</button>
     <button role="tab" id="tab-certs" data-view="certs" aria-selected="false">Certificates</button>
     <button role="tab" id="tab-books" data-view="books" aria-selected="false">Books</button>
+    <button role="tab" id="tab-jobs" data-view="jobs" aria-selected="false">Jobs</button>
   </nav>
 
   <main id="view"></main>
@@ -599,6 +600,32 @@ const R=[
 {id:"K86",bm:true,s:"C",r:"opt",cat:"Shaping the build",t:"The FDE Handbook",p:"Richard Xu",u:"https://github.com/RichardXu001/the-fde-handbook",ty:"Free book (PDF)",h:10,c:"Free (non-commercial)",sum:"A 229-page playbook in 28 chapters on the business side of forward deployed engineering: discovery with a client, scoping, delivery inside an organisation, and handing a system over.",note:"September 2026, translated from Chinese. Read it for the client and delivery half of the job, which engineering material skips; chapter 17 covers handover. Free for non-commercial use, not open source."},
 {id:"K87",bm:true,s:"C",r:"ref",cat:"Shaping the build",t:"Awesome FDE Roadmap",p:"Pier Paolo Ippolito & Paolo Perrone",u:"https://github.com/pierpaolo28/Awesome-FDE-Roadmap",ty:"Guide",c:"Free (MIT)",sum:"A curated roadmap for forward deployed engineering: a curriculum, a four-step framework for FDE case interviews, a week-one site-survey template for a client's data, and a glossary.",note:"September 2026, about 1.7k stars. Mostly curation and centred on Google Cloud, so use it for orientation and the two templates rather than as a course."},
 {id:"K88",bm:true,s:"C",r:"ref",cat:"Shaping the build",t:"FDEstack",p:"Dan Cleary",u:"https://github.com/Dan-Cleary/fdestack",ty:"Claude Code skill pack",c:"Free (MIT)",sum:"Nine Claude Code skills for client work: customer context kept in a git repo so it survives between sessions, discovery that separates the stated problem from the real one, and scoping with binary success criteria.",note:"May 2026 and unchanged since. A tool for people already doing the job, not learning material, but its /scope skill is a good model of writing success criteria an agent can check."},
+/* Job boards, checked December 2026 */
+{id:"JB1",s:null,r:"job",grp:"ai",cat:"Jobs",t:"aijobs.com",p:"",u:"https://www.aijobs.com",ty:"Job board",c:"Free",sum:"AI, ML and LLM roles, updated daily.",note:"Free for job seekers. The biggest volume of the AI-specific boards."},
+{id:"JB2",s:null,r:"job",grp:"ai",cat:"Jobs",t:"aijobs.ai",p:"",u:"https://aijobs.ai",ty:"Job board",c:"Free",sum:"AI, ML and data roles, including forward deployed engineer titles.",note:"Free. Search by location."},
+{id:"JB3",s:null,r:"job",grp:"ai",cat:"Jobs",t:"foorilla (formerly ai-jobs.net)",p:"",u:"https://foorilla.com/hiring/",ty:"Job board",c:"Free",sum:"An AI and tech hiring aggregator with remote, hybrid, visa and relocation tags.",note:"ai-jobs.net now redirects here. Shows stated or estimated salaries."},
+{id:"JB4",s:null,r:"job",grp:"start",cat:"Jobs",t:"Y Combinator jobs",p:"",u:"https://www.ycombinator.com/jobs",ty:"Job board",c:"Free",sum:"Roles at YC startups, including many AI and forward deployed engineer roles.",note:"Mostly US, with a remote filter. Salary and equity usually shown. Also at workatastartup.com."},
+{id:"JB5",s:null,r:"job",grp:"start",cat:"Jobs",t:"Hacker News: Who is hiring?",p:"",u:"https://news.ycombinator.com/submitted?id=whoishiring",ty:"Job board",c:"Free",sum:"A monthly thread where founders post roles directly.",note:"Free and high signal. Search the thread for REMOTE, EU and Europe. hnhiring.com makes it searchable."},
+{id:"JB6",s:null,r:"job",grp:"start",cat:"Jobs",t:"Wellfound",p:"",u:"https://wellfound.com/jobs",ty:"Job board",c:"Free",sum:"Startup roles with salary and equity shown.",note:"Remote-only filter. Check odd-looking postings on the employer's own site."},
+{id:"JB7",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Working Nomads: AI jobs in Europe",p:"",u:"https://www.workingnomads.com/remote-ai-engineer-jobs-europe",ty:"Job board",c:"Free",sum:"Remote AI, LLM and FDE roles open to Europe.",note:"Europe region and country filters. Free to browse."},
+{id:"JB8",s:null,r:"job",grp:"remote",cat:"Jobs",t:"EU Remote Jobs",p:"",u:"https://euremotejobs.com",ty:"Job board",c:"Free",sum:"Remote jobs in European time zones only.",note:"Free for job seekers, updated daily."},
+{id:"JB9",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Euro Top Tech",p:"",u:"https://www.eurotoptech.com",ty:"Job board",c:"Free",sum:"Well-paid European tech roles.",note:"Shows salary data. Europe-wide."},
+{id:"JB10",s:null,r:"job",grp:"remote",cat:"Jobs",t:"JustJoin.it: AI",p:"",u:"https://justjoin.it/job-offers/all-locations/ai",ty:"Job board",c:"Free",sum:"Central and Eastern European tech jobs, mostly Poland.",note:"Salary ranges are required on every posting; many roles are B2B contracts. Remote filter."},
+{id:"JB11",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Welcome to the Jungle (formerly Otta)",p:"",u:"https://www.welcometothejungle.com/en/jobs",ty:"Job board",c:"Free",sum:"Curated tech companies in the EU, UK and US.",note:"Location, remote and salary filters."},
+{id:"JB12",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Remotive: AI",p:"",u:"https://remotive.com/remote-jobs/i-ai",ty:"Job board",c:"Free",sum:"Curated remote AI roles.",note:"Salary often shown."},
+{id:"JB13",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Remote OK: AI",p:"",u:"https://remoteok.com/remote-ai-jobs",ty:"Job board",c:"Free",sum:"Fast-moving remote AI listings.",note:"Europe region and salary filters."},
+{id:"JB14",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Arc.dev",p:"",u:"https://arc.dev/remote-jobs",ty:"Job board",c:"Free",sum:"Remote and freelance developer roles, some vetted.",note:"Salary ranges often shown."},
+{id:"JB15",s:null,r:"job",grp:"remote",cat:"Jobs",t:"Levels.fyi Jobs",p:"",u:"https://www.levels.fyi/jobs",ty:"Job board",c:"Free",sum:"Higher-paying roles alongside pay data.",note:"Use it mainly to check what to ask for."},
+{id:"JB16",s:null,r:"job",grp:"bg",cat:"Jobs",t:"DEV.BG: ML, AI and data",p:"",u:"https://dev.bg/company/jobs/ml-ai-data/",ty:"Job board",c:"Free",sum:"The Bulgarian IT job market, with an ML/AI category.",note:"Remote filter. Salary shown on some listings."},
+{id:"JB17",s:null,r:"job",grp:"bg",cat:"Jobs",t:"jobs.bg",p:"",u:"https://www.jobs.bg",ty:"Job board",c:"Free",sum:"The general Bulgarian job board, with an IT section.",note:"Blocked automated checks in December 2026; long established."},
+{id:"JB18",s:null,r:"job",grp:"co",cat:"Jobs",t:"Anthropic careers",p:"",u:"https://www.anthropic.com/careers",ty:"Job board",c:"Free",sum:"Anthropic's roles, including forward deployed and applied AI engineering.",note:"Also on Greenhouse."},
+{id:"JB19",s:null,r:"job",grp:"co",cat:"Jobs",t:"OpenAI careers",p:"",u:"https://openai.com/careers/",ty:"Job board",c:"Free",sum:"OpenAI's roles."},
+{id:"JB20",s:null,r:"job",grp:"co",cat:"Jobs",t:"Mistral AI careers",p:"",u:"https://mistral.ai/careers/",ty:"Job board",c:"Free",sum:"Mistral's roles; Paris-based, in the EU."},
+{id:"JB21",s:null,r:"job",grp:"co",cat:"Jobs",t:"Hugging Face careers",p:"",u:"https://apply.workable.com/huggingface/",ty:"Job board",c:"Free",sum:"Hugging Face's roles.",note:"Some roles are remote across EMEA."},
+{id:"JB22",s:null,r:"job",grp:"co",cat:"Jobs",t:"Cohere careers",p:"",u:"https://cohere.com/careers",ty:"Job board",c:"Free",sum:"Cohere's roles."},
+{id:"JB23",s:null,r:"job",grp:"co",cat:"Jobs",t:"ElevenLabs careers",p:"",u:"https://elevenlabs.io/careers",ty:"Job board",c:"Free",sum:"ElevenLabs' roles, including forward deployed engineers."},
+{id:"JB24",s:null,r:"job",grp:"co",cat:"Jobs",t:"LiveKit careers",p:"",u:"https://livekit.com/careers",ty:"Job board",c:"Free",sum:"LiveKit's roles: agents framework engineering and forward deployed engineers.",note:"Remote, with an EMEA entity."},
+{id:"JB25",s:null,r:"job",grp:"co",cat:"Jobs",t:"Palantir careers",p:"",u:"https://www.palantir.com/careers/",ty:"Job board",c:"Free",sum:"Palantir's roles; the company that created the forward deployed engineer role."},
 /* Track D: Leading AI, checked November 2026 */
 {id:"LD1",s:"D",r:"core",cat:"Leading AI",t:"Making AI Work: Leadership, Lab, and Crowd",p:"One Useful Thing · Ethan Mollick",u:"https://www.oneusefulthing.org/p/making-ai-work-leadership-lab-and",ty:"Article",h:0.5,c:"Free",sum:"Argues that individual productivity gains from AI only become company performance when three groups work together: leadership sets vision and incentives, a central Lab builds and benchmarks, and the Crowd of employees finds workflows.",note:"Published May 2025. A compact model for organising AI adoption and change management. Pair it with the Microsoft CoE guide below for the structural side."},
 {id:"LD2",s:"D",r:"core",cat:"Leading AI",t:"AI Transformation Playbook",p:"Landing AI · Andrew Ng",u:"https://landing.ai/resources/ai-transformation-playbook",ty:"Guide",h:1,c:"Free",sum:"Short PDF setting out five steps for a company-wide AI programme: pilot projects, an in-house AI team, broad AI training, an AI strategy, and internal and external communications.",note:"A 2018 classic, written from Ng's time leading Google Brain and Baidu AI. Use it as the skeleton for a first-year plan as Head of AI. The PDF downloads directly, with no form."},
@@ -697,7 +724,7 @@ const R=[
 {id:"F14",s:null,r:"skip",cat:"Not learning material",t:"Luma Dream Machine",p:"Luma Labs",u:"https://lumalabs.ai/dream-machine?ref=FutureTools.io",ty:"Product",sum:"Commercial video and image generation, now sold as 'Luma Agents'.",note:"A product, and it duplicates Kling."}
 ];
 
-const ROLE_LABEL={core:"Core",alt:"Alternative",opt:"Optional",ref:"Reference",skip:"Skip",cert:"Certificate",blog:"Blog",book:"Book"};
+const ROLE_LABEL={core:"Core",alt:"Alternative",opt:"Optional",ref:"Reference",skip:"Skip",cert:"Certificate",blog:"Blog",book:"Book",job:"Job board"};
 /* progress status, separate from an item's role: "" = not started */
 const ST_NEXT={"":"doing",doing:"done",done:""};
 const ST_LABEL={"":"Not started",doing:"In progress",done:"Done"};
@@ -759,7 +786,7 @@ function weeks(h){return Math.max(1,Math.round(h/state.pace))}
 function fmtW(w){return w===1?"1 week":w+" weeks"}
 
 function resHTML(x,opts={}){
-  const r=role(x), umbrella=R.some(c=>c.parent===x.id), track=!(r==="skip"||r==="blog"||umbrella);
+  const r=role(x), umbrella=R.some(c=>c.parent===x.id), track=!(r==="skip"||r==="blog"||r==="job"||umbrella);
   const s=track?st(x.id):"", nx=ST_NEXT[s];
   const cb=track?`<button type="button" class="st st-${s||"todo"}" data-st="${x.id}" title="${ST_LABEL[s]}. Click to mark ${ST_LABEL[nx].toLowerCase()}." aria-label="${esc(x.t)}: ${ST_LABEL[s]}. Mark ${ST_LABEL[nx].toLowerCase()}"></button>`:`<span aria-hidden="true"></span>`;
   const extra=(x.links||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("");
@@ -917,6 +944,12 @@ function booksView(){
    SHELVES.map(([k,h,d,ids])=>{const xs=R.filter(x=>x.r==="book"&&x.shelf===k);const on=ids.map(i=>byId[i]).filter(Boolean);
      return `<section class="cat" id="books-${k}"><h2>${esc(h)} <span>${xs.length+on.length}</span></h2><p class="sub">${esc(d)}</p>${xs.map(x=>resHTML(x,{flat:true,stage:true})).join("")}${on.length?`<p class="sub-head">On the route</p>${on.map(x=>resHTML(x,{flat:true,stage:true})).join("")}`:""}</section>`}).join("");
 }
+/* Jobs tab */
+const JOB_GROUPS=[["ai","AI-specific boards"],["start","Startups"],["remote","Remote and Europe"],["bg","Bulgaria"],["co","Company careers pages"]];
+function jobsView(){
+  return `<p class="lede" style="margin-bottom:18px">Where AI engineering, agents and forward deployed engineer roles are posted, checked in December 2026. Don't check them all daily: set alerts on three or four, read the Hacker News thread once a month, and follow the careers pages of the companies you most want to join.</p>`+
+   JOB_GROUPS.map(([k,h])=>{const xs=R.filter(x=>x.r==="job"&&x.grp===k);return `<section class="cat"><h2>${esc(h)} <span>${xs.length}</span></h2>${xs.map(x=>resHTML(x,{flat:true})).join("")}</section>`}).join("");
+}
 function certsView(){
   const xs=R.filter(x=>x.r==="cert");
   return `<p class="lede">You don't need any of these to learn the material, since the route already includes their best courses individually and most can be audited for free. Pay for one only if a credential matters for your job search. If you do, the IBM Generative AI Engineering certificate lines up best with this route.</p>
@@ -940,7 +973,7 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===state.view)));
   const v=document.getElementById("view");
   const focusId=["lib-q","rs-q"].includes(document.activeElement?.id)?document.activeElement.id:null;
-  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="books"?booksView():certsView();
+  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
 
@@ -965,7 +998,7 @@ document.addEventListener("change",e=>{
   else if(t.id==="pace"){state.pace=+t.value;saveLocal();queueRemote();render()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="lib-q"){q=e.target.value;render()}else if(e.target.id==="rs-q"){rq=e.target.value;render()}});
-const h0=location.hash.replace("#","");if(["route","library","skip","research","blogs","certs","books"].includes(h0))state.view=h0;
+const h0=location.hash.replace("#","");if(["route","library","skip","research","blogs","certs","books","jobs"].includes(h0))state.view=h0;
 render();
 </script>
 
