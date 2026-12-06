@@ -175,6 +175,7 @@ footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padd
     <button role="tab" id="tab-library" data-view="library" aria-selected="false">Library by topic</button>
     <button role="tab" id="tab-skip" data-view="skip" aria-selected="false">Skip list</button>
     <button role="tab" id="tab-research" data-view="research" aria-selected="false">Research</button>
+    <button role="tab" id="tab-concepts" data-view="concepts" aria-selected="false">Concepts</button>
     <button role="tab" id="tab-blogs" data-view="blogs" aria-selected="false">Follow</button>
     <button role="tab" id="tab-certs" data-view="certs" aria-selected="false">Certificates</button>
     <button role="tab" id="tab-books" data-view="books" aria-selected="false">Books</button>
@@ -934,6 +935,140 @@ function researchView(){
   if(!list.length)html+=`<p class="empty">Nothing matches.</p>`;
   return html+`</div>`;
 }
+/* Concepts tab: the core LLM concepts in the order data flows through a model, each mapped to where the route teaches it (R ids) and its paper (Research ids, or [title,url]). */
+const CONCEPTS=[
+ ["Input and representation: text to numbers",[
+  ["Tokenization (BPE, SentencePiece)","Splitting text into sub-word chunks and giving each an ID.",["A18","K83","A5","L5","K56"],["Neural Machine Translation of Rare Words with Subword Units (BPE), 2015","https://arxiv.org/abs/1508.07909"],[["SentencePiece, 2018","https://arxiv.org/abs/1808.06226"]]],
+  ["Token embeddings","Turning each token ID into a vector that carries meaning.",["L5","K83","K16","B11"],["Efficient Estimation of Word Representations in Vector Space (word2vec), 2013","https://arxiv.org/abs/1301.3781"]],
+  ["Positional encodings (sinusoidal, learned, RoPE)","Injecting word order, so 'dog bites man' differs from 'man bites dog'.",["K74","C7","D13"],"T-transformer",["T-rope-rotary-position-embeddings","T-yarn-long-context-extension"]]
+ ]],
+ ["Core transformer mechanics",[
+  ["Self-attention (Q, K, V)","Each token weighs how relevant every other token is to it.",["A19","L7","K83","A18","C7"],"T-transformer"],
+  ["Multi-head attention","Several attention heads in parallel, each tracking a different relationship.",["L7","K83","K14","C7"],"T-transformer"],
+  ["Attention masks: bidirectional, causal, cross-attention","Bidirectional sees everything (encoders like BERT), causal hides future tokens (decoders like GPT), cross-attention lets a decoder read the encoder's output.",["L7","D13","C5","K33"],"T-transformer",["T-bert"]],
+  ["Feed-forward network (FFN / MLP)","Processes what attention gathered; much of the model's factual knowledge lives here.",["A19","K83","C7"],"T-transformer"],
+  ["Residual connections (x + f(x))","Shortcut paths that keep the signal and gradients alive in deep networks.",["A18","B10","C7"],["Deep Residual Learning for Image Recognition (ResNet), 2015","https://arxiv.org/abs/1512.03385"]],
+  ["Normalization (LayerNorm, RMSNorm)","Keeps activations on a stable scale so training doesn't blow up. Modern LLMs use RMSNorm before each block.",["A18","C7","K15"],["Layer Normalization, 2016","https://arxiv.org/abs/1607.06450"],[["Root Mean Square Layer Normalization (RMSNorm), 2019","https://arxiv.org/abs/1910.07467"]]]
+ ]],
+ ["Architecture flavours and modern upgrades",[
+  ["Decoder-only","Next-token prediction: GPT, Llama, Claude.",["A18","C7","K15"],["Language Models are Few-Shot Learners (GPT-3), 2020","https://arxiv.org/abs/2005.14165"],["T-llama-3"]],
+  ["Encoder-only","Understanding and classification: BERT, and today's embedding and reranking models.",["A5","C5","BK2"],"T-bert",["T-sentence-bert"]],
+  ["Encoder-decoder","Sequence to sequence, such as translation or speech-to-text: T5, Whisper.",["C5","A5","BK2"],["Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (T5), 2019","https://arxiv.org/abs/1910.10683"],[["Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), 2022","https://arxiv.org/abs/2212.04356"]]],
+  ["Mixture of Experts (MoE)","Only a few expert FFNs run per token, so a huge model costs like a small one: DeepSeek, Mixtral.",["L5","C8","BK19","K33"],["Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer, 2017","https://arxiv.org/abs/1701.06538"],["T-switch-transformer-sparse-moe","T-mixtral-open-moe","T-deepseek-v3"]],
+  ["Grouped-query attention (GQA) and FlashAttention","GQA shares keys and values across heads to shrink the KV cache; FlashAttention computes attention in fast on-chip memory.",["K75","K56","K33","BK24"],"T-grouped-query-attention-gqa",["T-flashattention","T-multi-head-latent-attention-mla"]],
+  ["State space models (Mamba, hybrids)","Alternatives to attention that scale linearly with sequence length, often mixed with attention layers.",["K15"],"T-mamba-state-space-models",["T-gated-deltanet-hybrid-linear-attention"]]
+ ]],
+ ["The training pipeline",[
+  ["Forward pass","Feeding tokens through the network to get next-token probabilities.",["A19","A18","A6"],null],
+  ["Loss function (cross-entropy)","Scores how wrong the predicted distribution was.",["A18","B7","K11"],null],
+  ["Backpropagation (loss.backward())","Sends the error backward to get a gradient for every weight.",["A19","A18","K89","K11","B7"],null],
+  ["Optimizers (AdamW) and learning-rate schedules","Updates weights with momentum, plus warmup and decay of the step size.",["B8","K12","A6","K56"],["Decoupled Weight Decay Regularization (AdamW), 2017","https://arxiv.org/abs/1711.05101"],["T-muon-optimizer-at-scale"]],
+  ["Pre-training","Learning language and facts from trillions of tokens.",["E17","C7","K56","K39"],"T-scaling-laws-kaplan",["T-chinchilla-compute-optimal-scaling"]],
+  ["Supervised fine-tuning (SFT)","Learning the chat and instruction format from curated question-answer pairs.",["L9","L8","C7","A5"],"T-instruction-tuning-flan",["T-self-instruct"]],
+  ["Preference alignment (RLHF, DPO, GRPO)","Tuning tone, safety and helpfulness from ranked responses.",["L9","K55","D15","C8","L10"],"T-instructgpt-rlhf",["T-dpo","T-grpo","T-constitutional-ai-rlaif"]],
+  ["RL for reasoning","Training models to think step by step before answering: OpenAI o-series, DeepSeek-R1.",["BK17","L10","K55"],"T-deepseek-r1-rl-for-reasoning",["T-reasoning-models-openai-o1","T-rlvr-tulu-3","T-compute-optimal-test-time-scaling"]]
+ ]],
+ ["Efficient fine-tuning and inference",[
+  ["PEFT, LoRA and QLoRA","Freeze the base model and train small adapter matrices, so a fine-tune fits on one GPU.",["D14","K18","C7","P2"],"T-lora",["T-qlora","T-dora"]],
+  ["KV cache","Keeps past keys and values so each new token doesn't reprocess the whole conversation.",["K27","K75","K77","K50"],"T-pagedattention-vllm",["T-prefix-caching-sglang-radixattention","T-kv-cache-quantization-kivi"]],
+  ["Quantization (FP16, INT8, INT4)","Stores weights in fewer bits so large models fit in consumer memory.",["D14","K49","BK23","K18"],"T-llm-int8-bitsandbytes",["T-gptq","T-awq"]],
+  ["Sampling and decoding (temperature, top-k, top-p)","Controls how predictable or creative the next-token choice is.",["K83","K16"],["The Curious Case of Neural Text Degeneration (top-p), 2019","https://arxiv.org/abs/1904.09751"],["T-speculative-decoding"]],
+  ["RAG (retrieval-augmented generation)","Search documents first and put the relevant facts into the prompt.",["L11","A20","F16","K19"],"T-rag-retrieval-augmented-generation",["T-contextual-retrieval","T-rag-survey-naive-advanced-modular"]]
+ ]]
+];
+/* RAG strategies, along the pipeline: query → transform → retrieve → rerank/filter → pack → generate → validate/retry. Sixth field: place in the suggested build order. */
+const RAGC=[
+ ["Query transformation (before retrieval)",[
+  ["Query rewriting","An LLM turns a vague question into a better search query.",["A20","F16"],"T-rewrite-retrieve-read",null,5],
+  ["Multi-query retrieval","Generate several wordings, retrieve for each, merge the results.",["A20","F10","L12"],"T-multi-query-rag-fusion",null,6],
+  ["Query decomposition","Split a complex question into sub-questions and retrieve for each.",["A20","F16"],"T-query-decomposition-self-ask",["T-least-to-most-prompting"]],
+  ["HyDE (hypothetical document embeddings)","Have the LLM write a fake ideal answer, embed it, and search with that.",["A20","F16"],"T-hyde",["T-query2doc"]],
+  ["Step-back prompting","Ask a more general version of the question and retrieve for both.",["A20"],"T-step-back-prompting"],
+  ["Self-query retriever","The LLM extracts structured metadata filters (date, source, type) from the question.",["Q8","F16"],null],
+  ["Query routing","Send each question to the right index, tool, SQL or web search.",["A20","F10"],"T-adaptive-rag"]
+ ]],
+ ["Retrieval (which chunks to fetch)",[
+  ["Dense vector search","Embedding similarity: finds meaning, misses exact IDs and error codes.",["L11","K21","V1","V2"],"T-dpr-dense-passage-retrieval",["T-sentence-bert","T-mteb"]],
+  ["BM25 / sparse keyword search","Term-frequency search: exact names, IDs, enum values, error messages.",["P1","K19","V2"],"T-bm25-hybrid-search"],
+  ["Hybrid search","BM25 plus vectors, weighted (alpha) and merged. The default baseline for technical documents.",["P1","V3","Q6","K19"],"T-bm25-hybrid-search",null,1],
+  ["Ensemble retriever","Run several retrievers (vector, BM25, filtered, recent) and fuse their rankings.",["F16","A20"],null],
+  ["Reciprocal Rank Fusion (RRF)","Merge rankings by position, so scores on different scales don't need comparing.",["P1","A20","F10"],"T-reciprocal-rank-fusion-rrf"],
+  ["Metadata filtering","Filter by client, version, language, date or source before or during search.",["F13","Q6","V1"],null,null,3],
+  ["Time-aware / recency retrieval","Boost newer documents or drop outdated ones.",[],null],
+  ["Parent-child retrieval","Search small chunks, hand the LLM their larger parent section.",["Q5","F16"],null,null,4],
+  ["Sentence-window retrieval","Match one sentence, return it with the sentences around it.",["Q5","F16"],null],
+  ["Hierarchical retrieval","Find the document, then the section, then the chunk.",["F16","F10"],"T-raptor"],
+  ["Multi-vector retrieval","Several vectors per document: title, summary, chunks, likely questions, or one per token.",["F10","F16"],"T-colbert-late-interaction",["T-muvera","T-colpali-visual-document-retrieval"]],
+  ["MMR (maximal marginal relevance)","Pick results that are relevant and different from each other.",["F16"],null],
+  ["Dynamic top-k","Retrieve more for hard or low-confidence questions, fewer for simple ones.",[],"T-adaptive-rag",["T-flare-active-retrieval"]],
+  ["Similarity threshold","Drop chunks below a minimum score so junk never reaches the prompt.",["L11"],null],
+  ["Graph-based retrieval","Follow entities and relationships instead of only text similarity.",["S3","N7","F16"],"T-graphrag",["T-lightrag","T-hipporag"]]
+ ]],
+ ["Reranking and post-retrieval",[
+  ["Cross-encoder reranking","Retrieve about 30, score each query–chunk pair with a stronger model, keep the top 5.",["L12","K21","F16","P1"],"T-cross-encoder-reranking-monobert",["T-reasoning-rerankers-rank1"],2],
+  ["LLM reranking","An LLM picks or orders the most useful chunks. Flexible but costly.",["F16"],"T-rankgpt-llm-listwise-reranking"],
+  ["Contextual compression","Cut each retrieved chunk down to the part relevant to the question.",["F16","N4"],null,null,7],
+  ["Deduplication","Remove the same content arriving from PDF, HTML, old and new copies.",[],null],
+  ["Diversity filtering","Keep chunks that cover different aspects, not five about the same one.",["F16"],null],
+  ["Lost-in-the-middle reordering","Put the strongest chunks at the start and end of the context.",["N4"],"T-lost-in-the-middle"],
+  ["Authority / source boosting","Rank official specs above internal notes, notes above chat threads.",[],null],
+  ["Freshness boosting","Between similar chunks, prefer the newer one.",[],null],
+  ["Answerability filtering","Check whether the chunks can answer at all; if not, retrieve again or abstain.",["A20","F16"],"T-crag-corrective-rag",["T-self-rag"],8]
+ ]],
+ ["Chunking and indexing",[
+  ["Recursive chunking","Split by section, then paragraph, then sentence, then tokens.",["L11","F16","D17"],null],
+  ["Semantic chunking","Split where the topic changes, not at a fixed length.",["F16"],null,["T-proposition-indexing-dense-x-retrieval","T-late-chunking"]],
+  ["Markdown / header-aware chunking","Keep headings with each chunk so it carries its section's meaning.",["F16","Q8"],null],
+  ["Code-aware chunking","Chunk code by class, method, function, migration or config file.",[],null],
+  ["Table-aware chunking","Keep tables as structured text instead of broken lines.",["N6"],"T-colpali-visual-document-retrieval"],
+  ["Summary indexing","Embed document and section summaries alongside the chunks.",["F16","F10"],"T-raptor"],
+  ["Contextual chunk enrichment","Prepend document, section and client context to each chunk before embedding.",["K19","F16"],"T-contextual-retrieval"],
+  ["Entity extraction indexing","Store the key entities of each chunk as metadata for filters and exact matches.",["N7","S3"],"T-graphrag"]
+ ]],
+ ["Generation",[
+  ["Grounded generation","Answer only from the retrieved context; say so when it isn't there.",["L11","Q3"],"T-rag-retrieval-augmented-generation"],
+  ["Citation generation","Tie every important claim to a source chunk.",["Q3"],null],
+  ["Extract-then-answer","Pull the relevant facts out first, then write the answer from them.",[],null],
+  ["Map-reduce answering","Summarize each chunk against the question, then combine the summaries.",["Q8"],null],
+  ["Refine answering","Draft from the first chunks and improve the answer as more are read.",["Q8"],null],
+  ["Self-check / verification","A second pass checks every claim against the context.",["A20","F16"],"T-self-rag",["T-chain-of-verification-cove"]],
+  ["Abstention","Let the model say it doesn't have enough information instead of filling gaps.",["Q5"],null]
+ ]],
+ ["Retries, fallbacks and reliability",[
+  ["LLM retries with backoff","Retry timeouts, rate limits, bad JSON and provider errors with exponential backoff.",[],null],
+  ["Structured output repair","Parse, ask the model to repair invalid JSON, validate with Pydantic, retry.",["L2","L3"],null,null,9],
+  ["Fallback model","A cheap fast model first, a stronger one only when needed.",["K63"],null],
+  ["Fallback retriever","Vector, then hybrid, then BM25, then ask a clarifying question or abstain.",[],"T-crag-corrective-rag"],
+  ["Timeout budgets","Fixed time limits for retrieval, reranking, generation and the whole request.",["F18"],null],
+  ["Caching","Cache embeddings, retrieval and rerank results, LLM responses and parsed documents.",["L25","K19"],"T-prefix-caching-sglang-radixattention"],
+  ["Circuit breaker","Stop calling a failing provider or index for a while and use the fallback.",["S11","N13"],null],
+  ["Rate-limit handling","Queue, throttle or batch embedding, reranking and user traffic.",["S11"],null]
+ ]],
+ ["Evaluation",[
+  ["Golden dataset","Test questions with expected sources and answers.",["K44","K64","L11"],null,null,10],
+  ["Retrieval metrics (Recall@k, Precision@k, MRR, hit rate)","Measure retrieval on its own, before looking at answers.",["Q5","Q9","L11"],null],
+  ["Pipeline comparisons","Vector vs BM25 vs hybrid vs hybrid + reranker on the same test set.",["P1","F16"],null],
+  ["Faithfulness / groundedness checks","Is each claim in the answer supported by the retrieved chunks?",["Q9","Q5","BK20"],"T-ragas",["T-ares"]],
+  ["Regression tests","Rerun the same set after every change to chunking, embeddings, top-k, reranking or prompts.",["K44","S4","L21"],null]
+ ]]
+];
+function conceptsView(){
+  const tb=Object.fromEntries(TECH.map(t=>[t.id,t]));
+  const paper=p=>{if(!p)return"";if(Array.isArray(p))return `<a href="${esc(p[1])}" target="_blank" rel="noopener">${esc(p[0])}</a>`;const t=tb[p];return t?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.name)}</a> <span class="sub mono">${t.year}</span>`:""};
+  const learn=id=>{const x=byId[id];if(!x)return"";const s=st(id);
+    return `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="sub mono">${x.s==null?"":esc(typeof x.s==="string"?x.s:"S"+x.s)}</span>${s?` <span class="chip ${s}">${ST_LABEL[s]}</span>`:""}</li>`};
+  const table=([g,rows])=>`<section class="cat"><h2>${esc(g)} <span>${rows.length}</span></h2><div class="tbl"><table>
+   <thead><tr><th style="width:24%">Concept</th><th style="width:28%">What it is</th><th style="width:28%">Learn it in</th><th>Paper</th></tr></thead><tbody>`+
+   rows.map(([c,w,ids,p,more,pri])=>`<tr><td><b>${esc(c)}</b>${pri?`<br><span class="chip core">Build #${pri}</span>`:""}</td><td>${esc(w)}</td><td>${ids.length?`<ul style="margin:0;padding-left:18px">${ids.map(learn).join("")}</ul>`:`<span class="sub">Not on the route yet</span>`}</td><td>${p?paper(p):`<span class="sub">No single paper</span>`}${(more||[]).map(m=>`<br>${paper(m)}`).join("")}</td></tr>`).join("")+
+   `</tbody></table></div></section>`;
+  const n=g=>g.reduce((a,x)=>a+x[1].length,0);
+  return `<div class="stack"><p class="lede">The core ideas behind LLMs and RAG, each mapped to where the route teaches it (S = stage) and the paper that introduced it. Use it as a self-check: if you can't explain a row, open its first link.</p>
+  <p class="sub"><a href="#c-llm">How LLMs work</a> (${n(CONCEPTS)}) · <a href="#c-rag">RAG strategies</a> (${n(RAGC)})</p>
+  <h2 id="c-llm" style="margin-top:8px">How LLMs work</h2><p class="sub">In the order data flows through a model, then through training and serving.</p>`+
+  CONCEPTS.map(table).join("")+
+  `<h2 id="c-rag" style="margin-top:18px">RAG strategies</h2><p class="lede">Along the pipeline: query → transformation → retrieval → reranking and filtering → context packing → generation → validation and retry. <b>Build #1–10</b> is a sensible order to implement them. The biggest jump usually comes from good chunking, metadata, hybrid search, reranking, an answerability check and an eval set; for code and business documents, don't use vector search alone.</p>`+
+  RAGC.map(table).join("")+`</div>`;
+}
 /* Books tab: the shelf. Books already on the route are listed by id so they are not duplicated. */
 const SHELVES=[
  ["ai","AI and LLM engineering","Building with foundation models, production ML and MLOps.",["S1","K16","S6","C7","K64","K55","K50"]],
@@ -978,7 +1113,7 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===state.view)));
   const v=document.getElementById("view");
   const focusId=["lib-q","rs-q"].includes(document.activeElement?.id)?document.activeElement.id:null;
-  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
+  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
 
@@ -1003,7 +1138,7 @@ document.addEventListener("change",e=>{
   else if(t.id==="pace"){state.pace=+t.value;saveLocal();queueRemote();render()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="lib-q"){q=e.target.value;render()}else if(e.target.id==="rs-q"){rq=e.target.value;render()}});
-const h0=location.hash.replace("#","");if(["route","library","skip","research","blogs","certs","books","jobs"].includes(h0))state.view=h0;
+const h0=location.hash.replace("#","");if(["route","library","skip","research","concepts","blogs","certs","books","jobs"].includes(h0))state.view=h0;
 render();
 </script>
 

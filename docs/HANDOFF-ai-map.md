@@ -11,7 +11,7 @@ Bulgarian, keep it short. Code, commits and the map itself are in English.
 | What | Where |
 |---|---|
 | Source of truth | `docs/ai-map.html` in this repo (one self-contained page, about 1,000 lines) |
-| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 35 |
+| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 36 |
 | Lesson folders | `stanimirdim92/llms`, `learning/`, generated from this file by `learning/sync_ai_map.py` |
 | Progress | the artifact's database, doc `data/users/me/progress` (see below) |
 
@@ -53,7 +53,10 @@ Each has `n, title, goal, project, check, deep, side`.
 | `shelf` | books only: `ai, ml, theory, gen, big, lead` (`SHELVES`) |
 | `grp` | jobs only: `ai, start, remote, bg, co` (`JOB_GROUPS`) |
 
-Tabs: Route, Library by topic, Skip list, Research, Follow, Certificates, Books, Jobs.
+Tabs: Route, Library by topic, Skip list, Research, Concepts, Follow, Certificates, Books, Jobs.
+
+Concepts tab: two arrays, `CONCEPTS` (how LLMs work) and `RAGC` (RAG strategies). Each row is
+`[concept, what, [R ids], paper, [more papers], buildOrder?]`; a paper is a `TECH` id or `[title, url]`.
 
 ### Next free ids
 
