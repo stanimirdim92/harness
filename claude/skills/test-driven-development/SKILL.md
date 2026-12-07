@@ -120,6 +120,17 @@ Is it a critical user flow that must work end-to-end?
   → E2E test — limit these to critical paths
 ```
 
+When the project has an e2e or smoke suite, write tests in it the same way you
+write unit, feature and integration tests. These tests come in addition to the
+lower-level tests, never in place of them:
+
+- A change that adds or alters a user-visible flow gets a new or updated e2e test
+  for that flow. The "critical paths" limit above does not apply.
+- A change that adds or alters an entrypoint (route, page, command, job) gets a
+  new or updated smoke test for it.
+- Write each one red-green like any other test, and run it with the suite's own
+  command.
+
 When the project or its framework guidance sets the test level, follow it. For example, a Laravel project writes feature tests first and unit tests only for logic that does not use the framework. Do the same for naming, assertion style and test data: the project and framework guidance (e.g. a Laravel project's `testing-best-practices` skill) wins over the generic advice here.
 
 **The Beyonce Rule:** If you liked it, you should have put a test on it. Infrastructure changes, refactoring, and migrations are not responsible for catching your bugs — your tests are. If a change breaks your code and you didn't have a test for it, that's on you.

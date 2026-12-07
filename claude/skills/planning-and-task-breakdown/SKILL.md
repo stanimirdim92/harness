@@ -93,6 +93,9 @@ answer is an open question for the owner, not a gap to leave (ADR 0134).
 - In each behavioral task's verification step, name the interface where a caller
   can observe success or failure, for example a second import through the API
   leaves a single contact.
+- When the repository has an e2e or smoke suite, a task that adds or alters a
+  user-visible flow or an entrypoint names the e2e or smoke test it writes and
+  the suite command (`test-driven-development` §Choosing the Test Level).
 - A separate foundation task must be independently verifiable and consumed by
   at least two downstream tasks. A separate test task needs value before the
   production change, such as characterization evidence.

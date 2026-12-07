@@ -98,6 +98,9 @@ Rendering/browser behavior  → Real-browser check
 ```
 
 Test at the lowest level that captures the behavior. Don't write E2E tests for things unit tests can cover.
+When the repository has an e2e or smoke suite, an added or altered user-visible
+flow also needs an e2e test, and an added or altered entrypoint a smoke test
+(`test-driven-development` §Choosing the Test Level). If one is missing, add it.
 Smoke tests prove that a built or deployed candidate starts and its critical
 entrypoint works; they do not replace focused behavioral tests. Use the
 repository's defined smoke command and a safe target. For a real-browser check,
