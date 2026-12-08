@@ -217,6 +217,33 @@ check per_window   '  test-engineer                sonnet-5-5               2   
 OUT="$(run "$EMPTY")"
 check per_empty    '  main                         ?                        1      1      1        0        0      1' "$OUT"
 
+# An advisor call is a server tool inside one reply: usage.iterations holds the
+# executor's requests (type message) and the advisor's (type advisor_message).
+# The reply's top-level usage sums the message iterations only, so the advisor
+# is reported on its own, and the context is the largest single request.
+A="$TMP/adv.jsonl"
+mkdir -p "$TMP/adv/subagents"
+reply 2026-09-20T09:00:00Z false a0 2 0 10000 10 > "$A"
+{
+  reply 2026-09-20T09:01:00Z true b1 2 0 60000 40
+  jq -nc '{type:"assistant",timestamp:"2026-09-20T09:02:00Z",isSidechain:true,requestId:"b2",
+    message:{id:"b2",model:"claude-sonnet-5-5",role:"assistant",content:[{type:"text",text:"x"}],
+      usage:{input_tokens:4,cache_read_input_tokens:121000,cache_creation_input_tokens:2000,output_tokens:300,
+        iterations:[
+          {type:"message",input_tokens:2,cache_read_input_tokens:60000,cache_creation_input_tokens:1000,output_tokens:100},
+          {type:"advisor_message",model:"claude-fable-5-2",input_tokens:58000,cache_read_input_tokens:0,cache_creation_input_tokens:0,output_tokens:7000},
+          {type:"message",input_tokens:2,cache_read_input_tokens:61000,cache_creation_input_tokens:1000,output_tokens:200}]}}}'
+} > "$TMP/adv/subagents/agent-b.jsonl"
+jq -nc '{agentType:"plan-reviewer",description:"Review LD-9 plan"}' > "$TMP/adv/subagents/agent-b.meta.json"
+OUT="$(run "$A")"
+check adv_tokens_in   'advisor input  : 58000' "$OUT"
+check adv_tokens_out  'advisor output : 7000' "$OUT"
+check adv_row         '  plan-reviewer                fable-5-2                1      58k      7k  Review LD-9 plan' "$OUT"
+check adv_real_max    '  plan-reviewer                sonnet-5-5               2    60k    62k     121k      62k    340  Review LD-9 plan' "$OUT"
+OUT="$(run "$P")"
+check adv_none        'ADVISOR (separate model, not in the totals above)' "$OUT"
+check adv_none_row    '  (no advisor calls)' "$OUT"
+
 # Each content block of one reply is its own record and repeats the reply's
 # usage; the totals count it once.
 D="$TMP/dup.jsonl"

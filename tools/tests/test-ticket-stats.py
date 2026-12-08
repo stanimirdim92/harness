@@ -167,6 +167,22 @@ class Spend(unittest.TestCase):
         self.assertEqual(sp['tokens'], 7 * 2000 + 120000)
         self.assertEqual((sp['unpriced_tokens'], sp['unpriced_models']), (2000, ['claude-haiku-9']))
 
+    def test_advisor_iterations(self):
+        """An advisor call is another model inside one reply. Its tokens sit in
+        usage.iterations, outside the top-level usage, and are priced by its own model."""
+        base = self.projects / ts.slug(self.main)
+        advisor = {'type': 'advisor_message', 'model': 'claude-opus-5-5', 'input_tokens': 50000,
+                   'cache_read_input_tokens': 0, 'cache_creation_input_tokens': 0, 'output_tokens': 2000}
+        unknown = dict(advisor, model='claude-fable-9', input_tokens=3000, output_tokens=0)
+        self.write(base / 'e.jsonl', [prompt(0, 'AB-1 advisor'),
+                                      reply(1, 'v1', iterations=[{'type': 'message'}, advisor, unknown])])
+        sp = ts.spend('AB-1', self.main, self.projects)
+        self.assertEqual(sp['tokens'], 7 * 2000 + 120000 + 2000 + 52000 + 3000)
+        self.assertEqual((sp['unpriced_tokens'], sp['unpriced_models']), (5000, ['claude-fable-9', 'claude-haiku-9']))
+        opus = 6 * (1000 * 4 + 1000 * 20) + 100000 * 0.2 + 20000 * 8 + 50000 * 4 + 2000 * 20
+        sonnet = 1000 * 2 + 1000 * 10
+        self.assertAlmostEqual(sp['cost_usd'], round((opus + sonnet) / 1e6, 2))
+
     def test_row_and_fast(self):
         s = {'ticket': 'AB-1', 'decisions': 0, 'open_items': 0, 'approvals': 1, 'review_rounds': 1,
              'findings': {'fixed': 0, 'refuted': 0, 'other': 0},

@@ -37,8 +37,8 @@ tool result. Four times come from them:
   record and is not counted. Add it with --extra MIN; it is shown apart.
 
 Tokens and cost: every model reply in those sessions and their subagents,
-once per reply (message id), priced from model-prices.json next to this
-script. A model missing from that file is reported as unpriced, never
+once per reply (message id), plus each advisor call inside a reply
+(usage.iterations), priced from model-prices.json next to this script. A model missing from that file is reported as unpriced, never
 guessed.
 
 A ticket's sessions are every session in its Claude worktree
@@ -331,7 +331,11 @@ def spend(ticket, main_checkout, projects_dir, idle_cap_min=IDLE_CAP_MIN, prices
                 if sub_times:
                     agent.append((min(sub_times), max(sub_times)))
                     stamps += sub_times
-        for model, u in usage(replies):
+        # An advisor call is another model inside the reply: its tokens sit in
+        # usage.iterations, outside the top-level usage, priced by its own model.
+        for model, u in [p for m, u in usage(replies)
+                         for p in [(m, u)] + [(it.get('model') or '?', it) for it in u.get('iterations') or []
+                                              if it.get('type') == 'advisor_message']]:
             n = sum(u.get(k) or 0 for k in ('input_tokens', 'output_tokens', 'cache_read_input_tokens',
                                             'cache_creation_input_tokens'))
             if not n:

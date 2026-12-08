@@ -49,6 +49,15 @@ Subagents have no tool search, so every tool the persona's `tools:` grants
 loads in full. On LD-521, reviewers started at about 23k tokens, executors at
 about 81k and verifiers at about 87k.
 
+The ADVISOR section gives one row per transcript and advisor model: calls,
+input and output. The advisor is another model. On each call it reads the
+whole transcript as uncached input. Its tokens sit in the reply's
+`usage.iterations` (type `advisor_message`), outside the top-level usage that
+every other total reads. A reply with an advisor call holds several requests,
+so the PER AGENT context is the largest single request, not the reply's sum.
+On 2026-12-08 the advisor was about 28% of the list-price spend of three
+LD-555 and LD-671 sessions.
+
 **Counting tool batching correctly.** Parallel tool calls are written as
 separate assistant records that share one `requestId`. Counting calls per record
 reports a mean of 1.0 and zero batching no matter what actually happened — group

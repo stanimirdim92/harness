@@ -155,6 +155,7 @@ jq -rs --arg since "$SINCE" --arg until "$UNTIL" '
           "  largest batch  : \($g|map(.n)|max)"
       end;
 
+  def ctx: (.input_tokens // 0) + (.cache_read_input_tokens // 0) + (.cache_creation_input_tokens // 0);
   [ .[] | select(.type=="assistant" and .requestId and .message.content) | select(inwin)
     | {r:.requestId, side:(.isSidechain//false),
        n:(.message.content|if type=="array" then map(select(.type=="tool_use"))|length else 0 end)} ] as $all
@@ -167,7 +168,9 @@ jq -rs --arg since "$SINCE" --arg until "$UNTIL" '
     "  input          : \($u|map(.input_tokens//0)|add // 0)",
     "  output         : \($u|map(.output_tokens//0)|add // 0)",
     "  cache read     : \($u|map(.cache_read_input_tokens//0)|add // 0)",
-    "  cache creation : \($u|map(.cache_creation_input_tokens//0)|add // 0)"
+    "  cache creation : \($u|map(.cache_creation_input_tokens//0)|add // 0)",
+    "  advisor input  : \([$u[] | (.iterations // [])[] | select(.type=="advisor_message") | ctx] | add // 0)",
+    "  advisor output : \([$u[] | (.iterations // [])[] | select(.type=="advisor_message") | .output_tokens // 0] | add // 0)"
 ' "${FILES[@]}"
 
 # Per agent: one row per transcript. Each reply re-reads the whole context, so
@@ -187,12 +190,15 @@ for f in "${FILES[@]}"; do
     def inwin: (($since == "") or (.timestamp >= $since))
            and (($until == "") or (.timestamp <= $until));
     def ctx: (.input_tokens // 0) + (.cache_read_input_tokens // 0) + (.cache_creation_input_tokens // 0);
+    # A reply with an advisor call holds several requests in usage.iterations;
+    # its top-level usage sums them. The context is the largest one.
+    def real: ([(.iterations // [])[] | select(.type == "message") | ctx] | max) // ctx;
     [ .[] | select(.message.usage) | select(inwin) ] | to_entries
     | map(.value + {k: (.value.message.id // .value.requestId // "rec\(.key)")})
     | group_by(.k) | map(max_by(.message.usage.output_tokens // 0)) | sort_by(.timestamp)
     | select(length > 0)
     | {role: $role, desc: $desc, model: (.[0].message.model // "?"), n: length,
-       first: (.[0].message.usage | ctx), max: (map(.message.usage | ctx) | max),
+       first: (.[0].message.usage | real), max: (map(.message.usage | real) | max),
        cr: (map(.message.usage.cache_read_input_tokens // 0) | add),
        cw: (map(.message.usage.cache_creation_input_tokens // 0) | add),
        out: (map(.message.usage.output_tokens // 0) | add)}
@@ -207,6 +213,42 @@ done | jq -rs '
     "  \("role" | lpad(28)) \("model" | lpad(18)) \("replies" | rpad(7)) \("first" | rpad(6)) \("max" | rpad(6)) \("cache rd" | rpad(8)) \("cache wr" | rpad(8)) \("out" | rpad(6))  task",
     ( (map(select(.role == "main")) + (map(select(.role != "main")) | sort_by(-.cr)))[]
       | "  \(.role | .[0:28] | lpad(28)) \(.model | sub("^claude-"; "") | .[0:18] | lpad(18)) \(.n | rpad(7)) \(.first | human | rpad(6)) \(.max | human | rpad(6)) \(.cr | human | rpad(8)) \(.cw | human | rpad(8)) \(.out | human | rpad(6))  \(.desc | .[0:40])" )
+  end'
+
+# The advisor is another model that reads the whole transcript as input on
+# each call. Its tokens sit in usage.iterations (type advisor_message), outside
+# the top-level usage that every total above reads.
+echo
+echo "ADVISOR (separate model, not in the totals above)"
+for f in "${FILES[@]}"; do
+  if [ "$f" = "$FILE" ]; then role=main; desc=""
+  else
+    meta="${f%.jsonl}.meta.json"
+    role=$(jq -r '.agentType // "?"' "$meta" 2>/dev/null || echo "?")
+    desc=$(jq -r '.description // ""' "$meta" 2>/dev/null || true)
+  fi
+  jq -cs --arg since "$SINCE" --arg until "$UNTIL" --arg role "$role" --arg desc "$desc" '
+    def inwin: (($since == "") or (.timestamp >= $since))
+           and (($until == "") or (.timestamp <= $until));
+    def ctx: (.input_tokens // 0) + (.cache_read_input_tokens // 0) + (.cache_creation_input_tokens // 0);
+    [ .[] | select(.message.usage) | select(inwin) ] | to_entries
+    | map(.value + {k: (.value.message.id // .value.requestId // "rec\(.key)")})
+    | group_by(.k) | map(max_by(.message.usage.output_tokens // 0))
+    | [ .[] | (.message.usage.iterations // [])[] | select(.type == "advisor_message") ]
+    | group_by(.model // "?")[]
+    | {role: $role, desc: $desc, model: (.[0].model // "?"), n: length,
+       in: (map(ctx) | add), out: (map(.output_tokens // 0) | add)}
+  ' "$f"
+done | jq -rs '
+  def human: if . >= 1000000 then "\((. / 10000 | round) / 100)M"
+             elif . >= 1000 then "\(. / 1000 | round)k" else tostring end;
+  def rpad($w): tostring | (" " * ($w - length)) + .;
+  def lpad($w): tostring | . + (" " * ($w - length));
+  if length == 0 then "  (no advisor calls)"
+  else
+    "  \("role" | lpad(28)) \("model" | lpad(18)) \("calls" | rpad(7)) \("input" | rpad(8)) \("out" | rpad(7))  task",
+    ( sort_by(-.in)[]
+      | "  \(.role | .[0:28] | lpad(28)) \(.model | sub("^claude-"; "") | .[0:18] | lpad(18)) \(.n | rpad(7)) \(.in | human | rpad(8)) \(.out | human | rpad(7))  \(.desc | .[0:40])" )
   end'
 
 echo
