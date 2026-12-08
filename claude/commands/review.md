@@ -232,6 +232,16 @@ a protected invariant or an explicit repository requirement. Record general
 hardening as optional. Group repeated advisories by location and recommendation
 across rounds and reference the original item. Create a backlog entry only on request.
 
+Read the ticket's open items (`../references/ticket-ledger.md`). Settle each
+`Open` item that names `/test` or `/review` in this round:
+
+- one that review evidence settles: record that evidence in the item;
+- one that needs a browser observation: route it to `/test` as below;
+- one that needs an owner answer: ask in this report, with the item id and
+  its meaning.
+
+Leave none of them for `/release`.
+
 For a missing browser observation, name the page, steps and expected result. Route only that check to `/test` and attach its evidence under `../references/fix-routing.md`. A blocked attempt stays open with the reason and goes to the owner.
 
 When dispatched, `blind-reviewer` also returns two things no other reviewer produces, and both

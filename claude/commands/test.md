@@ -120,6 +120,9 @@ memory.
 Wait for the verifier's report before you end your turn (`AGENTS.md` §Agent
 orchestration).
 
+Include each `Open` ledger item that names `/test`, with its id and text. The
+verifier reports an observation for each, and `/test` records it in the item.
+
 Include relevant invariant and decision pointers. BUILD's results are prior
 evidence, not the verifier's conclusion; the agent independently selects and
 executes checks sufficient to establish the in-scope behavior.
