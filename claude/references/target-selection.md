@@ -36,6 +36,8 @@ On a fresh invocation, including after `/clear`, load only the required predeces
 python3 ~/.claude/skills/code-review-and-quality/scripts/gate-handoff.py read <TICKET> <stage>
 ```
 
+Each save keeps the stage's earlier reports. When a report says it carried evidence forward, add `--all` to read every report of that stage, oldest first.
+
 `/test` loads BUILD. `/review` loads BUILD and the applicable VERIFY. `/release` loads REVIEW. Repair and evidence-only routes also load the originating finding or failed check. Keep raw conversation and reviewer deliberation out of these handoffs. The stored REVIEW report includes both the reviewed revision and its subsequent stage-owned records commit.
 
 The saved report is evidence from the previous stage. Reconcile its identity, outcome, outstanding checks and stage-owned changes with Git and cited artifacts, including dirty-tree hashes, before accepting it. A clean HEAD match alone is insufficient. A later FAIL or BLOCKED supersedes an earlier pass for that stage. For legacy or unavailable records, accept the complete report from this conversation or supplied by the owner under the same checks. If saving fails, give the owner the full report and say it must be carried across the session switch. Missing, conflicting or unexplained evidence blocks the gate.

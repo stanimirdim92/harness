@@ -27,4 +27,13 @@ grep -q 'HEAD changed' "$scratch/warning"
 echo 'VERIFY BLOCKED' | handoff save LD-598 test
 if handoff save LD-598 test </dev/null; then exit 1; fi
 test "$(handoff read LD-598 test)" = 'VERIFY BLOCKED'
+# Every earlier report stays readable, oldest first.
+handoff read LD-598 test --all > "$scratch/all"
+grep -c '^=== test report' "$scratch/all" | grep -qx 2
+head -2 "$scratch/all" | tail -1 | grep -qx 'Complete test report'
+tail -1 "$scratch/all" | grep -qx 'VERIFY BLOCKED'
+echo 'VERIFY PASS' | handoff save LD-598 test
+test "$(handoff read LD-598 test)" = 'VERIFY PASS'
+test "$(handoff read LD-598 test --all | grep -c '^=== test report')" = 3
+if handoff read LD-666 test --all; then exit 1; fi
 echo 'Gate handoff checks passed.'
