@@ -153,6 +153,8 @@ only reads state, or works the page's visible controls as a user would.
 Every state gets all of its evidence, and every screenshot is saved. Gather
 that evidence with few turns:
 
+- Send each state as one reply: the navigation, the `evaluate_script` and
+  the screenshot together. Calls in one reply run in the order you send them.
 - Script each state into one `evaluate_script` call. It does the user's
   steps on visible controls, waits for the result, and returns what it reads.
   Use the DevTools input tools instead where behavior needs real input: focus,
