@@ -180,6 +180,7 @@ that explanation here, just the index.
 | [0170](0170-chain-runs-build-test-review.md) | `/chain` runs build, test, review and release after plan approval | Accepted |
 | [0171](0171-owner-gate-override-and-chain-auto-approval.md) | The owner can skip a gate; `/chain` auto-approves a spec or plan with no open questions | Accepted; amended 2026-12-04 (auto-approval in every `/spec` and `/plan` run) |
 | [0172](0172-cross-model-reviewer-and-cheaper-codex-models.md) | A cross-model reviewer in `/review`, and cheaper Codex models | Accepted |
+| [0173](0173-review-catches-stale-spec-pointers.md) | Reviews catch spec `path:line` pointers a change moves | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

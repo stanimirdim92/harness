@@ -75,6 +75,9 @@ jobs:
       # removed scripts (adr/0098).
       - name: Stale instructions
         run: python3 tools/tests/test-stale-instructions.py
+      # Spec path:line pointers into lines the change moved (adr/0173).
+      - name: Stale pointers
+        run: python3 tools/tests/test-stale-pointers.py
 
       - name: Hooks — handoff report gate
         run: bash tools/tests/test-handoff-hook.sh

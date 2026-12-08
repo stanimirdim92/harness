@@ -26,7 +26,7 @@ flowchart TD
   T --> D[code-reviewer, plus each triggered reviewer, all at once]
   D --> I[Independent check of each BLOCKER and qualifying REQUIRED]
   I --> G[Gap sweep at Deep on round 1]
-  G --> S[stale-instructions.py and check-ledger.py]
+  G --> S[stale-instructions.py, stale-pointers.py and check-ledger.py]
   S --> R[Report, SARIF append, docs-only commit]
   R -->|open BLOCKER or REQUIRED| B["/build TICKET"]
   R -->|browser observation missing| Q[Targeted /test]
@@ -84,6 +84,7 @@ python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py round <
 python3 ~/.claude/skills/code-review-and-quality/scripts/weakened-tests.py --base <base>
 python3 ~/.claude/skills/code-review-and-quality/scripts/always-person.py --base <base>
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-instructions.py --base <base>
+python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <base> <TICKET>
 python3 ~/.claude/skills/spec-driven-development/scripts/check-ledger.py <TICKET>
 python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py add <TICKET> <round-file> --commit <sha>
 ```
@@ -94,6 +95,7 @@ python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py add <TI
 | Weakened tests | Exit 1 gives a list to `code-reviewer`. Each entry ends as a finding or a stated reason |
 | Always a person | Exit 1 runs every specialist and requires `/test` |
 | Stale instructions | Each hit is a REQUIRED `STALE-#` finding |
+| Stale pointers | Each spec `path:line` pointer the change moved is a REQUIRED `PTR-#` finding |
 | Ledger | Each FAIL is a REQUIRED `LEDGER-#` finding. Each warning is ADVISORY |
 
 For each of these, exit 2 means the check did not run. The report records
@@ -166,6 +168,7 @@ python3 tools/tests/test-review-sarif.py
 python3 tools/tests/test-weakened-tests.py
 python3 tools/tests/test-always-person.py
 python3 tools/tests/test-stale-instructions.py
+python3 tools/tests/test-stale-pointers.py
 python3 tools/tests/test-review-noise.py
 python3 tools/tests/test-check-ledger.py
 ```

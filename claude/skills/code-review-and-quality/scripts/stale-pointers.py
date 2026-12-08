@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Which `path:line` pointers in a ticket's spec does this change move? (ADR 0173)
+
+A spec cites code as `TickerPostRow.tsx:217-236` or a full repository path
+with a line or a line range, in backticks. The build moves those lines and
+nobody updates the spec; review caught it only by reading. This finds the
+mechanical cases, project-agnostic:
+
+- a pointer into a file the change modifies, whose line (both ends of a
+  range) reads differently at HEAD than at the pointer's revision;
+- a pointer into a file the change deletes or renames.
+
+A pointer's revision is the base, unless the candidate wrote it: then it is
+the last commit in base..HEAD that changed how often the spec has that
+backticked pointer (`git log -S`). So a pointer the build already corrected
+is clean until its file changes again.
+
+A bare file name or a partial path resolves to the one tracked path (at the
+base or at HEAD) that ends with it; an ambiguous or unknown name is skipped.
+A spec line that names a commit (a 7-40 character hex sha in backticks) dates
+its pointers to that commit, so it is skipped.
+
+Usage:
+    stale-pointers.py --base origin/main LD-123
+    stale-pointers.py --base origin/main LD-123 --json
+Run from the project root. It reads the spec at HEAD, from
+docs/tickets/LD-123/LD-123-SPEC.md or the legacy docs/specs/LD-123-SPEC.md.
+
+Exit: 0 nothing stale · 1 at least one stale pointer · 2 usage or git error,
+or no spec.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'references'))
+from ticket_paths import ticket_file
+
+CODE_SPAN = re.compile(r'`([^`\n]+)`')
+POINTER = re.compile(r'([\w./-]*[\w-]\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?')
+SHA = re.compile(r'`(?=[0-9]*[a-f])[0-9a-f]{7,40}`')
+
+
+class GitError(Exception):
+    pass
+
+
+def git(*args, ok=False):
+    out = subprocess.run(['git', *args], capture_output=True, text=True)
+    if out.returncode and not ok:
+        raise GitError(' '.join(args))
+    return out.returncode, out.stdout
+
+
+def show(rev, path):
+    """The file's lines at rev, or None when rev does not have it."""
+    rc, text = git('show', f'{rev}:{path}', ok=True)
+    return None if rc else text.splitlines()
+
+
+def pointers(spec):
+    """[(spec line, pointer text, path, first line, last line)] outside dated lines."""
+    found = []
+    for n, line in enumerate(spec.splitlines(), 1):
+        if SHA.search(line):
+            continue
+        for span in CODE_SPAN.findall(line):
+            m = POINTER.fullmatch(span.strip())
+            if m:
+                first = int(m.group(2))
+                found.append((n, m.group(0), m.group(1), first, int(m.group(3) or first)))
+    return found
+
+
+def resolve(name, tracked):
+    """The one tracked path that is name or ends with /name, else None."""
+    if name in tracked:
+        return name
+    hits = [p for p in tracked if p.endswith('/' + name)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def revision(base, spec_path, text):
+    """The commit in base..HEAD that last wrote `text` into the spec, else base."""
+    _, sha = git('log', '-1', '--format=%h', f'-S`{text}`', f'{base}..HEAD', '--', spec_path)
+    return sha.strip() or base
+
+
+def scan(base, spec_path):
+    _, spec = git('show', f'HEAD:{spec_path}')
+    tracked = set(git('ls-tree', '-r', '--name-only', base)[1].splitlines()) | \
+        set(git('ls-tree', '-r', '--name-only', 'HEAD')[1].splitlines())
+    changed = set(git('diff', '--name-only', '--no-renames', base, 'HEAD')[1].splitlines())
+    hits = []
+    for n, text, name, first, last in pointers(spec):
+        path = resolve(name, tracked)
+        if path is None or path not in changed:
+            continue
+        rev = revision(base, spec_path, text)
+        before = show(rev, path)
+        if before is None:
+            continue                      # the pointer cannot be about a file its revision lacks
+        after = show('HEAD', path)
+        at = lambda lines, k: lines[k - 1] if lines is not None and 0 < k <= len(lines) else None
+        if after is None:
+            reason = f'file deleted since {rev}'
+        elif any(at(before, k) != at(after, k) for k in {first, last}):
+            reason = f'line moved or changed since {rev}'
+        else:
+            continue
+        lines = str(first) if first == last else f'{first}-{last}'
+        hits.append({'spec': spec_path, 'line': n, 'pointer': text, 'path': path, 'lines': lines,
+                     'since': rev, 'reason': reason})
+    return hits
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--base', required=True)
+    parser.add_argument('--json', action='store_true')
+    parser.add_argument('ticket')
+    args = parser.parse_args(argv)
+    try:
+        spec_path = ticket_file(args.ticket, '-SPEC.md', 'specs').as_posix()
+        hits = scan(args.base, spec_path)
+    except (GitError, ValueError) as e:
+        print(f'stale-pointers: cannot check {args.ticket} against {args.base}: {e}', file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(hits, indent=2))
+    elif not hits:
+        print('Stale pointers: none found.')
+    else:
+        print(f'Stale pointers: {len(hits)} spec pointer(s) the change moved:')
+        for h in hits:
+            print(f"  {h['spec']}:{h['line']}  {h['path']}:{h['lines']}  — {h['reason']}")
+    return 1 if hits else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -315,6 +315,19 @@ Report each hit as a REQUIRED finding with the id `STALE-#` and its
 `file:line`. Exit 2 means the check did not run: record **Stale
 instructions: Not verified**.
 
+### Stale pointers
+
+Check that the spec's `path:line` pointers still cite the lines they named
+(ADR 0173):
+
+```bash
+python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
+```
+
+Report each hit as a REQUIRED finding with the id `PTR-#` and its spec
+line. Exit 2 means the check did not run: record **Stale pointers: Not
+verified**.
+
 ### Ledger
 
 Check that the ticket's records still agree
@@ -353,6 +366,8 @@ Report, starting with one count line before anything else (ADR 0099):
   `RULE-#` findings;
 - the stale-instructions result: **Stale instructions: none found**, the
   `STALE-#` findings, or **Not verified**;
+- the stale-pointers result: **Stale pointers: none found**, the `PTR-#`
+  findings, or **Not verified**;
 - the weakened-test result, and how each listed change was resolved;
 - the ledger result: **Ledger: clean**, the `LEDGER-#` findings, or
   **Ledger: Not verified**;

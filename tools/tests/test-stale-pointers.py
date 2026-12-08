@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Fixture tests for skills/code-review-and-quality/scripts/stale-pointers.py
+(ADR 0173): spec `path:line` pointers into lines the change moves, unchanged
+lines, dated spec lines, files outside the diff, deleted files, and pointers
+the candidate already corrected."""
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+SCRIPT = (Path(__file__).resolve().parents[2] / 'claude' / 'skills' / 'code-review-and-quality'
+          / 'scripts' / 'stale-pointers.py')
+spec = importlib.util.spec_from_file_location('sp', SCRIPT)
+sp = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sp)
+
+ROW = ''.join(f'row line {n}\n' for n in range(1, 11))
+SPEC_PATH = 'docs/tickets/AB-1/AB-1-SPEC.md'
+SPEC = """# Spec AB-1
+The parser sits at `Row.tsx:3-4`.
+The full path is `src/ui/Row.tsx:7`.
+The helper lives at `src/lib/helper.py:2`.
+The old view is `src/ui/Old.tsx:1`.
+Figma node `23013:2745` and `lang/{en,de}/ticker.php:140` are not pointers.
+"""
+
+
+class StalePointers(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.cwd = os.getcwd()
+        os.chdir(self.repo)
+        self.git('init', '-q', '-b', 'main')
+        self.write('src/ui/Row.tsx', ROW)
+        self.write('src/ui/Old.tsx', 'old\n')
+        self.write('src/lib/helper.py', 'a\nb\nc\n')
+        self.write(SPEC_PATH, SPEC)
+        self.commit('base')
+        self.git('checkout', '-q', '-b', 'ticket')
+
+    def tearDown(self):
+        os.chdir(self.cwd)
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        subprocess.run(['git', '-c', 'user.email=t@t', '-c', 'user.name=t', *args], check=True, capture_output=True)
+
+    def write(self, path, text):
+        p = self.repo / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+
+    def commit(self, msg='change'):
+        self.git('add', '-A'); self.git('commit', '-qm', msg)
+
+    def run_script(self):
+        with redirect_stdout(io.StringIO()) as out:
+            rc = sp.main(['--base', 'main', '--json', 'AB-1'])
+        return rc, json.loads(out.getvalue())
+
+    def found(self, hits):
+        return sorted((h['line'], h['path'], h['lines']) for h in hits)
+
+    def test_moved_line_is_a_hit(self):
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.found(hits), [(2, 'src/ui/Row.tsx', '3-4'), (3, 'src/ui/Row.tsx', '7')])
+        self.assertEqual(hits[0]['reason'], 'line moved or changed since main')
+
+    def test_change_below_the_pointed_lines_is_clean(self):
+        self.write('src/ui/Row.tsx', ROW + 'row line 11\n'); self.commit()
+        self.assertEqual(self.run_script(), (0, []))
+
+    def test_dated_spec_line_is_skipped(self):
+        self.write(SPEC_PATH, SPEC.replace('at `Row.tsx:3-4`.', 'at `Row.tsx:3-4` (read at `abc1234`).'))
+        self.commit('date the pointer')
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(self.found(hits), [(3, 'src/ui/Row.tsx', '7')])
+
+    def test_file_outside_the_diff_is_skipped(self):
+        self.write('src/other.py', 'x\n'); self.commit()
+        self.assertEqual(self.run_script(), (0, []))
+
+    def test_deleted_file_is_a_hit(self):
+        self.git('rm', '-q', 'src/ui/Old.tsx'); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.found(hits), [(5, 'src/ui/Old.tsx', '1')])
+        self.assertEqual(hits[0]['reason'], 'file deleted since main')
+
+    def test_renamed_file_is_a_hit_on_its_old_path(self):
+        self.git('mv', 'src/lib/helper.py', 'src/lib/helpers.py'); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(self.found(hits), [(4, 'src/lib/helper.py', '2')])
+        self.assertEqual(hits[0]['reason'], 'file deleted since main')
+
+    def test_spec_written_on_the_ticket_branch_dates_its_pointers(self):
+        self.git('checkout', '-q', 'main')
+        self.git('rm', '-q', SPEC_PATH); self.commit('base without the spec')
+        self.git('checkout', '-q', '-B', 'ticket')
+        self.write(SPEC_PATH, SPEC); self.commit('spec')
+        self.write('src/ui/Row.tsx', ROW + 'row line 11\n'); self.commit('append')
+        self.assertEqual(self.run_script(), (0, []))
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit('move the lines')
+        rc, hits = self.run_script()
+        self.assertEqual(self.found(hits), [(2, 'src/ui/Row.tsx', '3-4'), (3, 'src/ui/Row.tsx', '7')])
+
+    def test_ambiguous_bare_name_is_skipped(self):
+        self.write('src/legacy/Row.tsx', ROW)
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(self.found(hits), [(3, 'src/ui/Row.tsx', '7')])
+
+    def test_pointer_the_candidate_corrected_is_clean_until_its_file_changes_again(self):
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit('move the lines')
+        self.write(SPEC_PATH, SPEC.replace('`Row.tsx:3-4`', '`Row.tsx:4-5`').replace('Row.tsx:7`', 'Row.tsx:8`'))
+        self.commit('update the spec pointers')
+        self.assertEqual(self.run_script(), (0, []))
+        self.write('src/ui/Row.tsx', 'import y\nimport x\n' + ROW); self.commit('move them again')
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.found(hits), [(2, 'src/ui/Row.tsx', '4-5'), (3, 'src/ui/Row.tsx', '8')])
+        self.assertNotEqual(hits[0]['since'], 'main')
+
+    def test_missing_spec_cannot_run(self):
+        self.git('rm', '-q', SPEC_PATH); self.commit()
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(sp.main(['--base', 'main', 'AB-1']), 2)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=1)
