@@ -49,6 +49,16 @@ check scratch_dirs_after_fail 0 "$(scratch_dirs)"
 run --base main --setup "touch config" -- "test -f config"
 check setup_rc 0 "$RC"; has setup_msg "Setup: ok" "$OUT"
 
+# .worktreeinclude: the ignored files it lists reach the scratch checkout;
+# an untracked file that is not ignored, and an ignored file it omits, do not
+printf '.env\nlocal/\n*.cache\n' > "$R/.gitignore"; printf '.env\nlocal/\nstray\n' > "$R/.worktreeinclude"
+g add -A; g commit -qm "include manifest"
+printf 'SECRET=1\n' > "$R/.env"; mkdir -p "$R/local"; printf 'x\n' > "$R/local/conf"; printf 'y\n' > "$R/stray"; printf 'z\n' > "$R/a.cache"
+run --base main -- "test -f .env" "test -f local/conf" "test ! -e stray" "test ! -e a.cache"
+check include_rc 0 "$RC"; has include_msg "Ignored files: 2 copied" "$OUT"
+check include_candidate_untouched "" "$(git -C "$R" status --porcelain --untracked-files=no)"
+rm -rf "$R/.env" "$R/local" "$R/stray" "$R/a.cache"
+
 # two synchronized checks of one candidate: A starts and waits until B has
 # finished and cleaned up, then reads the checkout it was given. B must not have
 # deleted it.

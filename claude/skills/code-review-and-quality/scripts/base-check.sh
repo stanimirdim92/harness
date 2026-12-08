@@ -8,8 +8,8 @@
 #   2. when the base has not moved past the candidate's merge base, report
 #      "base current" and stop;
 #   3. otherwise merge the base into a scratch worktree of the candidate (the
-#      candidate itself is never touched), run the setup command, then each
-#      check command, and report;
+#      candidate itself is never touched), copy the .worktreeinclude files,
+#      run the setup command, then each check command, and report;
 #   4. remove the scratch worktree.
 #
 # Usage:
@@ -75,6 +75,23 @@ if ! git -C "$scratch" -c user.email=base-check@local -c user.name=base-check \
 fi
 echo "Merge: clean."
 [ "$MERGE_ONLY" = 1 ] && exit 0
+
+# A fresh worktree lacks the ignored files the project needs to run (.env,
+# installed dependencies). Copy the ones .worktreeinclude lists from the
+# candidate's checkout, as Claude Code does for its worktrees: only files Git
+# really ignores, symlinks as symlinks, never over a file the scratch has.
+if [ -f "$scratch/.worktreeinclude" ]; then
+  list="$scratch.include"
+  git -C "$top" ls-files -z --others --ignored --exclude-from="$scratch/.worktreeinclude" -- . \
+      ':(exclude).claude/worktrees' ':(exclude).codex/worktrees' \
+    | git -C "$top" check-ignore -z --stdin >"$list"
+  if [ -s "$list" ] && ! tar -C "$top" --null -T "$list" -cf - | tar -C "$scratch" -xkf - 2>"$scratch.include.log"; then
+    echo "Ignored files: copy FAILED; log: $scratch.include.log"
+    exit 1
+  fi
+  echo "Ignored files: $(tr -cd '\0' <"$list" | wc -c | tr -d ' ') copied from .worktreeinclude."
+  rm -f "$list"
+fi
 
 status=0
 if [ -n "$SETUP" ]; then
