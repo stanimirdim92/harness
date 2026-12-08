@@ -48,6 +48,9 @@ PERSONA_REFERENCES = {
     'plan': 'plan-review-gate.md',
     'review': 'reviewer-triggers.md',
 }
+# Reviewers that are scripts running another vendor's model, not agent files.
+# A command that names the script shows the reviewer with its personas.
+EXTERNAL_REVIEWERS = {'cross-model-review.sh': ('cross-model (Codex)', 'Read-only, an OpenAI model through the Codex CLI')}
 # Where a stage sends the ticket back: (from, to, label, file, text). The text
 # must still appear in that file (whitespace-normalized), or the page fails to
 # build, so a route that is removed cannot stay on the map.
@@ -203,6 +206,7 @@ def commands(persona_names):
         if reference:
             text += '\n' + read(CLAUDE / 'references' / reference)
         named = sorted({n for n in persona_names if f'`{n}`' in text})
+        named += [label for script, (label, _) in EXTERNAL_REVIEWERS.items() if script in text]
         out[path.stem] = {'description': no_dash(data.get('description', '')), 'model': data.get('model', ''),
                           'personas': named, 'path': rel(path)}
     path = CLAUDE / 'skills' / INTAKE_SKILL / 'SKILL.md'
@@ -358,7 +362,8 @@ def first_sentence(text, limit=180):
 
 
 def persona_label(name, writers):
-    access = 'Can change files' if name in writers else 'Read-only'
+    external = {label: title for label, title in EXTERNAL_REVIEWERS.values()}
+    access = 'Can change files' if name in writers else external.get(name, 'Read-only')
     return f'<span class="persona{" write" if name in writers else ""}" title="{access}">{e(name)}</span>'
 
 
