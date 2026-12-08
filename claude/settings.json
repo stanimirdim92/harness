@@ -310,7 +310,7 @@
     }
   },
   "autoCompactWindow": 500000,
-  "advisorModel": "claude-fable-5-2",
+  "advisorModel": "opus",
   "awaySummaryEnabled": true,
   "autoMemoryEnabled": true,
   "skipWorkflowUsageWarning": true,
