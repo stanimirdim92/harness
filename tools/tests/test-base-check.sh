@@ -57,6 +57,11 @@ printf 'SECRET=1\n' > "$R/.env"; mkdir -p "$R/local"; printf 'x\n' > "$R/local/c
 run --base main -- "test -f .env" "test -f local/conf" "test ! -e stray" "test ! -e a.cache"
 check include_rc 0 "$RC"; has include_msg "Ignored files: 2 copied" "$OUT"
 check include_candidate_untouched "" "$(git -C "$R" status --porcelain --untracked-files=no)"
+# an ignored path the merged tree tracks is kept, not overwritten, and the copy goes on
+g checkout -q main; mkdir -p "$R/local"; printf 'tracked\n' > "$R/local/conf"; g add -f local/conf; g commit -qm "track local conf"; g checkout -q ticket
+mkdir -p "$R/local"; printf 'x\n' > "$R/local/conf"
+run --base main -- "grep -qx tracked local/conf" "test -f .env"
+check include_keep_rc 0 "$RC"
 rm -rf "$R/.env" "$R/local" "$R/stray" "$R/a.cache"
 
 # two synchronized checks of one candidate: A starts and waits until B has

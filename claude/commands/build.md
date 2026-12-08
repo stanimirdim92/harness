@@ -410,7 +410,8 @@ The plan checks in §1 still apply; task resume does not.
 5. Report one line per finding: fixed (commit), disputed (evidence), or
    blocked (why). With no blocked finding, report BUILD COMPLETE; the next
    stage follows `../references/fix-routing.md` for the actual fix diff. Otherwise report BUILD BLOCKED, with the stage each
-   blocker routes to. The plan and todo do not change.
+   blocker routes to. The plan and todo change only for an owner-selected
+   supersede (step 4).
 
 ## Verify fixes
 

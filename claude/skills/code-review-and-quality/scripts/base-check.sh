@@ -85,7 +85,8 @@ if [ -f "$scratch/.worktreeinclude" ]; then
   git -C "$top" ls-files -z --others --ignored --exclude-from="$scratch/.worktreeinclude" -- . \
       ':(exclude).claude/worktrees' ':(exclude).codex/worktrees' \
     | git -C "$top" check-ignore -z --stdin >"$list"
-  if [ -s "$list" ] && ! tar -C "$top" --null -T "$list" -cf - | tar -C "$scratch" -xkf - 2>"$scratch.include.log"; then
+  keep=-k; tar --version 2>/dev/null | grep -q GNU && keep=--skip-old-files   # GNU -k fails on an existing file
+  if [ -s "$list" ] && ! tar -C "$top" --null -T "$list" -cf - | tar -C "$scratch" "$keep" -xf - 2>"$scratch.include.log"; then
     echo "Ignored files: copy FAILED; log: $scratch.include.log"
     exit 1
   fi
