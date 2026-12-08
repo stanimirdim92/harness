@@ -245,10 +245,8 @@ completion report must state.
 
 ### Model and retry policy
 
-Use the executor's configured default model for routine work. Override upward
-only for high-risk work where a wrong decision is expensive to undo — e.g.
-irreversible migrations, concurrency/consistency invariants, security-sensitive
-boundaries, or novel external contracts.
+Executors run on their pinned model. Dispatch them without a `model`
+parameter; `require-pinned-model.sh` refuses one (ADR 0173).
 
 Never blind-retry. A retry needs new evidence, a code/config/environment change,
 or a materially different hypothesis.

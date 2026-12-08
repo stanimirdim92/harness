@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Agent|Task). Since v2.1.251 a per-call `model` beats the
-# persona's frontmatter pin. Allow a per-call model only when it is a strictly
-# higher tier than the pin (haiku < sonnet < opus < fable). Calls without a
-# model, and agents with no file in ../agents, pass. Fails closed without jq
-# (docs/adr/0087). See docs/adr/0125.
+# persona's frontmatter pin. A persona pinned to Sonnet (executors, verifiers,
+# repo-recon) always runs on its pin. For any other pin, allow a per-call model
+# only when it is a strictly higher tier (haiku < sonnet < opus < fable). Calls
+# without a model, and agents with no file in ../agents, pass. Fails closed
+# without jq (docs/adr/0087). See docs/adr/0125 and 0173.
 set -uo pipefail
 
 deny() {
@@ -35,5 +36,6 @@ tier() {
 }
 want="$(tier "$requested")"
 have="$(tier "$pinned")"
+[ "$have" -eq 2 ] && deny "$agent is pinned to $pinned and always runs on it (CLAUDE.md, Models). Drop the model parameter."
 [ "$want" -gt 0 ] && [ "$have" -gt 0 ] && [ "$want" -gt "$have" ] && exit 0
 deny "$agent is pinned to $pinned. A per-call model may only raise the tier (CLAUDE.md, Models). Drop the model parameter."

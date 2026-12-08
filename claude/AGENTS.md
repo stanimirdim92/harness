@@ -233,8 +233,10 @@ example to keep a condition next to its consequence.
 
 ## Models
 
-Agent definitions own default models. Override upward only for materially
-high-risk or ambiguous work where a wrong decision is expensive to undo.
+Agent definitions own default models. A Sonnet-pinned agent (executor,
+verifier, recon) always runs on its pin. Override another agent upward only
+for materially high-risk or ambiguous work where a wrong decision is expensive
+to undo.
 
 ## Durable project records
 

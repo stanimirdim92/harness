@@ -250,7 +250,10 @@ model code-reviewer opus     deny    # same tier would drop the [1m] pin
 model code-reviewer fable    allow   # upward
 model executor      haiku    deny
 model executor      sonnet   deny    # alias floats past the version pin
-model executor      opus     allow
+model executor      opus     deny    # Sonnet-pinned personas always run on their pin
+model figma-executor fable   deny
+model test-engineer opus     deny
+model repo-recon    opus     deny
 model Explore       haiku    allow   # built-in agent: no custom model pin
 model Plan          haiku    allow   # built-in agent: no persona file
 model general-purpose sonnet allow
