@@ -318,6 +318,20 @@ class FigmaVariants(unittest.TestCase):
         problems = vf.check_agent('executor', agent('executor', body))
         self.assertTrue(any('figma-executor' in p for p in problems))
 
+    def test_base_persona_must_not_grant_plugin_figma(self):
+        body = EXECUTOR.replace('Glob, Skill', 'Glob, Skill, mcp__plugin_figma_figma__get_screenshot')
+        problems = vf.check_agent('executor', agent('executor', body))
+        self.assertTrue(any('figma-executor' in p for p in problems))
+
+    def test_variant_must_grant_both_figma_servers(self):
+        # The claude.ai connector and the figma plugin serve the same tools under
+        # two names; a session may have only one of them connected.
+        for server in ('mcp__claude_ai_Figma__', 'mcp__plugin_figma_figma__'):
+            kept = ', '.join(t for t in vf.FIGMA_TOOLS if not t.startswith(server))
+            body = FIGMA_EXECUTOR.replace(FIGMA, kept)
+            problems = vf.check_variant('figma-executor', agent('figma-executor', body), agent('executor', EXECUTOR))
+            self.assertTrue(any(server + 'get_design_context' in p for p in problems), server)
+
     def test_variant_shape_passes(self):
         self.assertEqual(vf.check_agent('figma-executor', agent('figma-executor', FIGMA_EXECUTOR)), [])
         self.assertEqual(vf.check_variant('figma-executor', agent('figma-executor', FIGMA_EXECUTOR),

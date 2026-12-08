@@ -60,9 +60,13 @@ SONNET_PERSONAS = {'repo-recon', 'executor', 'test-engineer', 'figma-executor', 
 # design. Each copy is its base persona plus FIGMA_TOOLS, nothing else
 # (adr/0118). FIGMA_TOOLS is the read-only design-to-code set, not the
 # wildcard: no copy writes to Figma, so the write, Code Connect, shader and
-# Weave tools would only cost tokens.
+# Weave tools would only cost tokens. The same server reaches a session under
+# two names: the claude.ai connector and the figma plugin. A session may have
+# only one connected, so each copy grants the set under both; a subagent loads
+# only the tools of servers that are connected.
 FIGMA_VARIANTS = {'figma-executor': 'executor', 'figma-test-engineer': 'test-engineer'}
-FIGMA_TOOLS = ['mcp__claude_ai_Figma__' + t for t in (
+FIGMA_SERVERS = ('mcp__claude_ai_Figma__', 'mcp__plugin_figma_figma__')
+FIGMA_TOOLS = [server + t for server in FIGMA_SERVERS for t in (
     'create_session', 'get_design_context', 'get_metadata', 'get_screenshot',
     'get_variable_defs', 'download_assets', 'get_code_connect_map',
     'search_design_system', 'get_libraries', 'whoami')]
@@ -176,7 +180,7 @@ def check_agent(name, text):
         problems.append(f'{name}: no maxTurns -- read-only personas are capped (adr/0055)')
 
     base = FIGMA_VARIANTS.get(name, name)
-    if name in FIGMA_VARIANTS.values() and any(t.startswith('mcp__claude_ai_Figma') for t in tools or []):
+    if name in FIGMA_VARIANTS.values() and any(t.startswith(FIGMA_SERVERS) for t in tools or []):
         problems.append(f'{name}: grants Figma tools -- they load in full on every call; only figma-{name} grants them (adr/0118)')
 
     if name in WRITERS:

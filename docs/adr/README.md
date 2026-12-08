@@ -125,7 +125,7 @@ that explanation here, just the index.
 | 0115 | One ticket runs end to end; only High-risk questions wait | Superseded by [0119](0119-headless-runners-removed.md); deleted, text in git at `dc9979a` |
 | [0116](0116-lessons-from-ld-507.md) | Lessons from LD-507: same quality, less owner time and fewer tokens | Accepted (evals pending) |
 | [0117](0117-evals-carry-tags-and-a-holdout-split.md) | Evals carry tags and a holdout split | Accepted |
-| [0118](0118-figma-tools-only-in-figma-copies.md) | Figma tools only in figma- copies of executor and test-engineer | Amended 2026-11-07 (d97010b): the copies grant a fixed read-only set of ten Figma tools (`FIGMA_TOOLS` in `validate-frontmatter.py`), not `mcp__figma__*` |
+| [0118](0118-figma-tools-only-in-figma-copies.md) | Figma tools only in figma- copies of executor and test-engineer | Amended 2026-11-07 (d97010b): the copies grant a fixed read-only set of ten Figma tools (`FIGMA_TOOLS` in `validate-frontmatter.py`), not `mcp__figma__*`. Amended 2026-12-08: the set is granted under both the claude.ai connector and `figma` plugin names |
 | [0119](0119-headless-runners-removed.md) | Headless runners removed | Partially superseded by [0170](0170-chain-runs-build-test-review.md) (`/chain` starts `/build`, `/test`, `/review` and `/release`) |
 | [0120](0120-review-sarif-committed-under-docs.md) | Review SARIF committed under docs/reviews | Partially superseded by [0145](0145-one-review-sarif-per-ticket.md) (one file per ticket, not per round) |
 | [0121](0121-git-workflow-skill-removed.md) | The git-workflow-and-versioning skill is removed | Accepted |

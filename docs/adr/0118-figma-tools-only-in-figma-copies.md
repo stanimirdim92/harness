@@ -37,3 +37,11 @@ verifiers made about 618 calls, so Figma cost about 20M of 113M Sonnet tokens.
 when they do not. Every guard that names a writer persona must name the
 copies too. Measure the result with `run-metrics.sh` PER AGENT: the first
 context of a base executor should fall by about 37k.
+
+**Amended 2026-12-08.** The copies grant the ten read tools under both
+names of the Figma server: `mcp__claude_ai_Figma__*` (the claude.ai
+connector) and `mcp__plugin_figma_figma__*` (the `figma` plugin). On LD-668 a
+`figma-executor` dispatch had no Figma tools. That session had only the plugin
+server connected, and the copy granted only the connector names. A subagent
+loads only the tools of connected servers. With one server connected the cost
+is unchanged; with both, each copy loads the ten tools twice.
