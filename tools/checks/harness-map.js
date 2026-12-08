@@ -37,7 +37,7 @@
   tabList.setAttribute('role', 'tablist');
 
   function updateOrientation() {
-    const vertical = verticalMap.matches || root.dataset.design === 'console';
+    const vertical = verticalMap.matches;
     tabList.setAttribute('aria-orientation', vertical ? 'vertical' : 'horizontal');
   }
   verticalMap.addEventListener('change', updateOrientation);
@@ -94,14 +94,6 @@
   window.addEventListener('hashchange', showLinkedStage);
   updateStages();
 
-  const design = document.querySelector('#map-design');
-  design.value = root.dataset.design;
-  design.addEventListener('change', () => {
-    root.dataset.design = design.value;
-    updateOrientation();
-    try { localStorage.setItem('harness-map-design', design.value); } catch {}
-  });
-
   const appearance = document.querySelector('#appearance');
   appearance.value = root.dataset.theme || 'system';
   appearance.addEventListener('change', () => {
@@ -116,7 +108,7 @@
   for (const input of document.querySelectorAll('.filter input')) {
     const section = document.getElementById(input.dataset.scope);
     const groups = Array.from(section.querySelectorAll('.group'));
-    const rows = Array.from(section.querySelectorAll('tbody tr, .steps details, .inv li'));
+    const rows = Array.from(section.querySelectorAll('tbody tr, .steps details, .inv li, .pcard'));
     const status = input.parentElement.querySelector('[role="status"]');
 
     function filterRows() {

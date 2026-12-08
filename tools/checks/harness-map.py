@@ -350,6 +350,49 @@ def runners():
     return rows
 
 
+def helper_scripts():
+    """[(name, path, what it does)] for the tracked scripts the skills ship."""
+    tracked = subprocess.run(['git', '-C', str(ROOT), 'ls-files', 'claude/skills/*/scripts/*'],
+                             capture_output=True, text=True).stdout.split()
+    rows = []
+    for path in sorted(tracked):
+        if not path.endswith(('.py', '.sh')):
+            continue
+        text = read(ROOT / path)
+        doc = re.search(r'"{3}(.+?)(?:\n\n|"{3})', text, re.S) or re.search(r'^# (.+(?:\n# \S.*)*)', text, re.M)
+        what = ' '.join(doc.group(1).replace('\n# ', ' ').split()) if doc else ''
+        rows.append((Path(path).name, path, first_sentence(what)))
+    return rows
+
+
+def users(cmds, persona_rows):
+    """{label: text} of every command, persona and reference, to find what names a file or skill."""
+    found = {f'/{n}': read(ROOT / c['path']) for n, c in sorted(cmds.items()) if n != 'intake'}
+    found['intake'] = read(CLAUDE / 'skills' / INTAKE_SKILL / 'SKILL.md')
+    found.update({p['name']: read(CLAUDE / 'agents' / f"{p['name']}.md") for p in persona_rows})
+    found.update({path.relative_to(CLAUDE / 'references').as_posix(): read(path)
+                  for path in sorted((CLAUDE / 'references').rglob('*.md'))})
+    return found
+
+
+def named_by(token, texts, own=None):
+    return [label for label, text in texts.items() if token in text and label != own]
+
+
+def tool_badges(tools):
+    """Built-in tools by name; MCP tools as one badge per server, its tools in the tooltip."""
+    plain = [f'<span class="badge">{e(t)}</span>' for t in tools if not t.startswith('mcp__')]
+    servers = {}
+    for t in tools:
+        if t.startswith('mcp__'):
+            server, _, tool = t[5:].partition('__')
+            server = server.replace('claude_ai_', '').replace('plugin_figma_', '').lower()
+            servers.setdefault(server, set()).add(tool)
+    mcp = [f'<span class="badge write" title="{e(", ".join(sorted(t)))}">{e(s)} MCP, '
+           + ('all tools' if '*' in t else f'{len(t)} tools') + '</span>' for s, t in sorted(servers.items())]
+    return ' '.join(plain + mcp)
+
+
 def adrs():
     rows = []
     for path in sorted((ROOT / 'docs/adr').glob('[0-9][0-9][0-9][0-9]-*.md')):
@@ -411,6 +454,10 @@ def pipeline(cmds, writers):
             f'<div><dt>Input</dt><dd>{e(STAGE_INPUT[name])}</dd></div>'
             f'<div><dt>Output</dt><dd>{literal(STAGE_OUTPUT[name])}</dd></div>'
             f'<div><dt>Personas</dt><dd class="people">{who}</dd></div>'
+            + (f'<div><dt>Checks</dt><dd class="people">{" ".join(f"<span class=badge>{e(x)}</span>" for x in command.get("scripts", []))}</dd></div>'
+               if command.get('scripts') else '')
+            + (f'<div><dt>Skills</dt><dd class="people">{" ".join(f"<span class=badge>{e(x)}</span>" for x in command.get("skills", []))}</dd></div>'
+               if command.get('skills') else '')
             + (f'<div><dt>Decision</dt><dd>{e(decision.capitalize())}</dd></div>' if decision else '')
             + '</dl>'
             + (f'<div class="stage-returns"><h4>Can return to</h4><ul>{"".join(routes)}</ul></div>' if routes else '')
@@ -622,9 +669,11 @@ def table(heads, rows, cls=''):
 
 
 def inventory(items):
+    """Cards of (name, title, path) or (name, title, path, note)."""
     return '<ul class="inv">' + ''.join(
-        f'<li><span class="id">{source_link(path, name)}</span><span>{e(title)}</span></li>'
-        for name, title, path in items
+        f'<li><span class="id">{source_link(item[2], item[0])}</span><span>{e(item[1])}</span>'
+        + (f'<span class="sub">{e(item[3])}</span>' if len(item) > 3 and item[3] else '') + '</li>'
+        for item in items
     ) + '</ul>'
 
 
@@ -650,9 +699,6 @@ def page_header(lede):
     return (
         f'<header class="page-header"><div><h1>Harness map</h1><p>{e(lede)}</p></div>'
         '<div class="header-actions"><div class="display-settings">'
-        '<label for="map-design">Design</label><select id="map-design">'
-        '<option value="leadbuster">Leadbuster</option><option value="editorial">Editorial</option><option value="blueprint">Blueprint</option>'
-        '<option value="console">Console</option></select>'
         '<label for="appearance">Theme</label><select id="appearance">'
         '<option value="system">System</option><option value="light">Light</option>'
         '<option value="dark">Dark</option></select></div>'
@@ -676,6 +722,15 @@ def render():
     dispatched_by = {p['name']: [f'/{n}' for n in PIPELINE if p['name'] in cmds.get(n, {}).get('personas', [])]
                      for p in persona_rows}
 
+    texts = users(cmds, persona_rows)
+    script_rows = helper_scripts()
+    for name, c in cmds.items():
+        text = texts.get(f'/{name}', texts['intake'] if name == 'intake' else '')
+        c['scripts'] = [s for s, _, _ in script_rows if s in text]
+        c['skills'] = [k for k, _, _ in skill_rows if f'`{k}`' in text]
+    script_tests = {s: sorted(t.name for t in (ROOT / 'tools/tests').glob('test-*') if t.is_file() and s in read(t))
+                    for s, _, _ in script_rows}
+
     ids = id_table()
     conv = conventions()
     loops()
@@ -684,7 +739,8 @@ def render():
         ('Workflow', [('pipeline', 'Pipeline', sum(name in cmds for name in PIPELINE)),
                       ('swimlanes', 'Swimlanes', sum(name in cmds for name in PIPELINE)),
                       ('runners', 'Run tools', len(runner_rows))]),
-        ('Runtime', [('personas', 'Personas', len(persona_rows)), ('guards', 'Guards', len(hook_rows)),
+        ('Runtime', [('personas', 'Personas', len(persona_rows) + len(EXTERNAL_REVIEWERS)), ('guards', 'Guards', len(hook_rows)),
+                     ('scripts', 'Scripts', len(script_rows)),
                      ('session', 'Session setup', len(rules))]),
         ('Reference', [('conventions', 'Conventions', len(ids) + len(conv)), ('skills', 'Skills', len(skill_rows)),
                        ('references', 'References', len(ref_rows)), ('ci', 'Self-tests', len(steps)),
@@ -692,20 +748,22 @@ def render():
     ]
     lede = 'How the Claude Code harness takes a ticket from intake to release.'
 
-    out = ['<!doctype html>', '<html lang="en" data-design="leadbuster">', '<head>', '<meta charset="utf-8">',
+    out = ['<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<title>Harness Map</title>',
            f'<meta name="description" content="{html.escape(lede)}">',
            '<!-- Generated by tools/checks/harness-map.py. Do not edit by hand; CI fails when this page is stale. -->',
            '<script>try { const theme = localStorage.getItem("harness-map-appearance");'
-           ' const design = localStorage.getItem("harness-map-design");'
            ' if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;'
-           ' if (["editorial", "blueprint", "console"].includes(design)) document.documentElement.dataset.design = design; } catch {}</script>',
+           ' } catch {}</script>',
            '<link rel="preconnect" href="https://fonts.googleapis.com">'
            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">',
            '<style>\n' + read(Path(__file__).with_suffix('.css')) + '</style>',
            '</head>', '<body>', '<a class="skip" href="#main">Skip to content</a>', '<div class="layout">',
            navigation(groups), '<main id="main" tabindex="-1">', page_header(lede),
+           '<ul class="glance" aria-label="At a glance">' + ''.join(
+               f'<li><a href="#{key}"><b>{count}</b><span>{e(title)}</span></a></li>'
+               for _, group in groups for key, title, count in group if key not in ('pipeline', 'swimlanes')) + '</ul>',
            '<section id="pipeline" class="pipeline" aria-label="Ticket pipeline">', pipeline(cmds, writers)]
     for name in sorted(n for n in cmds if n not in PIPELINE and n != 'chain'):
         command = cmds[name]
@@ -725,20 +783,36 @@ def render():
     # Personas
     ordered = sorted(persona_rows, key=lambda p: (not p['writer'], p['name']))
     out.append(f'<section id="personas"><h2>Personas</h2>'
-               f'<p class="summary">{len(writers)} of {len(persona_rows)} personas can change files.</p>'
+               f'<p class="summary">{len(persona_rows)} agent definitions and {len(EXTERNAL_REVIEWERS)} external '
+               f'reviewer. {len(writers)} of them can change files.</p>'
                + filter_box('personas', 'Filter personas'))
-    rows = []
+    out.append('<div class="pcards">')
     for p in ordered:
+        name = p['name']
         access = '<span class="badge write">writes</span>' if p['writer'] else '<span class="badge">read-only</span>'
         if p['isolation']:
             access += f' <span class="badge">{e(p["isolation"])}</span>'
-        name = p['name']
-        link = source_link(f'claude/agents/{name}.md', name)
-        rows.append([f'{link}<span class="sub">{e(first_sentence(p["description"], 140))}</span>',
-                     access, (e(p['model']), 'id nowrap'), e(p['effort'] or 'not set'), (e(p['maxTurns']), 'num'),
-                     (e(', '.join(dispatched_by[p['name']]) or 'direct use'), 'id'),
-                     ('<br>'.join(e(s[:-3]) for _, s in p['hooks']) or 'none', 'id nowrap')])
-    out.append(table(['Persona', 'Access', 'Model', 'Effort', 'Max turns', 'Started by', 'Hooks'], rows))
+        facts = [('Model', f'{e(p["model"])} <span class="sub">effort {e(p["effort"] or "not set")}, '
+                           f'max turns {e(p["maxTurns"])}</span>'),
+                 ('Started by', e(', '.join(dispatched_by[name]) or 'direct use')),
+                 ('Tools', f'<span class="people">{tool_badges(p["tools"])}</span>'),
+                 ('Skills', f'<span class="people">{" ".join(f"<span class=badge>{e(k)}</span>" for k in p["skills"])}</span>'
+                            if p['skills'] else 'none preloaded'),
+                 ('Hooks', ', '.join(e(s[:-3]) for _, s in p['hooks']) or 'none')]
+        out.append(f'<article class="pcard"><header><h3>{source_link(f"claude/agents/{name}.md", name)}</h3>'
+                   f'<span class="people">{access}</span></header>'
+                   f'<p>{e(first_sentence(p["description"], 180))}</p><dl class="stage-facts">'
+                   + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts) + '</dl></article>')
+    for script, (label, title) in EXTERNAL_REVIEWERS.items():
+        path = f'claude/skills/code-review-and-quality/scripts/{script}'
+        used = ', '.join(f'/{n}' for n in PIPELINE if label in cmds.get(n, {}).get('personas', []))
+        facts = [('Model', f'{e(title.split(", ", 1)[-1])}'), ('Started by', e(used or 'direct use')),
+                 ('Runs as', f'{source_link(path, script)} <span class="sub">exit 3 when codex is not installed</span>')]
+        out.append(f'<article class="pcard"><header><h3>{e(label)}</h3><span class="people">'
+                   '<span class="badge">read-only</span> <span class="badge">external</span></span></header>'
+                   '<p>The code-reviewer method, run by another vendor\'s model on the same packet.</p><dl class="stage-facts">'
+                   + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts) + '</dl></article>')
+    out.append('</div>')
     out.append('</section>')
 
     # Guards
@@ -764,6 +838,21 @@ def render():
                    + table(guard_heads, [[(source_link(f'claude/hooks/{script}', script), 'id'),
                                           f'{e(ev)}, {e(scope)}', e(summary), tested_by(tests)]
                                          for script, ev, _, scope, summary, tests in rest], 'cols-guard'))
+    out.append('</section>')
+
+    # Scripts
+    out.append(f'<section id="scripts"><h2>Scripts</h2><p class="summary">Deterministic checks the skills ship. '
+               'The stages run them; a model only reads the result.</p>' + filter_box('scripts', 'Filter scripts'))
+    by_skill = {}
+    for name, path, what in script_rows:
+        by_skill.setdefault(path.split('/')[2], []).append((name, path, what))
+    for skill, rows in by_skill.items():
+        out.append(f'<div class="group"><h3>{e(skill)}</h3>'
+                   + table(['Script', 'Used by', 'Tested by'],
+                           [[f'{source_link(path, name)}<span class="sub">{e(what)}</span>',
+                             (e(', '.join(named_by(name, texts))) or 'not named by a stage', 'id'),
+                             ('<br>'.join(e(t) for t in script_tests[name]) or 'none', 'tested')]
+                            for name, path, what in rows], 'cols-guard') + '</div>')
     out.append('</section>')
 
     # Session setup
@@ -832,9 +921,12 @@ def render():
     for title, group in (('Explicit', explicit), ('On match', [s for s in skill_rows if not s[2]])):
         if group:
             out.append(f'<div class="group"><h3>{title}</h3>'
-                       + table(['Skill', 'What it is for'],
+                       + table(['Skill', 'What it is for', 'Loaded by'],
                                [[(source_link(f'claude/skills/{name}/SKILL.md', name), 'id'),
-                                 e(first_sentence(desc, 160))] for name, desc, _ in sorted(group)])
+                                 e(first_sentence(desc, 160)),
+                                 (e(', '.join(sorted({*named_by(f'`{name}`', texts),
+                                                      *(p['name'] for p in persona_rows if name in p['skills'])})))
+                                  or 'a matching request', 'id')] for name, desc, _ in sorted(group)])
                        + '</div>')
     out.append('</section>')
 
@@ -844,7 +936,9 @@ def render():
                + filter_box('references', 'Filter references'))
     for title, items in [('Reference files', refs), ('Templates', templates)]:
         out.append(f'<div class="group"><h3>{title}</h3>'
-                   + inventory((name, heading, f'claude/references/{name}') for name, heading in items) + '</div>')
+                   + inventory((name, heading, f'claude/references/{name}',
+                                ('Used by ' + ', '.join(u)) if (u := named_by(name.split('/')[-1], texts, name)) else '')
+                               for name, heading in items) + '</div>')
     out.append('</section>')
 
     # Self-tests: one closed disclosure per step, so the list stays short and the reason is one click away.
