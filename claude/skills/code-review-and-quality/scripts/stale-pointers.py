@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Which `path:line` pointers in a ticket's spec does this change move? (ADR 0173)
+"""Which `path:line` pointers in a ticket's spec, plan and todo does this change move? (ADR 0173)
 
-A spec cites code as `TickerPostRow.tsx:217-236` or a full repository path
+A spec, plan or todo cites code as `TickerPostRow.tsx:217-236` or a full repository path
 with a line or a line range, in backticks. The build moves those lines and
-nobody updates the spec; review caught it only by reading. This finds the
+nobody updates the document; review caught it only by reading. This finds the
 mechanical cases, project-agnostic:
 
 - a pointer into a file the change modifies, whose line (both ends of a
@@ -11,20 +11,21 @@ mechanical cases, project-agnostic:
 - a pointer into a file the change deletes or renames.
 
 A pointer's revision is the base, unless the candidate wrote it: then it is
-the last commit in base..HEAD that changed how often the spec has that
+the last commit in base..HEAD that changed how often the document has that
 backticked pointer (`git log -S`). So a pointer the build already corrected
 is clean until its file changes again.
 
 A bare file name or a partial path resolves to the one tracked path (at the
 base or at HEAD) that ends with it; an ambiguous or unknown name is skipped.
-A spec line that names a commit (a 7-40 character hex sha in backticks) dates
+A document line that names a commit (a 7-40 character hex sha in backticks) dates
 its pointers to that commit, so it is skipped.
 
 Usage:
     stale-pointers.py --base origin/main LD-123
     stale-pointers.py --base origin/main LD-123 --json
-Run from the project root. It reads the spec at HEAD, from
-docs/tickets/LD-123/LD-123-SPEC.md or the legacy docs/specs/LD-123-SPEC.md.
+Run from the project root. It reads at HEAD the spec, from
+docs/tickets/LD-123/LD-123-SPEC.md or the legacy docs/specs/LD-123-SPEC.md,
+and the plan and todo (-plan.md, -todo.md; legacy docs/tasks/) when they exist.
 
 Exit: 0 nothing stale · 1 at least one stale pointer · 2 usage or git error,
 or no spec.
@@ -61,10 +62,10 @@ def show(rev, path):
     return None if rc else text.splitlines()
 
 
-def pointers(spec):
-    """[(spec line, pointer text, path, first line, last line)] outside dated lines."""
+def pointers(doc):
+    """[(document line, pointer text, path, first line, last line)] outside dated lines."""
     found = []
-    for n, line in enumerate(spec.splitlines(), 1):
+    for n, line in enumerate(doc.splitlines(), 1):
         if SHA.search(line):
             continue
         for span in CODE_SPAN.findall(line):
@@ -83,23 +84,23 @@ def resolve(name, tracked):
     return hits[0] if len(hits) == 1 else None
 
 
-def revision(base, spec_path, text):
-    """The commit in base..HEAD that last wrote `text` into the spec, else base."""
-    _, sha = git('log', '-1', '--format=%h', f'-S`{text}`', f'{base}..HEAD', '--', spec_path)
+def revision(base, doc_path, text):
+    """The commit in base..HEAD that last wrote `text` into the document, else base."""
+    _, sha = git('log', '-1', '--format=%h', f'-S`{text}`', f'{base}..HEAD', '--', doc_path)
     return sha.strip() or base
 
 
-def scan(base, spec_path):
-    _, spec = git('show', f'HEAD:{spec_path}')
+def scan(base, doc_path):
+    _, doc = git('show', f'HEAD:{doc_path}')
     tracked = set(git('ls-tree', '-r', '--name-only', base)[1].splitlines()) | \
         set(git('ls-tree', '-r', '--name-only', 'HEAD')[1].splitlines())
     changed = set(git('diff', '--name-only', '--no-renames', base, 'HEAD')[1].splitlines())
     hits = []
-    for n, text, name, first, last in pointers(spec):
+    for n, text, name, first, last in pointers(doc):
         path = resolve(name, tracked)
         if path is None or path not in changed:
             continue
-        rev = revision(base, spec_path, text)
+        rev = revision(base, doc_path, text)
         before = show(rev, path)
         if before is None:
             continue                      # the pointer cannot be about a file its revision lacks
@@ -112,7 +113,7 @@ def scan(base, spec_path):
         else:
             continue
         lines = str(first) if first == last else f'{first}-{last}'
-        hits.append({'spec': spec_path, 'line': n, 'pointer': text, 'path': path, 'lines': lines,
+        hits.append({'doc': doc_path, 'line': n, 'pointer': text, 'path': path, 'lines': lines,
                      'since': rev, 'reason': reason})
     return hits
 
@@ -124,8 +125,12 @@ def main(argv=None):
     parser.add_argument('ticket')
     args = parser.parse_args(argv)
     try:
-        spec_path = ticket_file(args.ticket, '-SPEC.md', 'specs').as_posix()
-        hits = scan(args.base, spec_path)
+        docs = [ticket_file(args.ticket, '-SPEC.md', 'specs').as_posix()]
+        for suffix in ('-plan.md', '-todo.md'):
+            path = ticket_file(args.ticket, suffix, 'tasks').as_posix()
+            if git('cat-file', '-e', f'HEAD:{path}', ok=True)[0] == 0:
+                docs.append(path)
+        hits = [hit for doc_path in docs for hit in scan(args.base, doc_path)]
     except (GitError, ValueError) as e:
         print(f'stale-pointers: cannot check {args.ticket} against {args.base}: {e}', file=sys.stderr)
         return 2
@@ -134,9 +139,9 @@ def main(argv=None):
     elif not hits:
         print('Stale pointers: none found.')
     else:
-        print(f'Stale pointers: {len(hits)} spec pointer(s) the change moved:')
+        print(f'Stale pointers: {len(hits)} ticket document pointer(s) the change moved:')
         for h in hits:
-            print(f"  {h['spec']}:{h['line']}  {h['path']}:{h['lines']}  — {h['reason']}")
+            print(f"  {h['doc']}:{h['line']}  {h['path']}:{h['lines']}  — {h['reason']}")
     return 1 if hits else 0
 
 

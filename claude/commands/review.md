@@ -319,14 +319,14 @@ instructions: Not verified**.
 
 ### Stale pointers
 
-Check that the spec's `path:line` pointers still cite the lines they named
-(ADR 0173):
+Check that the `path:line` pointers in the ticket's spec, plan and todo still
+cite the lines they named (ADR 0173):
 
 ```bash
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Report each hit as a REQUIRED finding with the id `PTR-#` and its spec
+Report each hit as a REQUIRED finding with the id `PTR-#` and its document
 line. Exit 2 means the check did not run: record **Stale pointers: Not
 verified**.
 

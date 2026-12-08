@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fixture tests for skills/code-review-and-quality/scripts/stale-pointers.py
-(ADR 0173): spec `path:line` pointers into lines the change moves, unchanged
+(ADR 0173): spec, plan and todo `path:line` pointers into lines the change moves, unchanged
 lines, dated spec lines, files outside the diff, deleted files, and pointers
 the candidate already corrected."""
 import importlib.util
@@ -129,6 +129,24 @@ class StalePointers(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(self.found(hits), [(2, 'src/ui/Row.tsx', '4-5'), (3, 'src/ui/Row.tsx', '8')])
         self.assertNotEqual(hits[0]['since'], 'main')
+
+    def test_plan_and_todo_pointers_are_scanned(self):
+        self.write('docs/tickets/AB-1/AB-1-plan.md', 'Precedent: `src/lib/helper.py:2`.\n')
+        self.write('docs/tickets/AB-1/AB-1-todo.md', 'Edit\n\nat `Row.tsx:9`.\n')
+        self.commit('plan and todo')
+        self.write('src/lib/helper.py', 'z\na\nb\nc\n')
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        by_doc = sorted((h['doc'].rsplit('/', 1)[1], h['line'], h['lines']) for h in hits)
+        self.assertIn(('AB-1-plan.md', 1, '2'), by_doc)
+        self.assertIn(('AB-1-todo.md', 3, '9'), by_doc)
+        self.assertIn(('AB-1-SPEC.md', 4, '2'), by_doc)
+
+    def test_missing_plan_and_todo_are_skipped(self):
+        self.write('src/ui/Row.tsx', 'import x\n' + ROW); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual({h['doc'] for h in hits}, {SPEC_PATH})
 
     def test_missing_spec_cannot_run(self):
         self.git('rm', '-q', SPEC_PATH); self.commit()

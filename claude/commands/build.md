@@ -299,6 +299,16 @@ or executor summary alone does not establish an outcome its checks did not
 exercise. Return an evidence gap to the owning workstream's executor for
 focused verification, resumed or fresh under §2's rule; route missing plan decisions or behavior conflicts under §2.
 
+Check the ticket's `path:line` pointers against the integrated tree:
+
+```bash
+python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
+```
+
+Return each hit to the executor of the workstream that moved the line; it
+points the pointer at the line it now means. Exit 2 means the check did not
+run: report **Stale pointers: Not verified**.
+
 Confirm affected project documentation matches the integrated result under
 `../references/documentation-practices.md` §Project documentation. Return stale
 in-scope sections to the owning executor; report missing scope through the
@@ -329,6 +339,8 @@ Both reports include:
 - checkpoints executed and their outcomes;
 - commits created;
 - exact verification commands and outcomes;
+- the stale-pointers result: none found, the corrected pointers, or Not
+  verified;
 - directly required scope expansions;
 - anything noticed but intentionally untouched;
 - current branch/tree state;
