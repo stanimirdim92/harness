@@ -69,6 +69,9 @@ LOOPS = [
     ('release', 'spec', 'withdraw a requirement', 'commands/release.md',
      'withdrawn from the spec through `/spec` with re-approval'),
 ]
+# What the owner does at a stage with no approval gate. HUMAN_GATE_AFTER
+# holds the approvals; together they fill the Owner lane of the swimlanes.
+OWNER_AT = {'intake': 'answers the grilling'}
 ROUND_CAP_NOTE = 'Before a fifth review round, the owner must select a repair or change the design (ADR 0169).'
 # What each stage leaves behind. Artifact paths are the ones
 # validate-artifact-paths.py guards; the gate words are the commands' own.
@@ -525,6 +528,54 @@ def id_table():
     return rows
 
 
+def model_tier(model):
+    """The model family a pin names, for a lane label."""
+    for family in ('opus', 'sonnet', 'haiku', 'fable'):
+        if family in model.lower():
+            return family.capitalize()
+    return model
+
+
+def swimlanes(cmds, persona_rows, hook_rows):
+    """One row per actor, one column per stage: who acts where, on which model."""
+    stages = [n for n in PIPELINE if n in cmds]
+    by_name = {p['name']: p for p in persona_rows}
+    externals = {label: title for label, title in EXTERNAL_REVIEWERS.values()}
+    order = []
+    for n in stages:
+        order += [p for p in cmds[n]['personas'] if p not in order]
+    owner = {**OWNER_AT, **HUMAN_GATE_AFTER}
+    dispatch = sorted(h[0][:-3] for h in hook_rows if 'Agent' in h[2] or 'Task' in h[2])
+
+    def act(text, css, title=''):
+        return f'<span class="act {css}"' + (f' title="{e(title)}"' if title else '') + f'>{text}</span>'
+
+    rows = [[('Owner<span class="sub">decides at the gates</span>', ''),
+             *[act(e(owner[n]), 'owner') if n in owner else '' for n in stages]],
+            ['Session<span class="sub">runs the command, hands over</span>',
+             *[act(e(STAGE_OUTPUT[n].replace('docs/tickets/[TICKET]/[TICKET]', 'TICKET')), 'session') for n in stages]]]
+    for name in order:
+        p = by_name.get(name)
+        if p:
+            model, writer, desc = model_tier(p['model']), p['writer'], first_sentence(p['description'], 140)
+            link = source_link(f'claude/agents/{name}.md', name)
+        else:
+            model, writer, desc, link = 'Codex', False, externals.get(name, ''), e(name)
+        sub = f'{model}, ' + ('can change files' if writer else 'read-only')
+        rows.append([f'{link}<span class="sub">{e(sub)}</span>',
+                     *[act(e(name), f'{model.lower()}{" write" if writer else ""}', desc)
+                       if name in cmds[n]['personas'] else '' for n in stages]])
+    rows.append(['Sends back to<span class="sub">routes to an earlier stage</span>',
+                 *[''.join(act(f'<b>{e(stage_name(to))}</b> {e(label)}', 'back')
+                           for origin, to, label, *_ in LOOPS if origin == n and to in cmds) for n in stages]])
+    rows.append([f'Dispatch guards<span class="sub">{e(", ".join(dispatch))}</span>',
+                 *[act(f'{len(dispatch)} checks on each dispatch', 'guard') if cmds[n]['personas'] else ''
+                   for n in stages]])
+    return (f'<section id="swimlanes"><h2>Swimlanes</h2><p class="summary">Who acts at each stage, '
+            'on which model, and where each stage can send the ticket back.</p>'
+            + table(['Actor', *[stage_name(n) for n in stages]], rows, 'lanes') + '</section>')
+
+
 def loops():
     """LOOPS, each checked against the command that defines the route."""
     def flat(text):
@@ -631,6 +682,7 @@ def render():
     runner_rows = runners()
     groups = [
         ('Workflow', [('pipeline', 'Pipeline', sum(name in cmds for name in PIPELINE)),
+                      ('swimlanes', 'Swimlanes', sum(name in cmds for name in PIPELINE)),
                       ('runners', 'Run tools', len(runner_rows))]),
         ('Runtime', [('personas', 'Personas', len(persona_rows)), ('guards', 'Guards', len(hook_rows)),
                      ('session', 'Session setup', len(rules))]),
@@ -657,6 +709,7 @@ def render():
         command = cmds[name]
         out.append(f'<p class="note">{source_link(command["path"], f"/{name}")} {e(command["description"])}.</p>')
     out.append('</section>')
+    out.append(swimlanes(cmds, persona_rows, hook_rows))
 
     # Run tools
     out.append('<section id="runners"><h2>Run tools</h2>'
