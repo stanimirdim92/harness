@@ -216,7 +216,9 @@ diff a reviewer gets (`git diff <sha>..HEAD -- . ':!docs/reviews' ':(exclude,glo
 - List every new ADVISORY finding as a one-line `A-#` entry, as in round 1
   (ADR 0154). Report no pre-existing finding unless the scope is `wide`.
 - Run the weakened-test guard and the ledger check on the whole candidate, as
-  in round 1.
+  in round 1. Run the guard a second time with `--base <reviewedCommit>`: a
+  test that a repair deletes from a file new on the branch is invisible
+  against the candidate base.
 
 ## 4. Report
 
