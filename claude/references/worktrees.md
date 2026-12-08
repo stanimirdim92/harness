@@ -38,6 +38,13 @@ once and expand both `~` and `$HOME` in harness examples. Use Write or Edit
 for file changes. Run Git commands separately. For a multiline commit message,
 write the message to a file, then run `git commit -F <file>`.
 
+- Write a long payload to a file with Write, then pass the file to the
+  script. The guard reads heredoc text too: text that only names `git show`
+  is refused.
+- Commit in another repository, such as the harness, from a session or
+  subagent started in that repository. Git commands aimed at another
+  repository are refused here.
+
 ## Remove a checkout
 
 Inspect its status and preserve pending work first. Use `git worktree remove`
