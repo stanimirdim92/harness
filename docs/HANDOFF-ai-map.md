@@ -11,7 +11,7 @@ Bulgarian, keep it short. Code, commits and the map itself are in English.
 | What | Where |
 |---|---|
 | Source of truth | `docs/ai-map.html` in this repo (one self-contained page, about 1,000 lines) |
-| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 37 |
+| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 38 |
 | Lesson folders | `stanimirdim92/llms`, `learning/`, generated from this file by `learning/sync_ai_map.py` |
 | Progress | the artifact's database, doc `data/users/me/progress` (see below) |
 
@@ -61,7 +61,7 @@ Concepts tab: two arrays, `CONCEPTS` (how LLMs work) and `RAGC` (RAG strategies)
 ### Next free ids
 
 New finds use the `K` series. Last used, by prefix:
-`K92`, `S30` (skips), `BK37` (books), `JB25` (jobs), `LD20` (Track D), `A20`, `B17`, `C19`,
+`K92`, `S31` (skips), `BK37` (books), `JB25` (jobs), `LD20` (Track D), `A20`, `B17`, `C19`,
 `D17`, `E18`, `F20`, `L25`, `M10`, `N14`, `P3`. Check with
 `grep -o 'id:"K[0-9]*' docs/ai-map.html | sort -V | tail -1`.
 
