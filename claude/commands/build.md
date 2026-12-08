@@ -126,7 +126,9 @@ fails, do not replay its steps by hand:
 When the tree has failures before the change, record them once before
 dispatch. Run the suite once with machine-readable output: JUnit XML (for
 example `--log-junit <file>` or `--reporter=junit`) or the runner's
-equivalent. Save it in the scratchpad. Do not rerun the suite to re-parse its
+equivalent. Save it beside the gate handoffs, under
+`$(git rev-parse --absolute-git-dir)/harness-handoffs/`: a scratchpad can be
+cleared mid-session. Do not rerun the suite to re-parse its
 text output. Each later comparison writes JUnit too and compares by test
 identity:
 
@@ -389,6 +391,9 @@ The plan checks in §1 still apply; task resume does not.
    carries, for each finding: id, `file:line`, claim, failure scenario and
    recommendation. A class finding lists every instance. Pass the checkout path, candidate range and relevant handoff evidence.
    The executor can read further hunks and callers from that checkout.
+   A finding about a rendered design value (color, size, radius, spacing,
+   type) on a surface the spec links to Figma goes to `figma-executor`. Its
+   packet carries that Figma locator as the `Design:` pointer.
 4. The executor fixes test-first: reuse a failing regression or extend the closest behavior test.
    One reproduction may cover multiple finding IDs. For documentation-only fixes,
    verify the corrected reference directly. If the code is already right, it changes nothing and
@@ -396,6 +401,9 @@ The plan checks in §1 still apply; task resume does not.
    `/review` round decides. Each commit carries a `Task:` trailer naming the
    finding ids (`Task: CODE-2, SEC-1`) and the `Refs:` trailer.
    Inspect callers and nearby copies to establish reachability. Change a second site only when needed for the named failure or its acceptance criterion. Report unrelated occurrences as optional follow-up.
+   Search the plan and todo for the behavior the fix changes. A `TD-###` or
+   acceptance line that forbids the fix wins: fix within it, or report the
+   finding blocked, routed to a human decision, quoting that line.
 5. Report one line per finding: fixed (commit), disputed (evidence), or
    blocked (why). With no blocked finding, report BUILD COMPLETE; the next
    stage follows `../references/fix-routing.md` for the actual fix diff. Otherwise report BUILD BLOCKED, with the stage each
