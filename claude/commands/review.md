@@ -162,7 +162,9 @@ for a small diff or a trusted author.
 
 Dispatch `code-reviewer` with:
 
-- the candidate range and integrated diff (pass checkout and revisions once when the reviewer can read them locally);
+- the candidate range, and the paths of its review files. Reviewers have no shell, so write these to the scratchpad before dispatch:
+  - the integrated diff (`git diff <base>...HEAD > <scratchpad>/<TICKET>-r<round>.diff`, with the exclusions of §Later rounds);
+  - the base version of each changed file (`git show <base>:<path>`), under `<scratchpad>/<TICKET>-r<round>-base/<path>`; a file the candidate adds has none;
 - the project's `REVIEW.md`, when there is one;
 - for a bug fix, the plan's Root-Cause Trace section (ADR 0097), which
   `code-reviewer` walks against the code;
@@ -210,7 +212,7 @@ whole change again. The last reviewed commit is the `reviewedCommit` that
 `review-sarif.py latest <TICKET>` prints. Leave `docs/reviews/` out of every
 diff a reviewer gets (`git diff <sha>..HEAD -- . ':!docs/reviews' ':(exclude,glob)docs/tickets/*/*.sarif'`).
 
-- Dispatch one fresh `code-reviewer` with the repair diff, named findings and previous evidence. Require it to check the original failure through its caller and any regression introduced by the repair. Apply `../references/fix-routing.md` to decide which additional reviewers and checks the repair requires. Keep the initial blind packet restrictions whenever that reviewer runs.
+- Dispatch one fresh `code-reviewer` with the repair diff, named findings and previous evidence. Write the repair diff and the base files to the scratchpad, as in round 1, with `reviewedCommit` as the base. Require it to check the original failure through its caller and any regression introduced by the repair. Apply `../references/fix-routing.md` to decide which additional reviewers and checks the repair requires. Keep the initial blind packet restrictions whenever that reviewer runs.
 - List every new ADVISORY finding as a one-line `A-#` entry, as in round 1
   (ADR 0154). Report no pre-existing finding unless the scope is `wide`.
 - Run the weakened-test guard and the ledger check on the whole candidate, as
