@@ -246,7 +246,7 @@ completion report must state.
 ### Model and retry policy
 
 Executors run on their pinned model. Dispatch them without a `model`
-parameter; `require-pinned-model.sh` refuses one (ADR 0173).
+parameter; `require-pinned-model.sh` refuses one (ADR 0174).
 
 Never blind-retry. A retry needs new evidence, a code/config/environment change,
 or a materially different hypothesis.

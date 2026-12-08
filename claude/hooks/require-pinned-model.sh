@@ -4,7 +4,7 @@
 # repo-recon) always runs on its pin. For any other pin, allow a per-call model
 # only when it is a strictly higher tier (haiku < sonnet < opus < fable). Calls
 # without a model, and agents with no file in ../agents, pass. Fails closed
-# without jq (docs/adr/0087). See docs/adr/0125 and 0173.
+# without jq (docs/adr/0087). See docs/adr/0125 and 0174.
 set -uo pipefail
 
 deny() {
