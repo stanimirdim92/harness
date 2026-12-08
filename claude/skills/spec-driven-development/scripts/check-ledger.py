@@ -11,7 +11,8 @@ Failures (exit 1):
   - the spec has REQ or DEC ids that the plan's pinned spec revision does not,
     and the plan is not `Needs replan`; or the pin does not resolve;
   - a plan or todo line says "known gap", "deferred", "follow-up" or
-    "for /review" and names no `OPEN-###` id; or a spec, plan or todo line
+    "for /review" outside backticks and names no `OPEN-###` id (a code name
+    such as `deferred()` is not a deferral); or a spec, plan or todo line
     names an `OPEN-###` id the open-items file does not have;
   - an open item has no owner or no disposition;
   - a todo packet has no `**Status:**` line;
@@ -50,6 +51,7 @@ OPEN_ROW = re.compile(r'^\|\s*(OPEN-\d{3})\s*\|(.*)$', re.M)
 PACKET = re.compile(r'^##\s*(T\d{3})\s*:', re.M)
 SUPERSEDED = re.compile(r'~~\s*(T\d{3})\s*~~')
 TICKS = re.compile(r'`([^`\s]+)`')
+CODE_SPAN = re.compile(r'`[^`]*`')
 EMPTY = ('', '—', '-', 'n/a')
 
 
@@ -123,7 +125,7 @@ def check(spec, pinned, plan, todo, open_text, commits, ship=False):
     for label, text in (('spec', spec), ('plan', plan), ('todo', todo)):
         for n, line in enumerate((text or '').splitlines(), 1):
             named = OPEN_ID.findall(line)
-            if label != 'spec' and DEFERRAL.search(line) and not named:
+            if label != 'spec' and DEFERRAL.search(CODE_SPAN.sub('', line)) and not named:
                 fail.append((label, n, 'deferred work names no OPEN-### id; add it to the open-items file '
                                        '(ticket-ledger.md)'))
             for oid in named:

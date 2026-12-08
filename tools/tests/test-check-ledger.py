@@ -99,6 +99,18 @@ class CheckLedger(unittest.TestCase):
         fail, _ = run(plan=PLAN + '\nKnown gap, deferred as OPEN-001.\n')
         self.assertEqual(fail, [], messages(fail))
 
+    def test_deferral_word_inside_backticks_passes(self):
+        fail, _ = run(todo=TODO + '\n- [x] the test helper `deferred()` resolves the expand request\n')
+        self.assertEqual(fail, [], messages(fail))
+
+    def test_prose_deferral_without_open_id_still_fails(self):
+        fail, _ = run(todo=TODO + '\n- [ ] the timezone column is deferred to later\n')
+        self.assertIn('OPEN-###', messages(fail))
+
+    def test_prose_deferral_beside_a_backticked_name_still_fails(self):
+        fail, _ = run(todo=TODO + '\n- [ ] `deferred()` stays; the retry is deferred to later\n')
+        self.assertIn('OPEN-###', messages(fail))
+
     def test_reference_to_missing_open_item_fails(self):
         fail, _ = run(plan=PLAN + '\nDeferred as OPEN-009.\n')
         self.assertIn('OPEN-009', messages(fail))
