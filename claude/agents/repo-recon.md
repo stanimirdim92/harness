@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Write, LSP
 model: claude-sonnet-5-5
 color: cyan
 effort: high
-maxTurns: 100
+maxTurns: 150
 hooks:
   PreToolUse:
     - matcher: Write

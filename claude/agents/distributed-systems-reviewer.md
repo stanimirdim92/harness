@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, LSP
 model: opus[1m]
 color: orange
 effort: high
-maxTurns: 100
+maxTurns: 150
 ---
 
 # Distributed Systems Reviewer

@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, LSP
 model: opus[1m]
 color: red
 effort: high
-maxTurns: 100
+maxTurns: 150
 ---
 
 # Security Auditor

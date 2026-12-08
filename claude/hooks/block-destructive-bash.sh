@@ -61,25 +61,25 @@ command="$(sed -E ':a;N;$!ba;s/\\\n/ /g' <<<"$command")"
 # a real path like `rm -rf ./build` or `rm -rf /srv/app` — only bare `/`,
 # `~`, `$HOME`, `.`, `..`, `/*`, or `~/*`.
 if echo "$command" | grep -Eq 'rm[[:space:]]+(-[a-zA-Z]*[rRf][a-zA-Z]*|--recursive|--force)([[:space:]]+-[a-zA-Z-]+)*[[:space:]]+["'"'"']?(/\*?|~/?\*?|\$\{?HOME\}?/?\*?|\.{1,2})["'"'"']?(/\*?)?([[:space:]]|$)'; then
-  deny "rm -rf against /, ~, \$HOME, or . is almost never intended — confirm the exact path with the user first."
+  deny "Blocked: rm -rf against /, ~, \$HOME or . is almost never intended. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # GNU rm accepts options after operands too (`rm "$HOME" -rf`). Match that
 # spelling separately so argument reordering cannot bypass the same policy.
 if echo "$command" | grep -Eq 'rm[[:space:]]+["'"'"']?(/\*?|~/?\*?|\$\{?HOME\}?/?\*?|\.{1,2})["'"'"']?(/\*?)?([[:space:]]+[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*[rRf][a-zA-Z]*|--recursive|--force)([[:space:]]|$)'; then
-  deny "rm -rf against /, ~, \$HOME, or . is almost never intended — confirm the exact path with the user first."
+  deny "Blocked: rm -rf against /, ~, \$HOME or . is almost never intended. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # Writing directly to a block device.
 if echo "$command" | grep -Eq '(dd|mkfs(\.\w+)?|shred)[[:space:]].*(of=)?/dev/(sd|nvme|xvd|vd|hd)[a-z0-9]+'; then
-  deny "Direct write to a block device ($command) — confirm this isn't a typo'd path before running it."
+  deny "Blocked: direct write to a block device ($command). This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # chmod/chown -R on root or home. Allows the mode/owner argument to appear
 # on either side of -R (`chmod -R 777 /` or `chmod 777 -R /`), same
 # word-boundary logic as rm above so a real path doesn't match.
 if echo "$command" | grep -Eq '(chmod|chown)[[:space:]]+(-R[[:space:]]+[^[:space:]]+|[^[:space:]]+[[:space:]]+-R)[[:space:]]+["'"'"']?(/|~|\$\{?HOME\}?)["'"'"']?/?([[:space:]]|$)'; then
-  deny "Recursive chmod/chown on / or \$HOME — almost always a mistyped path."
+  deny "Blocked: recursive chmod/chown on / or \$HOME is almost always a mistyped path. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # git reset --hard: discards uncommitted work (and, with a ref, commits too)
@@ -87,7 +87,7 @@ fi
 # warn-force-push.sh — the ref (if any) can sit on either side of the flag.
 if echo "$command" | grep -Eq 'git[[:space:]]+reset\b' \
   && echo "$command" | grep -Eq -- '--hard\b'; then
-  deny "git reset --hard discards uncommitted changes with no undo — confirm nothing unsaved is about to be lost."
+  deny "Blocked: git reset --hard discards uncommitted changes with no undo. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # git clean -f (or -fd, -fdx, --force, any combination): permanently deletes
@@ -95,7 +95,7 @@ fi
 # (-fd, -df, -xfd, ...), or the --force long form.
 if echo "$command" | grep -Eq 'git[[:space:]]+clean\b' \
   && echo "$command" | grep -Eq -- '(^|[[:space:]])(-[a-zA-Z]*f[a-zA-Z]*|--force)([[:space:]]|$)'; then
-  deny "git clean -f permanently deletes untracked files — confirm nothing untracked is worth keeping first."
+  deny "Blocked: git clean -f permanently deletes untracked files. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # git branch -D (or -D combined with other short flags, or --delete
@@ -104,7 +104,7 @@ fi
 if echo "$command" | grep -Eq 'git[[:space:]]+branch\b' \
   && { echo "$command" | grep -Eq -- '(^|[[:space:]])(-[a-zA-Z]*D[a-zA-Z]*)([[:space:]]|$)' \
     || { echo "$command" | grep -Eq -- '--delete\b' && echo "$command" | grep -Eq -- '--force\b'; }; }; then
-  deny "git branch -D force-deletes the branch, discarding any commits on it that aren't reachable elsewhere."
+  deny "Blocked: git branch -D force-deletes the branch and any commits on it that are not reachable elsewhere. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # git checkout -f / git switch -f / git switch --discard-changes: throws away
@@ -112,14 +112,14 @@ fi
 # bare-dot matcher below never sees it.
 if echo "$command" | grep -Eq 'git[[:space:]]+(checkout|switch)\b' \
   && echo "$command" | grep -Eq -- '(^|[[:space:]])(-f|--force|--discard-changes)([[:space:]]|$)'; then
-  deny "This discards every uncommitted change in the working tree with no undo — confirm that's really intended."
+  deny "Blocked: this discards every uncommitted change in the working tree with no undo. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 # git checkout . / git restore .: discards all uncommitted changes in the
 # working tree. Same word-boundary logic as rm above — a real path like
 # `git checkout ./src` does NOT match, only a bare `.` as its own argument.
 if echo "$command" | grep -Eq 'git[[:space:]]+(checkout|restore)([[:space:]]+-[a-zA-Z-]+)*[[:space:]]+\.([[:space:]]|$)|git[[:space:]]+checkout[[:space:]]+[^[:space:];&|]+[[:space:]]+--[[:space:]]+\.([[:space:]]|$)'; then
-  deny "This discards every uncommitted change in the working tree with no undo — confirm that's really intended."
+  deny "Blocked: this discards every uncommitted change in the working tree with no undo. This guard always denies it, confirmed or not. If the work needs it, stop and tell the user (a sub-agent reports it as a blocker)."
 fi
 
 exit 0

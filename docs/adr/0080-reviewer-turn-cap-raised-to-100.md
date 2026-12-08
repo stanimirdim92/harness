@@ -18,3 +18,11 @@ The cost of a runaway review rises from 60 to 100 turns.
 100, the cap can come down again.
 
 Amends ADR 0055 point 5. The rest of 0055 stands.
+
+**Revised (2026-12-09) — the cap is 150.** The owner raised `maxTurns` from
+100 to 150 on all seven read-only personas (`repo-recon`, `code-reviewer`,
+`blind-reviewer`, `security-auditor`, `distributed-systems-reviewer`,
+`spec-reviewer`, `plan-reviewer`). The harness audit of 2026-12-09 found that
+100 was never measured: `docs/observation-log.md` has no persona turn counts.
+150 is still a backstop, not a measured value. A read-only persona must still
+have a cap, and writers stay uncapped.

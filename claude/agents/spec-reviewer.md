@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, LSP
 model: opus[1m]
 color: purple
 effort: high
-maxTurns: 100
+maxTurns: 150
 ---
 
 # Specification Reviewer

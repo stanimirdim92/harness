@@ -32,3 +32,13 @@ resolves to after the next release.
 **Revised (2026-11-13).** The advisor and its `modelSettings` entry now pin
 `claude-fable-5-2` (commit `b78366c`). The decision is unchanged: a pinned Fable
 version, never the `fable` alias.
+
+**Revised (2026-12-08) — the advisor runs on Opus.** `advisorModel` is now the
+`opus` alias (commit `22e0be4`, owner decision). On three LD-555/LD-671
+sessions, the Fable advisor was about 28% of list-price spend. This replaces
+the Fable decision above and the 2026-11-13 revision. The advisor follows the
+`opus` alias, as the session and the reviewers do (`opus[1m]`). So the
+"never an alias" rule no longer covers the advisor. The `claude-fable-5-2`
+entry in `modelSettings` was removed (2026-12-09). A session on `fable` still
+runs at `high`, the Fable 5.2 default. The persona pins and the Sonnet effort
+decision stand.

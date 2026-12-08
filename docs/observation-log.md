@@ -55,7 +55,7 @@ a gate that should have fired and did not).
 ## Run metrics
 
 One row per pipeline run, failure or not. These are what calibrate the
-uncalibrated numbers — `maxTurns` 100 above all.
+uncalibrated numbers — `maxTurns` 150 above all.
 
 | Date | Ticket | Stages run | Recon dispatched? | Max turns used | Fan-out (concurrent/queued) | Tokens | Cost | Large reads (>350) |
 |---|---|---|---|---|---|---|---|---|
@@ -278,7 +278,7 @@ only while that column stays at 0.
 
 Per `references/agent-run-metrics.md`, after roughly 10–20 comparable tickets:
 
-- `maxTurns` — how close real runs come to 100 (`repo-recon` and the reviewers, ADR 0080),
+- `maxTurns` — how close real runs come to 150 (`repo-recon` and the reviewers, ADR 0080),
   and whether any run reported a capped partial
 - recon — how often `/spec` and `/plan` dispatch rather than bounded-check, and
   whether the bounded checks were adequate in hindsight (ADR 0051's revisit

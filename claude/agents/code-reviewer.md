@@ -7,7 +7,7 @@ skills:
 model: opus[1m]
 color: blue
 effort: high
-maxTurns: 100
+maxTurns: 150
 ---
 
 # Code Reviewer

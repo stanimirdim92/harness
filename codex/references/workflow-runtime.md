@@ -125,7 +125,7 @@ These are accident guards for supported tool paths, not a complete security
 boundary. Live parent permission overrides can supersede a role's sandbox.
 Persona MCP calls follow the Claude grants: readers get none, executors Figma,
 test-engineer Figma and chrome-devtools; the main session is not limited. Codex
-roles have no turn cap like Claude's `maxTurns: 100`. `write_stdin`
+roles have no turn cap like Claude's `maxTurns: 150`. `write_stdin`
 does not rerun PreToolUse, and shell guards do not parse arbitrary scripts.
 Never use another tool, interpreter, session, or directory change to evade a
 denial. Report missing enforcement honestly instead of claiming Claude parity.
