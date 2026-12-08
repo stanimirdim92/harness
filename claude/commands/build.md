@@ -401,9 +401,12 @@ The plan checks in §1 still apply; task resume does not.
    `/review` round decides. Each commit carries a `Task:` trailer naming the
    finding ids (`Task: CODE-2, SEC-1`) and the `Refs:` trailer.
    Inspect callers and nearby copies to establish reachability. Change a second site only when needed for the named failure or its acceptance criterion. Report unrelated occurrences as optional follow-up.
-   Search the plan and todo for the behavior the fix changes. A `TD-###` or
-   acceptance line that forbids the fix wins: fix within it, or report the
-   finding blocked, routed to a human decision, quoting that line.
+   Search the plan and todo for the behavior the fix changes. When a `TD-###`
+   or acceptance line forbids the fix:
+   - the owner named or selected this finding: update or supersede that line
+     in the same change, and record an `owner decision` item in the ledger;
+   - otherwise: report the finding blocked, routed to a human decision,
+     quoting that line.
 5. Report one line per finding: fixed (commit), disputed (evidence), or
    blocked (why). With no blocked finding, report BUILD COMPLETE; the next
    stage follows `../references/fix-routing.md` for the actual fix diff. Otherwise report BUILD BLOCKED, with the stage each
