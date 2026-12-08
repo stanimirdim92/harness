@@ -651,7 +651,7 @@ def page_header(lede):
         f'<header class="page-header"><div><h1>Harness map</h1><p>{e(lede)}</p></div>'
         '<div class="header-actions"><div class="display-settings">'
         '<label for="map-design">Design</label><select id="map-design">'
-        '<option value="editorial">Editorial</option><option value="blueprint">Blueprint</option>'
+        '<option value="leadbuster">Leadbuster</option><option value="editorial">Editorial</option><option value="blueprint">Blueprint</option>'
         '<option value="console">Console</option></select>'
         '<label for="appearance">Theme</label><select id="appearance">'
         '<option value="system">System</option><option value="light">Light</option>'
@@ -692,7 +692,7 @@ def render():
     ]
     lede = 'How the Claude Code harness takes a ticket from intake to release.'
 
-    out = ['<!doctype html>', '<html lang="en" data-design="editorial">', '<head>', '<meta charset="utf-8">',
+    out = ['<!doctype html>', '<html lang="en" data-design="leadbuster">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<title>Harness Map</title>',
            f'<meta name="description" content="{html.escape(lede)}">',
@@ -700,7 +700,9 @@ def render():
            '<script>try { const theme = localStorage.getItem("harness-map-appearance");'
            ' const design = localStorage.getItem("harness-map-design");'
            ' if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;'
-           ' if (design === "blueprint" || design === "console") document.documentElement.dataset.design = design; } catch {}</script>',
+           ' if (["editorial", "blueprint", "console"].includes(design)) document.documentElement.dataset.design = design; } catch {}</script>',
+           '<link rel="preconnect" href="https://fonts.googleapis.com">'
+           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">',
            '<style>\n' + read(Path(__file__).with_suffix('.css')) + '</style>',
            '</head>', '<body>', '<a class="skip" href="#main">Skip to content</a>', '<div class="layout">',
            navigation(groups), '<main id="main" tabindex="-1">', page_header(lede),
