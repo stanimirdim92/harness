@@ -15,7 +15,8 @@ R="$TMP/repo"; mkdir -p "$R"; g init -q -b main
 printf 'limit=10\n' > "$R/config"; g add -A; g commit -qm base
 g checkout -q -b ticket
 printf 'use limit\n' > "$R/feature"; g add -A; g commit -qm feature
-scratch_dirs() { find "$(git -C "$R" rev-parse --git-common-dir)/base-check" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' '; }
+export TMPDIR="$TMP/tmpdir"; mkdir -p "$TMPDIR"
+scratch_dirs() { find "$TMPDIR/base-check" -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l | tr -d ' '; }
 run() { OUT="$(cd "$R" && bash "$SCRIPT" "$@" 2>&1)"; RC=$?; }
 
 # base current: main is already in the candidate
@@ -56,6 +57,11 @@ g add -A; g commit -qm "include manifest"
 printf 'SECRET=1\n' > "$R/.env"; mkdir -p "$R/local"; printf 'x\n' > "$R/local/conf"; printf 'y\n' > "$R/stray"; printf 'z\n' > "$R/a.cache"
 run --base main -- "test -f .env" "test -f local/conf" "test ! -e stray" "test ! -e a.cache"
 check include_rc 0 "$RC"; has include_msg "Ignored files: 2 copied" "$OUT"
+run --keep --base main -- "true"
+kept="$(git -C "$R" worktree list --porcelain | sed -n 's/^worktree //p' | grep -v "^$R\$")"
+has scratch_in_tmpdir "$TMPDIR/base-check/" "$kept"
+check scratch_outside_git 0 "$(grep -c '/\.git/' <<<"$kept")"
+git -C "$R" worktree remove --force "$kept"; rm -rf "$TMPDIR/base-check"
 check include_candidate_untouched "" "$(git -C "$R" status --porcelain --untracked-files=no)"
 # an ignored path the merged tree tracks is kept, not overwritten, and the copy goes on
 g checkout -q main; mkdir -p "$R/local"; printf 'tracked\n' > "$R/local/conf"; g add -f local/conf; g commit -qm "track local conf"; g checkout -q ticket

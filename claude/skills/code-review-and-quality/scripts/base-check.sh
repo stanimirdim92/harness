@@ -60,7 +60,10 @@ echo "Base: moved ($BASE ${base_sha:0:10} has $behind commit(s) the candidate ${
 
 # One scratch path per invocation: concurrent checks of the same candidate must
 # never share, or remove, each other's checkout.
-parent="$(git rev-parse --git-common-dir)/base-check"
+# Outside .git: tools refuse files there (Vite's server.fs.deny has
+# **/.git/**, so Vitest cannot load its setup files from a checkout in it).
+common="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)"
+parent="${TMPDIR:-/tmp}/base-check/$(printf '%s' "$common" | cksum | cut -d' ' -f1)"
 mkdir -p "$parent" && parent="$(cd "$parent" && pwd)"
 scratch="$(mktemp -d "$parent/${head_sha:0:10}-${base_sha:0:10}.XXXXXX")" || { echo "base-check: cannot create the scratch directory" >&2; exit 2; }
 cleanup() { [ "$KEEP" = 1 ] || { git -C "$top" worktree remove --force "$scratch" >/dev/null 2>&1; rmdir "$scratch" 2>/dev/null; }; }
