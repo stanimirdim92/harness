@@ -182,6 +182,7 @@ that explanation here, just the index.
 | [0172](0172-cross-model-reviewer-and-cheaper-codex-models.md) | A cross-model reviewer in `/review`, and cheaper Codex models | Accepted |
 | [0173](0173-review-catches-stale-spec-pointers.md) | Reviews catch spec `path:line` pointers a change moves | Accepted |
 | [0174](0174-sonnet-personas-run-on-their-pin.md) | Sonnet-pinned personas always run on their pin | Accepted |
+| [0175](0175-executor-effort-stays-high.md) | Executor effort stays high, measured against medium | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

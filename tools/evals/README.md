@@ -22,6 +22,7 @@ standard library only. The paid suites need an authenticated Claude CLI.
 | `tasks` | Does the pipeline build a working feature from a ticket? | After you change how build, review or test behave | $4.05, 11.5 min (one trial that stopped at `/plan`) |
 | `bugs` | Does `/review` catch bugs that really shipped? | After you change `/review` or a reviewer | $28.74, 44.4 min (4 cases, 1 trial each) |
 | `recall` | Did the plan name the files that really changed? | After a ticket ships | Free: it reads git and the plan |
+| `executor` | Does the executor do as well at one effort level as at another? | Before you change the executor's model or effort | $70.05 trials + $43.62 grading (43 trials, 24 judgments) |
 
 The figures come from real runs on 2026-11-25. The "Records" sections below
 give each run's date, commit and folder. No `tasks` run has built the whole
@@ -52,6 +53,13 @@ What each suite is, and what it does not prove:
 - **`recall`.** Scores a shipped ticket's plan against the files its commits
   changed. It counts file names. It does not say that the changes there were
   correct. `/review` and the tests judge that.
+- **`executor`.** `tools/evals/executor/run.py`, outside `eval.py`. Each task
+  is a planned task that shipped in a project repository. A trial gives a fresh
+  `executor` the task's packet in a copy of the repository at the task's parent
+  commit. The real commits' tests, hidden from the executor, grade it. Opus
+  then compares the two arms' diffs blind (`grade`, `grade-report`). Tasks,
+  runs and grades stay under `~/exec-eval`, because they hold project code.
+  The first run is recorded in `docs/adr/0175-executor-effort-stays-high.md`.
 
 ## How a run works
 
