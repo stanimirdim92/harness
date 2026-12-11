@@ -307,9 +307,11 @@ Check the ticket's `path:line` pointers against the integrated tree:
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Return each hit to the executor of the workstream that moved the line; it
-points the pointer at the line it now means. Exit 2 means the check did not
-run: report **Stale pointers: Not verified**.
+Return each `moved` hit to the executor of the workstream that moved the
+line; it points the pointer at the line it now means. For a `changed in
+place` hit, the pointer is right: check that the document's words about the
+line still hold, and return it only when they do not. Exit 2 means the check
+did not run: report **Stale pointers: Not verified**.
 
 Confirm affected project documentation matches the integrated result under
 `../references/documentation-practices.md` §Project documentation. Return stale
@@ -395,6 +397,9 @@ The plan checks in §1 still apply; task resume does not.
    type) on a surface the spec links to Figma goes to `figma-executor`. Its
    packet carries that Figma locator as the `Design:` pointer.
 4. The executor fixes test-first: reuse a failing regression or extend the closest behavior test.
+   A regression test uses a shape the application has. For a shape only a
+   fixture can create, report the finding for follow-up instead of building
+   the fixture.
    One reproduction may cover multiple finding IDs. For documentation-only fixes,
    verify the corrected reference directly. If the code is already right, it changes nothing and
    reports the finding as disputed, with `file:line` evidence; the next
@@ -407,7 +412,10 @@ The plan checks in §1 still apply; task resume does not.
      in the same change, and record an `owner decision` item in the ledger;
    - otherwise: report the finding blocked, routed to a human decision,
      quoting that line.
-5. Report one line per finding: fixed (commit), disputed (evidence), or
+5. Run the §3 stale-pointers check with the candidate's base, and handle its
+   hits as §3 says before you report. A fix round moves lines too, and
+   §Completion does not run here.
+   Report one line per finding: fixed (commit), disputed (evidence), or
    blocked (why). With no blocked finding, report BUILD COMPLETE; the next
    stage follows `../references/fix-routing.md` for the actual fix diff. Otherwise report BUILD BLOCKED, with the stage each
    blocker routes to. The plan and todo change only for an owner-selected
@@ -435,7 +443,10 @@ does not.
    fails the same way, then the fix (Prove-It). Each commit carries a `Task:`
    trailer naming the REQ ids (`Task: REQ-017`) and the `Refs:` trailer. The
    plan and todo do not change.
-4. Report one line per defect: fixed (commit) or blocked (why). With no
+4. Run the §3 stale-pointers check with the candidate's base, and handle its
+   hits as §3 says before you report. A fix round moves lines too, and
+   §Completion does not run here.
+   Report one line per defect: fixed (commit) or blocked (why). With no
    blocked defect, report **BUILD COMPLETE**; the next stage is `/test`
    again, targeting the reproduced defect and affected checks on the new candidate per `../references/fix-routing.md`. Complete any outstanding initial verification before the initial review.
    Otherwise report **BUILD BLOCKED**, with the stage each blocker routes to.

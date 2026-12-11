@@ -26,7 +26,8 @@ its assertions.
 - **Measurable.** No requirement leans on "fast", "secure", "robust",
   "reliable" or "scalable" without a threshold and a way to measure it. A
   performance criterion names metric, threshold, workload, environment, and
-  measurement method.
+  measurement method. A time limit cites the runs it rests on: how
+  many, the slowest, and the headroom above it.
 - **Scenario coverage.** Each requirement covers the cases that apply to it —
   primary, alternate, failure, recovery, boundary. Several scenarios may share one executed check when its assertions distinguish their outcomes.
 - **Quality characteristics are requirements or explicit exclusions**,

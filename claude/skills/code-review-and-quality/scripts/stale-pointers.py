@@ -7,7 +7,10 @@ nobody updates the document; review caught it only by reading. This finds the
 mechanical cases, project-agnostic:
 
 - a pointer into a file the change modifies, whose line (both ends of a
-  range) reads differently at HEAD than at the pointer's revision;
+  range) reads differently at HEAD than at the pointer's revision. The hit
+  says "moved" when the old line text is still in the file at HEAD, and
+  "changed in place" when it is not: the pointer still names the right line,
+  but what the document says about it may be out of date;
 - a pointer into a file the change deletes or renames.
 
 A pointer's revision is the base, unless the candidate wrote it: then it is
@@ -15,6 +18,8 @@ the last commit in base..HEAD that changed how often the document has that
 backticked pointer (`git log -S`). So a pointer the build already corrected
 is clean until its file changes again.
 
+A bare line pointer (`:699`) continues the last pointer before it on the same
+document line and takes its file; with none before it, it is skipped.
 A bare file name or a partial path resolves to the one tracked path (at the
 base or at HEAD) that ends with it; an ambiguous or unknown name is skipped.
 A document line that names a commit (a 7-40 character hex sha in backticks) dates
@@ -42,6 +47,7 @@ from ticket_paths import ticket_file
 
 CODE_SPAN = re.compile(r'`([^`\n]+)`')
 POINTER = re.compile(r'([\w./-]*[\w-]\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?')
+BARE = re.compile(r':(\d+)(?:-(\d+))?')
 SHA = re.compile(r'`(?=[0-9]*[a-f])[0-9a-f]{7,40}`')
 
 
@@ -68,11 +74,16 @@ def pointers(doc):
     for n, line in enumerate(doc.splitlines(), 1):
         if SHA.search(line):
             continue
+        path = None
         for span in CODE_SPAN.findall(line):
             m = POINTER.fullmatch(span.strip())
             if m:
-                first = int(m.group(2))
-                found.append((n, m.group(0), m.group(1), first, int(m.group(3) or first)))
+                path, first, last = m.group(1), m.group(2), m.group(3)
+            elif path and (m := BARE.fullmatch(span.strip())):
+                first, last = m.group(1), m.group(2)
+            else:
+                continue
+            found.append((n, m.group(0), path, int(first), int(last or first)))
     return found
 
 
@@ -108,10 +119,14 @@ def scan(base, doc_path):
         at = lambda lines, k: lines[k - 1] if lines is not None and 0 < k <= len(lines) else None
         if after is None:
             reason = f'file deleted since {rev}'
-        elif any(at(before, k) != at(after, k) for k in {first, last}):
-            reason = f'line moved or changed since {rev}'
         else:
-            continue
+            differ = [k for k in {first, last} if at(before, k) != at(after, k)]
+            if not differ:
+                continue
+            # The old text still at HEAD on another line: the line moved, and the pointer
+            # needs its new number. Nowhere at HEAD: the line was edited where it stands.
+            moved = any(at(before, k) in after for k in differ)
+            reason = f"line {'moved' if moved else 'changed in place'} since {rev}"
         lines = str(first) if first == last else f'{first}-{last}'
         hits.append({'doc': doc_path, 'line': n, 'pointer': text, 'path': path, 'lines': lines,
                      'since': rev, 'reason': reason})
@@ -139,7 +154,7 @@ def main(argv=None):
     elif not hits:
         print('Stale pointers: none found.')
     else:
-        print(f'Stale pointers: {len(hits)} ticket document pointer(s) the change moved:')
+        print(f'Stale pointers: {len(hits)} ticket document pointer(s) the change moved or edited:')
         for h in hits:
             print(f"  {h['doc']}:{h['line']}  {h['path']}:{h['lines']}  — {h['reason']}")
     return 1 if hits else 0

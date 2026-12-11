@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixture tests for skills/code-review-and-quality/scripts/stale-pointers.py
-(ADR 0173): spec, plan and todo `path:line` pointers into lines the change moves, unchanged
-lines, dated spec lines, files outside the diff, deleted files, and pointers
+(ADR 0173): spec, plan and todo `path:line` pointers into lines the change moves or changes
+in place, unchanged lines, dated spec lines, files outside the diff, deleted files, and pointers
 the candidate already corrected."""
 import importlib.util
 import io
@@ -72,7 +72,28 @@ class StalePointers(unittest.TestCase):
         rc, hits = self.run_script()
         self.assertEqual(rc, 1)
         self.assertEqual(self.found(hits), [(2, 'src/ui/Row.tsx', '3-4'), (3, 'src/ui/Row.tsx', '7')])
-        self.assertEqual(hits[0]['reason'], 'line moved or changed since main')
+        self.assertEqual(hits[0]['reason'], 'line moved since main')
+
+    def test_line_changed_in_place_is_marked_so(self):
+        self.write('src/ui/Row.tsx', ROW.replace('row line 7\n', 'row line 7 = 320\n')); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.found(hits), [(3, 'src/ui/Row.tsx', '7')])
+        self.assertEqual(hits[0]['reason'], 'line changed in place since main')
+
+    def test_bare_line_pointer_takes_the_file_before_it(self):
+        self.write(SPEC_PATH, SPEC + 'Precedent: `src/ui/Row.tsx:1-2` (fixtures), `:9` (the call).\n')
+        self.commit('a continued pointer')
+        self.write('src/ui/Row.tsx', ROW.replace('row line 8\n', 'row line 8\nnew line\n')); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.found(hits), [(7, 'src/ui/Row.tsx', '9')])
+        self.assertEqual(hits[0]['pointer'], ':9')
+
+    def test_bare_line_pointer_with_no_file_before_it_is_skipped(self):
+        self.write(SPEC_PATH, SPEC + 'See `:9`.\n'); self.commit('an orphan')
+        self.write('src/ui/Row.tsx', ROW.replace('row line 8\n', 'row line 8\nnew line\n')); self.commit()
+        self.assertEqual(self.run_script(), (0, []))
 
     def test_change_below_the_pointed_lines_is_clean(self):
         self.write('src/ui/Row.tsx', ROW + 'row line 11\n'); self.commit()

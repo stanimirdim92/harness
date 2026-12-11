@@ -22,6 +22,19 @@ input, state or timing, and the wrong result it produces. A claim with no
 nameable failure scenario is ADVISORY at most, or goes under Not verified. For a mandatory rule, cite the base-revision rule, offending hunk and violated invariant. Missing tests qualify when a specific required behavior lacks evidence. Preferences and speculative improvements stay optional. The
 independent check in `/review` tests this scenario.
 
+### Reachability
+
+A BLOCKER or REQUIRED failure scenario starts from code,
+data or a caller that exists in the candidate, or it breaks an explicit MUST
+of the spec. Otherwise the finding is ADVISORY:
+- a scenario that needs code the repository does not have;
+- a scenario that needs a test author to forge or replay an internal value
+  on purpose, even under a MUST.
+
+When `/review`'s independent check answers "not reachable today", the
+finding becomes ADVISORY unless it breaks a MUST. Grouping never raises it
+above ADVISORY.
+
 ## Scope
 
 Every review packet states its scope: `Scope: diff` (the default) or

@@ -27,7 +27,7 @@ packet="$(cat)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 {
-  printf '%s\n\n' "You are the cross-model reviewer of a code change. Read ~/.claude/agents/code-reviewer.md and follow its review method and report shape. You are read-only: change no file and run no tests. Number every finding XM-1, XM-2, ... in place of CODE-#. Review only the change this packet describes."
+  printf '%s\n\n' "You are the cross-model reviewer of a code change. Read ~/.claude/agents/code-reviewer.md and follow its review method and report shape. Read ~/.claude/references/findings.md whole: its dispositions and §Reachability decide each finding's disposition. You are read-only: change no file and run no tests. Number every finding XM-1, XM-2, ... in place of CODE-#. Review only the change this packet describes."
   printf '%s\n' "$packet"
 } > "$work/prompt"
 

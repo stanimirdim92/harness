@@ -197,6 +197,10 @@ findings. Exit 3 means `codex` is not installed: no model runs, and you
 record **Cross-model: skipped (no codex)**. Exit 2 means it failed: record
 **Cross-model: Not verified** with the error.
 
+Before you stop a reviewer or the cross-model run as hung, run `journalctl -b`
+and look for a suspend and resume during its run. A run that spanned a suspend
+is not hung: it resumes with the machine, so let it finish.
+
 Give each triggered specialist the code reviewer’s packet and the project's `REVIEW.md` too. Give `distributed-systems-reviewer` the plan's
 Failure Modes table as well, when the plan has one.
 
@@ -291,7 +295,8 @@ Group aliases and check each failure scenario once. Give a fresh checker the
 candidate range, relevant hunks, base rules and claims. Use `blind-reviewer`
 for CODE and GAP findings (withhold intent), `code-reviewer` for BLIND and XM findings, and a
 fresh matching specialist for SEC or DIST. Batch related scenarios and record
-a verdict with evidence for each.
+a verdict with evidence for each. Each verdict also answers "reachable today?"
+and applies `../references/findings.md` §Reachability.
 
 - **CONFIRMED** — the failure scenario follows from the code. Record the
   confidence as high.
@@ -338,9 +343,10 @@ cite the lines they named (ADR 0173):
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Report each hit as a REQUIRED finding with the id `PTR-#` and its document
-line. Exit 2 means the check did not run: record **Stale pointers: Not
-verified**.
+Report each `moved` hit as a REQUIRED finding with the id `PTR-#` and its
+document line. A `changed in place` hit keeps its line: report it only when
+the document's words about that line no longer hold. Exit 2 means the check
+did not run: record **Stale pointers: Not verified**.
 
 ### Ledger
 
@@ -401,7 +407,9 @@ Write the findings so the owner can act on them without the code open:
 - Group duplicates across reviewers under one primary id with its aliases:
   `CODE-5 = BLIND-7`. The disposition and the resolution apply to all of them.
   The group takes the highest disposition among them; say "raised: duplicate
-  of <id>" for any finding it raises. Never lower one.
+  of <id>" for any finding it raises. Never lower one, except under
+  `../references/findings.md` §Reachability. Apply that rule before you raise
+  a group: an unreachable finding raises no other.
 - Each line says, in plain words: what a user or developer would notice, the
   recommended action, and the choice it asks of the owner (or "none").
 - An ADVISORY finding carries a recommendation too. Under `Scope: diff`, list
