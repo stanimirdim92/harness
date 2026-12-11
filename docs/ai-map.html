@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>AI Map</title>
+<meta name="claude:search" content="A learning route to becoming an AI engineer, drawn as a transit line of stages with courses, books and references at each stop. You mark lessons in progress or done, read personal notes under each lesson, and browse tabs for a topic library, research papers, concepts, books, jobs and a skip list. A study roadmap and curriculum tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -138,6 +139,14 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 th{font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 tr:last-child td{border-bottom:0}
 .empty{color:var(--muted);padding:12px 0}
+.mynotes{margin-top:6px}
+.mynotes>summary{cursor:pointer;color:var(--route);font-weight:700;font-size:.88rem}
+.md{font-size:.92rem;border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:6px 0;overflow-wrap:anywhere}
+.md img{max-width:100%;height:auto;border-radius:6px}
+.md pre{overflow-x:auto;background:var(--bg);padding:8px;border-radius:6px}
+.md table{min-width:0;margin:6px 0}
+.md h1,.md h2,.md h3,.md h4{font:700 1rem var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink);margin:12px 0 4px}
+.md ul,.md ol{padding-left:20px}
 footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padding-top:14px}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
 @media (max-width:520px){.stop{grid-template-columns:30px minmax(0,1fr);gap:0 10px}.node{width:30px;height:30px;border-width:4px;font-size:.75rem}.rail::before{width:4px}.res.child{margin-left:10px}}
@@ -808,6 +817,7 @@ function resHTML(x,opts={}){
       <p class="sum">${esc(x.sum)}</p>
       ${x.note?`<p class="note">${esc(x.note)}</p>`:""}
       ${extra?`<div class="links">${extra}</div>`:""}
+      ${notesHTML(x)}
     </div></div>`;
 }
 function ordered(list){ // parents followed by their children
@@ -1098,6 +1108,26 @@ function certsView(){
   <div class="group">${xs.map(x=>resHTML(x,{flat:true})).join("")}</div>`;
 }
 
+/* My notes: copied from the lesson READMEs in llms/learning by docs/build_notes.py. Do not edit by hand. */
+/* notes:start */
+const NOTES={};
+/* notes:end */
+const openNotes=new Set();
+const MD_LIBS=["https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.12/marked.min.js","https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"];
+let mdLib=null;
+function loadMd(){return mdLib||(mdLib=Promise.all(MD_LIBS.map(u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))))}
+function notesHTML(x){const n=NOTES[x.id];if(!n)return"";
+  return `<details class="mynotes" data-notes="${esc(x.id)}" ${openNotes.has(x.id)?"open":""}><summary>My notes</summary><div class="md"></div><a class="sub" href="${esc(n.src)}" target="_blank" rel="noopener">Open in GitHub ↗</a></details>`}
+async function fillNotes(){
+  const ds=[...document.querySelectorAll("details.mynotes[open]")].filter(d=>!d.dataset.done);if(!ds.length)return;
+  let ok=true;try{await loadMd()}catch(e){ok=false}
+  for(const d of ds){const box=d.querySelector(".md"),md=NOTES[d.dataset.notes]?.md||"";d.dataset.done="1";
+    if(ok&&window.marked&&window.DOMPurify)box.innerHTML=DOMPurify.sanitize(marked.parse(md));
+    else{box.textContent=md;box.style.whiteSpace="pre-wrap"}}
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.mynotes"))return;
+  if(d.open){openNotes.add(d.dataset.notes);fillNotes()}else openNotes.delete(d.dataset.notes)},true);
+
 function render(){
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.track===state.track)));
   document.getElementById("pace").value=String(state.pace);
@@ -1116,6 +1146,7 @@ function render(){
   const v=document.getElementById("view");
   const focusId=["lib-q","rs-q"].includes(document.activeElement?.id)?document.activeElement.id:null;
   v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
+  fillNotes();
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
 

@@ -67,6 +67,14 @@ New finds use the `K` series. Last used, by prefix:
 
 Put a new `K` item right after the last `K` line, a new skip after the last `S` line.
 
+## My notes (pending)
+
+`docs/build_notes.py <path to llms/learning>` copies each lesson's "## Notes" section and
+`notes/*.md` into the `NOTES` block of `ai-map.html`, and images into `docs/notes-assets/<id>/`
+(publish them as artifact files beside `index.html`). The page shows them under "My notes".
+The block is committed empty: the owner has not yet chosen between showing notes publicly,
+only to themselves (via the db), or as a GitHub link. `llms` is read-only from here.
+
 ## Progress
 
 The page saves progress through the artifact `db` capability (`window.claude.use("db")`).
