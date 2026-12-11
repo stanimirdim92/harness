@@ -1127,12 +1127,17 @@ document.addEventListener("click",e=>{
   else if(t.dataset.fold!==undefined){const n=t.dataset.fold;state.fold={...(state.fold||{})};
     if(state.fold[n])delete state.fold[n];else state.fold[n]=true;
     saveLocal();render();
-    const b=[...document.querySelectorAll("[data-fold]")].find(e=>e.dataset.fold===n);b&&b.focus();}
+    const b=[...document.querySelectorAll("[data-fold]")].find(e=>e.dataset.fold===n);b&&b.focus({preventScroll:true});}
   else if(t.dataset.foldall!==undefined){state.fold={};if(t.dataset.foldall==="1")STAGES.forEach(s=>state.fold[s.n]=true);saveLocal();render()}
   else if(t.dataset.st){const id=t.dataset.st,n=ST_NEXT[st(id)];
+    /* keep the clicked circle where it was on screen: the "In progress" list above can grow or shrink */
+    const inNow=!!t.closest(".now"),top=t.getBoundingClientRect().top;
     if(n)state.status[id]=n;else delete state.status[id];
     saveLocal();queueRemote();render();
-    const b=[...document.querySelectorAll("[data-st]")].find(e=>e.dataset.st===id);b&&b.focus();}
+    const all=[...document.querySelectorAll("[data-st]")].filter(e=>e.dataset.st===id);
+    const b=all.find(e=>!!e.closest(".now")===inNow);
+    if(b){b.focus({preventScroll:true});window.scrollBy(0,b.getBoundingClientRect().top-top)}
+    else if(all[0])all[0].focus({preventScroll:true});}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
