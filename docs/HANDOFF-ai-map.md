@@ -11,7 +11,7 @@ Bulgarian, keep it short. Code, commits and the map itself are in English.
 | What | Where |
 |---|---|
 | Source of truth | `docs/ai-map.html` in this repo (one self-contained page, about 1,000 lines) |
-| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 38 |
+| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 39 |
 | Lesson folders | `stanimirdim92/llms`, `learning/`, generated from this file by `learning/sync_ai_map.py` |
 | Progress | the artifact's database, doc `data/users/me/progress` (see below) |
 
