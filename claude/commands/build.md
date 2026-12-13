@@ -227,9 +227,15 @@ Typical examples:
   `figma-design-to-code` (needs the Figma MCP server and the skill fetched by
   `tools/setup/fetch-figma-skill.sh`; when either is missing, the
   executor reports the blocker instead of building from memory of the design);
-- adding or reshaping a React component's API (props, compound components,
-  providers) -> `vercel-composition-patterns`;
-- Vite config or plugins -> `vite`; Vitest tests, mocking or config -> `vitest`.
+- React rendering, bundle or data-fetching performance ->
+  `vercel-react-best-practices`; animated transitions between UI states or
+  pages -> `vercel-react-view-transitions`; React Native or Expo ->
+  `vercel-react-native-skills`.
+
+Every frontend task gets `vercel-composition-patterns`, `vite` and `vitest`,
+whether or not it touches a component API or build config. A frontend task
+changes React or TSX components, styles, frontend tests, or Vite or Vitest
+config.
 
 Never select `browser-testing-with-devtools` for an executor. Executors hold no
 browser tools; test-engineer does (docs/adr/0070).

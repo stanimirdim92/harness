@@ -11,12 +11,12 @@ metadata:
 
 ## Local workflow integration
 
-Source: [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/063bee94c3f4df8453406c830b0a7df0f2860278/skills/composition-patterns),
-pinned at `063bee94c3f4`. License: `../VERCEL_AGENT_SKILLS_LICENSE`. Local changes:
+Source: [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/composition-patterns),
+pinned at `18e8440f8e9e`. License: `../VERCEL_AGENT_SKILLS_LICENSE`. Local changes:
 the description, folded onto one line, and this section.
 
-`/build` selects this skill for tasks that add or reshape a React component's
-API. Project rules and existing component precedent win where they differ:
+`/build` selects this skill, with `vite` and `vitest`, for every frontend
+task. Project rules and existing component precedent win where they differ:
 match the codebase's established pattern before introducing a compound
 component or a new provider. The React 19 section applies only where the
 project's `package.json` pins React 19 or later.
@@ -94,4 +94,4 @@ Each rule file contains:
 
 ## Full Compiled Document
 
-For the complete guide with all rules expanded: `AGENTS.md`
+For the complete guide with all rules expanded: `REFERENCE.md`

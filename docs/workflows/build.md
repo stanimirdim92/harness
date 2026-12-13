@@ -72,7 +72,8 @@ run one after another unless the owner asks for parallel work in that run.
   report lists it under **Handed on**.
 - Every executor has `executor-development-discipline` and
   `test-driven-development` preloaded. `/build` adds a task skill only when
-  the task needs its method.
+  the task needs its method. A frontend task always gets
+  `vercel-composition-patterns`, `vite` and `vitest`.
 
 | Task | Added skill |
 | --- | --- |
@@ -80,8 +81,10 @@ run one after another unless the owner asks for parallel work in that run.
 | Compatibility, deprecation or migration | `deprecation-and-migration` |
 | Auth, permissions, secrets or a trust boundary | `security-and-hardening` |
 | A Figma `Design:` pointer in the packet | `figma-design-to-code` |
-| A React component API | `vercel-composition-patterns` |
-| Vite or Vitest work | `vite`, `vitest` |
+| Any frontend task | `vercel-composition-patterns`, `vite`, `vitest` |
+| React performance | `vercel-react-best-practices` |
+| Animated transitions between UI states | `vercel-react-view-transitions` |
+| React Native or Expo | `vercel-react-native-skills` |
 
 ## The checks
 

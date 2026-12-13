@@ -79,7 +79,7 @@ that explanation here, just the index.
 | [0069](0069-plain-writing-explain-page-and-generated-map.md) | Plain writing, an `/explain` review page, a generated harness map, and ticket-scoped plan recall | Partially superseded by [0146](0146-remove-explain-command.md) (the `/explain` page is removed) |
 | [0070](0070-browser-checks-route-to-test-engineer.md) | Browser checks route to test-engineer, and the DevTools MCP is installed | Accepted |
 | [0071](0071-harness-files-live-under-dotfiles.md) | Harness files live under `` | Accepted |
-| [0072](0072-frontend-skills-vendored-and-figma-fetched.md) | Frontend skills: three vendored, Figma's fetched | Accepted |
+| [0072](0072-frontend-skills-vendored-and-figma-fetched.md) | Frontend skills: three vendored, Figma's fetched | Partially superseded by [0176](0176-vercel-agent-skills-vendored.md) (Vercel skills vendored except `vercel-optimize`; frontend tasks load composition, Vite and Vitest) |
 | [0073](0073-ticket-trailers-on-commits.md) | Ticket trailers on commits | Accepted; enforced for writers and own-key rule amended by [0081](0081-spec-plan-checks-and-trailer-hook.md) |
 | [0074](0074-review-findings-exported-as-sarif.md) | Review findings exported as SARIF | Accepted |
 | [0075](0075-rfc-2119-keywords-in-requirements.md) | RFC 2119 keywords in requirements | Accepted; EARS rejection reversed by [0076](0076-ears-requirement-statements.md) |
@@ -183,6 +183,7 @@ that explanation here, just the index.
 | [0173](0173-review-catches-stale-spec-pointers.md) | Reviews catch spec `path:line` pointers a change moves | Accepted |
 | [0174](0174-sonnet-personas-run-on-their-pin.md) | Sonnet-pinned personas always run on their pin | Accepted |
 | [0175](0175-executor-effort-stays-high.md) | Executor effort stays high, measured against medium | Accepted |
+| [0176](0176-vercel-agent-skills-vendored.md) | Vercel agent skills vendored except optimize; frontend tasks load composition, Vite and Vitest | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and
