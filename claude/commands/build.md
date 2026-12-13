@@ -307,11 +307,11 @@ Check the ticket's `path:line` pointers against the integrated tree:
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Return each `moved` hit to the executor of the workstream that moved the
-line; it points the pointer at the line it now means. For a `changed in
-place` hit, the pointer is right: check that the document's words about the
-line still hold, and return it only when they do not. Exit 2 means the check
-did not run: report **Stale pointers: Not verified**.
+Correct moved references and replace or remove deleted references. Inspect
+both the location and wording of changed or uncertain hits before requesting
+a repair. Batch confirmed corrections by owning executor. For an editorial
+spec correction, re-pin under `../references/spec-pin.md`. Recheck after the
+commit. Exit 2 means **Stale pointers: Not verified**.
 
 Confirm affected project documentation matches the integrated result under
 `../references/documentation-practices.md` §Project documentation. Return stale
@@ -491,6 +491,7 @@ so none of its records update. Record it in the same session:
   short sha (`../references/ticket-ledger.md`).
 - For a behavior change, also add a `DEC-###` to the spec. Add an `Amends:`
   line when it changes an earlier rule. An owner amendment within
-  `../references/spec-quality-gates.md` §2 keeps both approvals; any other
-  behavior change sets the plan to `Needs replan`.
+  `../references/spec-quality-gates.md` §2 keeps both approvals only after
+  the amendment check, re-pin and task updates there. Otherwise set the
+  spec to `Needs reapproval` and the plan to `Needs replan`.
 - Run `check-ledger.py <TICKET>` before you end the session.

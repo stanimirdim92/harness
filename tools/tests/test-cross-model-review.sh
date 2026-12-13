@@ -15,6 +15,7 @@ while [ $# -gt 0 ]; do case "$1" in -o) out="$2"; shift 2 ;; *) shift ;; esac; d
 cat > "$FAKE_DIR/prompt"; printf '%s\n' "$args" > "$FAKE_DIR/args"
 [ "${FAKE_MODE:-ok}" = fail ] && { echo boom >&2; exit 1; }
 [ "${FAKE_MODE:-ok}" = empty ] && exit 0
+[ "${FAKE_MODE:-ok}" = stall ] && sleep 15
 printf 'XM-1 · REQUIRED · example\n' > "$out"
 FAKE
 chmod +x "$tmp/bin/codex"
@@ -27,6 +28,9 @@ check "packet reaches the prompt" "$(grep -c 'diff here' "$tmp/prompt")" 1
 check "read-only sandbox" "$(grep -c -- '-s read-only' "$tmp/args")" 1
 check "default model" "$(grep -c -- '-m gpt-6.2-sol' "$tmp/args")" 1
 
+FAKE_MODE=stall CROSS_MODEL_TIMEOUT_SECONDS=1 "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>"$tmp/error"
+check "timeout exits 2" "$?" 2
+check "timeout reported" "$(grep -c 'timeout after' "$tmp/error")" 1
 FAKE_MODE=fail "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>&1; check "codex failure exits 2" "$?" 2
 FAKE_MODE=empty "$script" --checkout "$tmp/repo" <<<'x' >/dev/null 2>&1; check "empty report exits 2" "$?" 2
 "$script" --checkout "$tmp/repo" </dev/null >/dev/null 2>&1; check "empty packet exits 2" "$?" 2

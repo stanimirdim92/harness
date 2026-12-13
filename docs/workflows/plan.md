@@ -131,6 +131,11 @@ complete. Those go to the independent review.
 
 ## The review contract
 
+- The first review is full. A fresh second reviewer can reuse unchanged
+  coverage under [review scope](../../claude/references/review-scope.md).
+  The reviewer checks the whole candidate for consistency and traces affected
+  claims back to source. Uncertain scope requires a full review.
+
 - The reviewer gets the plan, the todo, the pinned spec, the recon reports
   and the checkout. It does not get the author's reasoning or an earlier
   review.

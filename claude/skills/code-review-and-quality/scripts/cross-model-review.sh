@@ -6,6 +6,7 @@
 #   cross-model-review.sh --checkout DIR < packet.md
 #
 # CROSS_MODEL and CROSS_MODEL_EFFORT override the model (gpt-6.2-sol, high).
+# CROSS_MODEL_TIMEOUT_SECONDS sets the wall-clock limit (default 1800).
 # Exit: 0 report printed · 2 the review failed (error, no report) ·
 # 3 skipped: codex is not installed, so no model runs.
 set -euo pipefail
@@ -31,9 +32,24 @@ trap 'rm -rf "$work"' EXIT
   printf '%s\n' "$packet"
 } > "$work/prompt"
 
-if ! codex exec -m "$MODEL" -c "model_reasoning_effort=\"$EFFORT\"" -s read-only -C "$checkout" \
+limit="${CROSS_MODEL_TIMEOUT_SECONDS:-1800}"
+if ! [[ "$limit" =~ ^[1-9][0-9]*$ ]]; then
+  echo "cross-model-review: expected a positive timeout in seconds" >&2
+  exit 2
+fi
+timer=timeout
+command -v timeout >/dev/null || timer=gtimeout
+command -v "$timer" >/dev/null || { echo "cross-model-review: requires timeout or gtimeout" >&2; exit 2; }
+if "$timer" -k 10s "${limit}s" codex exec -m "$MODEL" -c "model_reasoning_effort=\"$EFFORT\"" -s read-only -C "$checkout" \
     --ephemeral -o "$work/report" - < "$work/prompt" > /dev/null 2> "$work/err"; then
-  echo "cross-model-review: codex exec failed" >&2
+  :
+else
+  rc=$?
+  if [[ "$rc" == 124 || "$rc" == 137 ]]; then
+    echo "cross-model-review: timeout after ${limit}s or process killed" >&2
+  else
+    echo "cross-model-review: codex exec failed" >&2
+  fi
   tail -n 5 "$work/err" >&2
   exit 2
 fi

@@ -74,10 +74,69 @@ def messages(items):
 
 
 class CheckLedger(unittest.TestCase):
+    def test_owner_amendment_before_repin(self):
+        spec = SPEC.replace('Months are stored', 'Months use UTC') + (
+            '\n### DEC-002 — UTC\n- Decided by: owner, 2026-12-13\n- Amends: REQ-001\n')
+        check = lambda text: cl.amendment_errors(text, SPEC, PLAN, 'DEC-002')
+        self.assertEqual(check(spec), [])
+        for bad in (spec.replace('owner,', 'default,'), spec.replace('UTC', 'stored').replace('use', 'are'),
+                    spec.replace('Amends: REQ-001', 'Amends: REQ-002'),
+                    spec + '\n### Requirement: REQ-002 — extra\n'):
+            self.assertTrue(check(bad), bad)
+
+    def test_strikethrough_in_prose_does_not_supersede_a_task(self):
+        self.assertTrue(run(ship=True, plan=PLAN + '\nSee ~~T001~~.\n',
+                            todo=TODO.replace('Done', 'Pending'))[0])
+
+    def test_duplicate_approval_headers_block_ship(self):
+        for field in ('spec', 'plan'):
+            for status in ('Approved', 'Needs replan'):
+                doc = SPEC if field == 'spec' else PLAN
+                doc = doc.replace('Status: Approved', f'Status: Approved\n**Status:** {status}')
+                args = {'spec': doc, 'pinned': doc} if field == 'spec' else {'plan': doc}
+                self.assertIn('Status', messages(run(ship=True, **args)[0]))
+
+    def test_duplicate_packet_and_index_ids_block_ship(self):
+        for args in (dict(todo=TODO + '\n## T001: other\n**Status:** Done\n'),
+                     dict(plan=PLAN + '\n- [x] T001 (S) [REQ-001]: duplicate\n')):
+            self.assertIn('duplicate T001', messages(run(ship=True, **args)[0]))
+
+    def test_no_active_tasks_blocks_ship(self):
+        plan = PLAN.replace('- [x] T001', '- [~] ~~T001~~ superseded by T002')
+        self.assertIn('active task', messages(run(plan=plan, todo=None, ship=True)[0]))
+
+    def test_replacement_chain_must_end_at_an_active_task(self):
+        plan = PLAN.replace('superseded by T001', 'superseded by T003')
+        for target in ('T002', 'T099'):
+            broken = plan + f'- [~] ~~T003~~ superseded by {target}\n'
+            self.assertIn('T003', messages(run(plan=broken, ship=True)[0]))
+        valid = plan + '- [~] ~~T003~~ superseded by T001\n'
+        self.assertEqual(run(plan=valid, ship=True)[0], [])
+
     def test_clean_ticket_passes(self):
         fail, warn = run(ship=True)
         self.assertEqual(fail, [], messages(fail))
         self.assertEqual(warn, [], messages(warn))
+
+    def test_ship_requires_approval_and_exact_pin(self):
+        for changes in (dict(spec=SPEC.replace('are stored', 'are discarded')),
+                        dict(spec=SPEC.replace('Approved', 'Needs reapproval')),
+                        dict(plan=PLAN.replace('Approved', 'Needs replan')),
+                        dict(plan=None), dict(todo=None), dict(todo='')):
+            with self.subTest(changes=changes):
+                self.assertTrue(run(ship=True, **changes)[0])
+        updated = SPEC + 'Editorial correction'
+        self.assertFalse(run(ship=True, spec=updated, pinned=updated)[0])
+
+    def test_ship_requires_unambiguous_done(self):
+        for state in ('Blocked', 'Done later', 'Done\n**Status:** Pending'):
+            self.assertTrue(run(ship=True, todo=TODO.replace('Done', state))[0])
+
+    def test_external_evidence_must_match_index_and_cannot_override_local_work(self):
+        for todo, ids, ok in ((None, ['T001'], True), (None, ['T003'], False),
+                              (TODO.replace('Done', 'Pending'), ['T001'], False)):
+            failures, _ = cl.check(SPEC, SPEC, PLAN, todo, OPEN, [], True, ids)
+            self.assertEqual(not failures, ok, failures)
 
     def test_new_decision_after_pin_fails(self):
         fail, _ = run(spec=SPEC + '\n### DEC-002 — One row per crawl\n- Decision: x\n')
@@ -168,6 +227,49 @@ class CheckLedger(unittest.TestCase):
         self.assertNotIn('f6e5d4c', messages(warn))
         _, warn = run(commits=commits, open_items=OPEN + '| OPEN-002 | a1b2c3d drop old columns | unplanned commit | owner | Done — DEC-002 |\n')
         self.assertEqual(warn, [], messages(warn))
+
+    def test_ship_cli_checks_committed_records_and_repin(self):
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args):
+                return subprocess.check_output(['git', '-c', 'user.name=t', '-c', 'user.email=t@t',
+                                                *args], cwd=tmp, text=True).strip()
+
+            def check_exit(expected, *args):
+                result = subprocess.run([sys.executable, SCRIPT, 'AB-12', '--base', 'HEAD', *args],
+                                        cwd=tmp, text=True, capture_output=True)
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+
+            git('init', '-q', '-b', 'main')
+            root = Path(tmp) / 'docs/tickets/AB-12'
+            root.mkdir(parents=True)
+            spec = root / 'AB-12-SPEC.md'
+            plan = root / 'AB-12-plan.md'
+            spec.write_text(SPEC)
+            git('add', '.')
+            git('commit', '-qm', 'spec')
+            template = PLAN.replace('docs/specs/', 'docs/tickets/AB-12/')
+            plan.write_text(template.replace('abc123', git('rev-parse', 'HEAD')))
+            (root / 'AB-12-todo.md').write_text(TODO)
+            (root / 'AB-12-open.md').write_text(OPEN)
+            git('add', '.')
+            git('commit', '-qm', 'plan')
+            check_exit(0, '--ship')
+            git('rm', '-q', 'docs/tickets/AB-12/AB-12-open.md')
+            check_exit(1, '--ship')
+            git('restore', '--staged', '--worktree', 'docs/tickets/AB-12/AB-12-open.md')
+            spec.write_text(SPEC.replace('Months are stored', 'Months use UTC') + (
+                '\n### DEC-002 — UTC\n- Decided by: owner, 2026-12-13\n- Amends: REQ-001\n'))
+            check_exit(0, '--amendment', 'DEC-002')
+            git('commit', '-qam', 'amend')
+            check_exit(1, '--ship')
+            plan.write_text(template.replace('abc123', git('rev-parse', 'HEAD')))
+            check_exit(1, '--ship')
+            git('commit', '-qam', 'repin')
+            check_exit(0, '--ship')
 
     def test_docs_and_review_file_commits_are_not_listed(self):
         import os, subprocess, tempfile

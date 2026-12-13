@@ -16,8 +16,8 @@ Failures (exit 1):
     names an `OPEN-###` id the open-items file does not have;
   - an open item has no owner or no disposition;
   - a todo packet has no `**Status:**` line;
-  - with --ship: an open item is still `Open`, or a packet is `Pending` and
-    the plan index does not mark it superseded.
+  - with --ship: missing approval, spec drift, an Open item, or an active
+    task without evidence of completion.
 
 Warnings:
   - a DEC names a backticked identifier from a `Never:` line, or from an
@@ -31,9 +31,10 @@ Usage:
     check-ledger.py LD-123 [--ship] [--base origin/main]
 Run from the project root. It reads docs/tickets/LD-123/LD-123-SPEC.md and
 docs/tickets/LD-123/LD-123-{plan,todo,open}.md; a missing plan, todo or open file is
-treated as empty.
+treated as empty during development. Shipping requires a plan and task evidence.
 """
 import argparse
+from collections import Counter
 import re
 import subprocess
 import sys
@@ -49,15 +50,16 @@ DEFERRAL = re.compile(r'\bknown gap\b|\bdeferred\b|\bfollow-?up\b|\bfor /review\
 OPEN_ID = re.compile(r'\bOPEN-\d{3}\b')
 OPEN_ROW = re.compile(r'^\|\s*(OPEN-\d{3})\s*\|(.*)$', re.M)
 PACKET = re.compile(r'^##\s*(T\d{3})\s*:', re.M)
-SUPERSEDED = re.compile(r'~~\s*(T\d{3})\s*~~')
+INDEX = re.compile(r'^[ \t]*-\s*\[[ xX~-]\]\s*(T\d{3})\b', re.M)
+SUPERSEDED = re.compile(r'^[ \t]*-(?:[ \t]*\[[ xX~-]\])?[ \t]*~~\s*(T\d{3})\s*~~[ \t]+superseded\b(?:[ \t]+by[ \t]+(T\d{3})\b)?', re.M | re.I)
 TICKS = re.compile(r'`([^`\s]+)`')
 CODE_SPAN = re.compile(r'`[^`]*`')
 EMPTY = ('', '—', '-', 'n/a')
 
 
 def header(text, key):
-    m = re.search(rf'^\**{re.escape(key)}:?\**:?\s*(.*)$', text or '', re.M)
-    return m.group(1).strip() if m else None
+    values = re.findall(rf'^[ \t]*\**{re.escape(key)}\**:\**[ \t]*(.*)$', text or '', re.M)
+    return values[0].strip() if len(values) == 1 else None
 
 
 def open_items(text):
@@ -102,7 +104,35 @@ def earlier(rule, dec):
     return not rule.startswith('DEC-') or int(rule[4:]) < int(dec[4:])
 
 
-def check(spec, pinned, plan, todo, open_text, commits, ship=False):
+def amendment_errors(spec, pinned, plan, decision):
+    """Check the owner's amendment against the old pin before replacing it."""
+    if not pinned or any(header(doc, 'Status') != 'Approved' for doc in (spec, pinned, plan)):
+        return ['owner amendments require an approved plan, spec and prior pin']
+    old = set(SPEC_ID.findall(pinned))
+    new = set(SPEC_ID.findall(spec))
+    errors = []
+    if new - old != {decision} or old - new:
+        errors.append('preserve existing IDs and add only the named decision')
+    body = dict(decisions(spec)).get(decision, '')
+    if not re.search(r'^(?:- )?Decided by: owner, \d{4}-\d{2}-\d{2}\b', body, re.M):
+        errors.append(f'{decision} needs Decided by: owner, YYYY-MM-DD')
+    amended = set(re.findall(r'\bREQ-\d{3}\b', ' '.join(
+        re.findall(r'^(?:- )?Amends: (.+)$', body, re.M))))
+    if not amended or not amended <= old:
+        errors.append(f'{decision} must name existing requirements in Amends:')
+
+    def requirements(text):
+        return dict(re.findall(r'^### (?:Requirement: )?(REQ-\d{3})\b(.*?)(?=^#{1,3} |\Z)',
+                               text, re.M | re.S))
+
+    before, after = requirements(pinned), requirements(spec)
+    changed = {key for key, value in before.items() if after.get(key, '').strip() != value.strip()}
+    if changed != amended:
+        errors.append('Amends: must match the changed requirement sections')
+    return errors
+
+
+def check(spec, pinned, plan, todo, open_text, commits, ship=False, tracker_done=()):
     """(failures, warnings), each a list of (file label, line, message).
 
     pinned is the spec text at the plan's pin, or None when it did not resolve.
@@ -111,6 +141,13 @@ def check(spec, pinned, plan, todo, open_text, commits, ship=False):
     """
     fail, warn = [], []
     items = open_items(open_text)
+
+    if ship:
+        for label, document in (('spec', spec), ('plan', plan)):
+            if header(document, 'Status') != 'Approved':
+                fail.append((label, 1, 'shipping requires exactly one Status: Approved header'))
+        if pinned is not None and pinned != spec:
+            fail.append(('plan', 1, 'spec differs from the pin; reconcile it under spec-pin.md before shipping'))
 
     if plan is not None:
         if pinned is None:
@@ -138,16 +175,43 @@ def check(spec, pinned, plan, todo, open_text, commits, ship=False):
         elif ship and disposition.split()[0].rstrip('—-') == 'Open':
             fail.append(('open', n, f'{oid} is still Open'))
 
-    superseded = set(SUPERSEDED.findall(plan or ''))
+    replacements = SUPERSEDED.findall(plan or '')
+    superseded = dict(replacements)
     starts = list(PACKET.finditer(todo or ''))
+    if ship:
+        indexed = INDEX.findall(plan or '')
+        packet_ids = [m.group(1) for m in starts]
+        for label, ids in (('plan', indexed + [tid for tid, _ in replacements]), ('todo', packet_ids)):
+            for tid, count in Counter(ids).items():
+                if count > 1:
+                    fail.append((label, 1, f'duplicate {tid} in {label}'))
+        active = set(indexed) - superseded.keys()
+        packets = set(packet_ids)
+        if not active:
+            fail.append(('plan', 1, 'shipping requires at least one active task'))
+        for tid in superseded:
+            seen = set()
+            target = tid
+            while target in superseded and target not in seen:
+                seen.add(target)
+                target = superseded[target]
+            if target not in active:
+                fail.append(('plan', 1, f'{tid} must resolve to an active task; check superseded by links'))
+        if tracker_done and todo is not None:
+            fail.append(('todo', 1, 'tracker evidence cannot override local packets'))
+        evidence = packets if todo is not None else set(tracker_done)
+        for tid in sorted(active - evidence):
+            fail.append(('todo', 1, f'{tid} has no packet or external completion evidence'))
+        for tid in sorted(set(tracker_done) - active):
+            fail.append(('plan', 1, f'{tid} is not an active task'))
     for i, m in enumerate(starts):
         end = starts[i + 1].start() if i + 1 < len(starts) else len(todo)
         body, tid, n = todo[m.start():end], m.group(1), todo[:m.start()].count('\n') + 1
-        status = re.search(r'\*\*Status:\*\*\s*(\w+)', body)
-        if not status:
+        statuses = re.findall(r'^[ \t]*\*\*Status:\*\*[ \t]*(.*)$', body, re.M)
+        if not statuses:
             fail.append(('todo', n, f'{tid} has no **Status:** line'))
-        elif ship and status.group(1) == 'Pending' and tid not in superseded:
-            fail.append(('todo', n, f'{tid} is Pending; finish it, or mark it superseded in the plan index'))
+        elif ship and tid not in superseded and [s.strip() for s in statuses] != ['Done']:
+            fail.append(('todo', n, f'{tid} must have exactly one Done status before shipping'))
 
     keep = protected(spec)
     for dec, body in decisions(spec):
@@ -187,7 +251,11 @@ def branch_commits(ticket, base):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('ticket')
-    parser.add_argument('--ship', action='store_true', help='also fail on Open items and Pending tasks')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--amendment', metavar='DEC-001', help='validate an owner amendment before re-pinning')
+    mode.add_argument('--ship', action='store_true', help='require approved, current records and completed work')
+    parser.add_argument('--tracker-done', action='append', default=[], metavar='T001',
+                        help='repeat for each verified Done task when packets live in an external tracker')
     parser.add_argument('--base', help='where the ticket branch starts (default: merge-base with origin/HEAD)')
     args = parser.parse_args(argv)
 
@@ -217,7 +285,23 @@ def main(argv=None):
     except (subprocess.CalledProcessError, OSError):
         notes.append(('git', 1, 'cannot find the branch base; commits not checked (pass --base)'))
 
-    fail, warn = check(spec, pinned, plan, todo, open_text, commits, args.ship)
+    errors = []
+    if args.amendment:
+        errors = amendment_errors(spec, pinned, plan, args.amendment)
+        if not errors:
+            # Only the validated decision may precede the new pin.
+            pinned = spec
+    fail, warn = check(spec, pinned, plan, todo, open_text, commits, args.ship, args.tracker_done)
+    fail.extend(('spec', 1, error) for error in errors)
+    if args.ship:
+        for label in ('spec', 'plan', 'todo', 'open'):
+            path = paths[label]
+            try:
+                if git('status', '--porcelain', '--', str(path)) or (
+                        path.exists() and git('show', f'HEAD:{path}') != read(path)):
+                    fail.append((label, 1, 'ticket record has uncommitted changes'))
+            except (subprocess.CalledProcessError, OSError):
+                fail.append((label, 1, 'cannot verify committed ticket record'))
     for label, n, msg in fail:
         print(f'FAIL {paths.get(label, label)}:{n}  {msg}')
     for label, n, msg in warn + notes:

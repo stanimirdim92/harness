@@ -41,9 +41,13 @@ Run the ledger check with `--ship` on the current tree
 python3 ~/.claude/skills/spec-driven-development/scripts/check-ledger.py <TICKET> --ship
 ```
 
-Any FAIL is **SHIP BLOCKED**: an `Open` item, a `Pending` task that is not
-superseded, a spec that changed after the plan pin, or untracked deferred work.
-Exit 2 is **SHIP BLOCKED** too. Warnings go into the report.
+For external task packets, read the designated tracker and record the source
+and status of each active task. Append `--tracker-done T001` once per verified
+Done task, using its actual ID. Missing evidence blocks release.
+
+Any failure or exit 2 is **SHIP BLOCKED**. Require committed ticket records,
+approved spec and plan, an exact spec pin, completion of every active task,
+no Open items and no untracked deferred work. Report warnings.
 
 `/release` never decides an open item itself. It may set an `OPEN-###`
 disposition only when a recorded owner decision backs it. That is a `DEC-###`

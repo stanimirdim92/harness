@@ -197,9 +197,11 @@ findings. Exit 3 means `codex` is not installed: no model runs, and you
 record **Cross-model: skipped (no codex)**. Exit 2 means it failed: record
 **Cross-model: Not verified** with the error.
 
-Before you stop a reviewer or the cross-model run as hung, run `journalctl -b`
-and look for a suspend and resume during its run. A run that spanned a suspend
-is not hung: it resumes with the machine, so let it finish.
+Before declaring a reviewer hung, check for suspend and resume during its
+run if system logs are available. After resume, check for new output or
+progress. A resume alone does not establish progress. The cross-model
+run keeps its original 30-minute limit (`CROSS_MODEL_TIMEOUT_SECONDS`).
+Treat a timeout as exit 2.
 
 Give each triggered specialist the code reviewer’s packet and the project's `REVIEW.md` too. Give `distributed-systems-reviewer` the plan's
 Failure Modes table as well, when the plan has one.
@@ -343,10 +345,12 @@ cite the lines they named (ADR 0173):
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Report each `moved` hit as a REQUIRED finding with the id `PTR-#` and its
-document line. A `changed in place` hit keeps its line: report it only when
-the document's words about that line no longer hold. Exit 2 means the check
-did not run: record **Stale pointers: Not verified**.
+Report confirmed moved or deleted references as REQUIRED with ID `PTR-#`
+and the document line. Inspect changed or uncertain hits against the code.
+Report only a confirmed wrong location or statement. Batch citation-only
+repairs under the editorial route in `../references/fix-routing.md`, check
+the corrected targets and pin, and attach evidence to the same round.
+Exit 2 means **Stale pointers: Not verified**.
 
 ### Ledger
 

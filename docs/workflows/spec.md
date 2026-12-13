@@ -108,6 +108,11 @@ python3 claude/skills/spec-driven-development/scripts/check-spec-review.py check
 
 ## The review contract
 
+- The first review is full. A fresh second reviewer can reuse unchanged
+  coverage under [review scope](../../claude/references/review-scope.md).
+  The reviewer checks the whole candidate for consistency and traces affected
+  claims back to source. Uncertain scope requires a full review.
+
 - The reviewer gets the candidate, the intake, the source text, the owner's
   decisions, the recon reports and the design evidence. It does not get the
   author's reasoning or an earlier review.

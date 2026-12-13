@@ -115,7 +115,12 @@ in the conversation where approval happened.
 
   Record it in one edit: a `DEC-###` that quotes the owner's words, with
   `Decided by: owner, <date>` and an `Amends:` line that names each
-  requirement, then the changed scenarios. Commit the spec. Re-pin the plan
+  requirement, then the changed scenarios. Use YYYY-MM-DD for the date.
+  Before replacing the old pin, run
+  `python3 ~/.claude/skills/spec-driven-development/scripts/check-ledger.py <TICKET> --amendment DEC-###`
+  with the new decision ID. Resolve failures first. This checks IDs, owner
+  attribution and changed requirement sections. Verify the owner's words
+  and the scope limits above separately. Commit the spec. Re-pin the plan
   (`spec-pin.md`) and update the acceptance criteria of the tasks that carry
   those requirements; set a `Done` task that no longer meets them back to
   `Pending`. `/test` and `/review` judge the candidate against the amended

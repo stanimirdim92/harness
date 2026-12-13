@@ -16,6 +16,8 @@ Approval Check, selected template and applicable contract/capability rules.
 Use `../references/repository-precedent.md` §1 for claimed reuse. This is a
 fresh judgment of specification correctness, not a review of code changes.
 
+Follow `../references/review-scope.md` for evidence reads and second reviews.
+
 ## Input
 
 The caller supplies the ticket scope, candidate spec path and exact candidate
@@ -30,6 +32,12 @@ source or design evidence is inaccessible, name it as Not verified.
 A report that mentions source coverage is not proof of coverage on its own.
 
 ## Review
+
+Read the current spec and intake once. Group source checks by requirement.
+For a focused second review, trace changed and removed behavior in both
+directions through the sources, scenarios, contracts, exclusions and tests.
+Check for contradictions across the full spec. Reopen implementation evidence
+for affected claims and any conflicting or newly discovered path.
 
 - Map every source behavior to an active requirement or explicit owner decision.
   Find dropped, broadened, narrowed, contradictory and invented behavior.

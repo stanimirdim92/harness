@@ -41,6 +41,10 @@ While a review remains (the count is below), dispatch a fresh
 Keep the packet to evidence. Your reasoning and earlier review reports stay
 out, so the judgment is independent.
 
+Use `review-scope.md` before dispatch. Include the round and mode in the
+packet. For a focused second review, identify the affected tasks, requirements, dependencies and verification steps.
+Keep all original evidence accessible.
+
 Act on the result:
 
 - **PASS** counts only when the report is complete: zero BLOCKER, zero

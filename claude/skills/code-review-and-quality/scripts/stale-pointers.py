@@ -6,17 +6,10 @@ with a line or a line range, in backticks. The build moves those lines and
 nobody updates the document; review caught it only by reading. This finds the
 mechanical cases, project-agnostic:
 
-- a pointer into a file the change modifies, whose line (both ends of a
-  range) reads differently at HEAD than at the pointer's revision. The hit
-  says "moved" when the old line text is still in the file at HEAD, and
-  "changed in place" when it is not: the pointer still names the right line,
-  but what the document says about it may be out of date;
-- a pointer into a file the change deletes or renames.
-
-A pointer's revision is the base, unless the candidate wrote it: then it is
-the last commit in base..HEAD that changed how often the document has that
-backticked pointer (`git log -S`). So a pointer the build already corrected
-is clean until its file changes again.
+Git diff hunks locate shifted range endpoints. A replacement with no
+unique location needs inspection. Deleted files also need correction.
+Track each occurrence separately through the document history so adding
+a second citation does not reset the first citation's revision.
 
 A bare line pointer (`:699`) continues the last pointer before it on the same
 document line and takes its file; with none before it, it is skipped.
@@ -36,6 +29,8 @@ Exit: 0 nothing stale · 1 at least one stale pointer · 2 usage or git error,
 or no spec.
 """
 import argparse
+from collections import defaultdict, deque
+from functools import lru_cache
 import json
 import re
 import subprocess
@@ -95,38 +90,75 @@ def resolve(name, tracked):
     return hits[0] if len(hits) == 1 else None
 
 
-def revision(base, doc_path, text):
-    """The commit in base..HEAD that last wrote `text` into the document, else base."""
-    _, sha = git('log', '-1', '--format=%h', f'-S`{text}`', f'{base}..HEAD', '--', doc_path)
-    return sha.strip() or base
+def dated_pointers(base, doc_path):
+    """Keep earlier occurrences when the same citation appears again."""
+    _, log = git('log', '--reverse', '--format=%h', f'{base}..HEAD', '--', doc_path)
+    previous = defaultdict(deque)
+    for rev in [base, *log.splitlines(), 'HEAD']:
+        lines = show(rev, doc_path)
+        if lines is None and rev == 'HEAD':
+            raise GitError(f'HEAD:{doc_path}')
+        current = defaultdict(deque)
+        for pointer in pointers('\n'.join(lines or [])):
+            key = pointer[2:]
+            origin = previous[key].popleft() if previous[key] else rev
+            current[key].append(origin)
+            if rev == 'HEAD':
+                yield pointer, origin
+        previous = current
+
+
+HUNK = re.compile(r'^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@', re.M)
+
+
+def line_change(hunks, k):
+    shift = 0
+    for start, old, target, new in hunks:
+        if k < start or (not old and k == start):
+            break
+        if k < start + old:
+            if old == new == 1 and start == target:
+                return 'changed in place'
+            return 'location uncertain'
+        shift += new - old
+    return 'moved' if shift else None
 
 
 def scan(base, doc_path):
-    _, doc = git('show', f'HEAD:{doc_path}')
     tracked = set(git('ls-tree', '-r', '--name-only', base)[1].splitlines()) | \
         set(git('ls-tree', '-r', '--name-only', 'HEAD')[1].splitlines())
-    changed = set(git('diff', '--name-only', '--no-renames', base, 'HEAD')[1].splitlines())
-    hits = []
-    for n, text, name, first, last in pointers(doc):
-        path = resolve(name, tracked)
-        if path is None or path not in changed:
-            continue
-        rev = revision(base, doc_path, text)
+
+    @lru_cache(maxsize=None)
+    def changes(rev, path):
         before = show(rev, path)
-        if before is None:
-            continue                      # the pointer cannot be about a file its revision lacks
         after = show('HEAD', path)
-        at = lambda lines, k: lines[k - 1] if lines is not None and 0 < k <= len(lines) else None
+        _, diff = git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '-U0',
+                      rev, 'HEAD', '--', path)
+        hunks = [(int(a), int(b or 1), int(c), int(d or 1))
+                 for a, b, c, d in HUNK.findall(diff)]
+        return before, after, hunks
+
+    hits = []
+    for (n, text, name, first, last), rev in dated_pointers(base, doc_path):
+        path = resolve(name, tracked)
+        if path is None:
+            continue
+        before, after, hunks = changes(rev, path)
+        if before is None:
+            continue
         if after is None:
             reason = f'file deleted since {rev}'
         else:
-            differ = [k for k in {first, last} if at(before, k) != at(after, k)]
-            if not differ:
+            states = {line_change(hunks, k) for k in {first, last} if 0 < k <= len(before)}
+            if 'moved' in states:
+                state = 'moved'
+            elif 'location uncertain' in states:
+                state = 'location uncertain'
+            elif 'changed in place' in states:
+                state = 'changed in place'
+            else:
                 continue
-            # The old text still at HEAD on another line: the line moved, and the pointer
-            # needs its new number. Nowhere at HEAD: the line was edited where it stands.
-            moved = any(at(before, k) in after for k in differ)
-            reason = f"line {'moved' if moved else 'changed in place'} since {rev}"
+            reason = f'line {state} since {rev}'
         lines = str(first) if first == last else f'{first}-{last}'
         hits.append({'doc': doc_path, 'line': n, 'pointer': text, 'path': path, 'lines': lines,
                      'since': rev, 'reason': reason})

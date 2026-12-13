@@ -22,7 +22,7 @@ its content with the spec at the current path. A path-only move preserves the pi
 | --- | --- |
 | Identical content, including a path-only move | Proceed with the pinned revision. |
 | Editorial change only | Re-pin the committed correction, report it and proceed. |
-| Owner amendment under `spec-quality-gates.md` §2 | Re-pin the committed amendment, update the affected task criteria, report it and proceed. |
+| Owner amendment under `spec-quality-gates.md` §2 | Run the §2 amendment check against the old pin. Re-pin the committed amendment, update affected criteria and reopen any task that no longer meets them. Report the result. |
 | Any other behavior change, or the Status line changed | Stop. Mark the plan Needs replan and the spec Needs reapproval as applicable. |
 | Pinned commit unavailable | Mark the plan Needs replan. Confirm unchanged requirements with the owner before re-pinning. |
 

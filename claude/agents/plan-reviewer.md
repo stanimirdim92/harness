@@ -16,6 +16,8 @@ Approval Check and `../references/repository-precedent.md` §1 for claimed
 reuse. This is a fresh judgment of whether the plan can be built as written,
 not a review of the spec's behavior or of code changes.
 
+Follow `../references/review-scope.md` for evidence reads and second reviews.
+
 ## Input
 
 The caller supplies the candidate plan and todo paths and the exact candidate
@@ -26,8 +28,12 @@ is never a Not verified item.
 
 ## Review
 
-Read every task packet and every file it names. Trace each claim to the
-repository.
+Read the plan and all task packets once. Walk the complete dependency graph
+and scenario mapping in both modes. In a full review, check every task's
+claims in the relevant sections of each named file. In a focused second
+review, repeat repository checks for affected tasks, their prerequisites,
+downstream consumers and shared fixtures. Rerun each affected surface search
+once across all tasks that use it.
 
 - **Order.** Walk the tasks in dependency order. After each task, state what
   the system does and which tests pass. Find a task that leaves the build or
@@ -103,8 +109,8 @@ could not read. You run nothing, so a runtime claim is never a Not verified
 item. Report it as a finding on the task's verification step when no task
 settles it.
 
-PASS means no BLOCKER or REQUIRED remains, every check above was applied to
-every task, and no evidence is missing. FAIL means findings require a revised
+PASS means no BLOCKER or REQUIRED remains, every task is covered under
+the selected mode, and no evidence is missing. FAIL means findings require a revised
 plan or a human decision. BLOCKED means the review could not finish or
 necessary evidence is unavailable. On a turn cap or tool failure, return
 BLOCKED and the unexamined tasks. Incomplete coverage is BLOCKED, never PASS.

@@ -81,6 +81,24 @@ class StalePointers(unittest.TestCase):
         self.assertEqual(self.found(hits), [(3, 'src/ui/Row.tsx', '7')])
         self.assertEqual(hits[0]['reason'], 'line changed in place since main')
 
+    def test_duplicate_line_elsewhere_does_not_imply_movement(self):
+        self.write('src/ui/Row.tsx', ROW.replace('row line 7', 'edited') + 'row line 7\n')
+        self.commit()
+        self.assertEqual(self.run_script()[1][0]['reason'], 'line changed in place since main')
+
+    def test_mixed_insert_and_edit_requires_inspection(self):
+        self.write('src/ui/Row.tsx', ROW.replace('row line 7', 'insert\nedited'))
+        self.commit()
+        self.assertEqual(self.run_script()[1][0]['reason'], 'line location uncertain since main')
+
+    def test_repeated_citation_does_not_reset_original(self):
+        self.write('src/ui/Row.tsx', 'insert\n' + ROW)
+        self.commit()
+        self.write(SPEC_PATH, SPEC + 'Again `src/ui/Row.tsx:7`.\n')
+        self.commit()
+        hits = self.run_script()[1]
+        self.assertEqual([h['line'] for h in hits if h['lines'] == '7'], [3])
+
     def test_bare_line_pointer_takes_the_file_before_it(self):
         self.write(SPEC_PATH, SPEC + 'Precedent: `src/ui/Row.tsx:1-2` (fixtures), `:9` (the call).\n')
         self.commit('a continued pointer')

@@ -24,16 +24,16 @@ independent check in `/review` tests this scenario.
 
 ### Reachability
 
-A BLOCKER or REQUIRED failure scenario starts from code,
-data or a caller that exists in the candidate, or it breaks an explicit MUST
-of the spec. Otherwise the finding is ADVISORY:
-- a scenario that needs code the repository does not have;
-- a scenario that needs a test author to forge or replay an internal value
-  on purpose, even under a MUST.
+Apply the disposition table when either condition holds:
 
-When `/review`'s independent check answers "not reachable today", the
-finding becomes ADVISORY unless it breaks a MUST. Grouping never raises it
-above ADVISORY.
+- An existing caller, state or data flow can produce the failure. Cite the path.
+- An explicit spec MUST covers this exact case, including a required behavior
+  whose implementation is missing. Cite the requirement and its applicable inputs.
+
+Otherwise cap the finding at ADVISORY, including after grouping. A forged or
+replayed internal value qualifies only if the contract explicitly requires
+handling that value or an existing path can produce it. A general MUST alone
+does not establish that obligation.
 
 ## Scope
 

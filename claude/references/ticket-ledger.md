@@ -48,6 +48,9 @@ and the branch's commits:
 python3 ~/.claude/skills/spec-driven-development/scripts/check-ledger.py <TICKET>
 ```
 
-`/review` runs it, and `/release` runs it with `--ship`, which also fails on an
-`Open` item and on a `Pending` task the plan index does not mark superseded.
+`/review` runs it, and `/release` runs it with `--ship`, which requires
+committed records, approved spec and plan, an exact pin, no `Open` items and
+a Done packet for each active task. Each approval header and task ID must
+be unique within its record. Keep at least one active task. Each superseded
+task must lead to an active replacement. For external packets follow `/release` §1.
 Run it after any work outside the pipeline, before the session ends.
