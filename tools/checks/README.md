@@ -16,7 +16,7 @@ edit what it guards.
 | `check-references.py` | A link between harness files points at a file, `#anchor` or `§Section` that no longer exists | every harness markdown file |
 | `check-rescore.py` | A commit changes a reviewer persona, `/review`, the reviewer triggers or risk tiers without a `Review-eval:` trailer (a result, or "not run - <reason>") | every commit since the check began, except those in `trailer-exempt.txt` |
 | `check-eval-trailer.py` | A commit changes a file the gate cases read (`tools/evals/workflow/watched.txt`) without an `Eval:` trailer (the gates result line, or "not run - <reason>"). Commits before the one that added the check are skipped | every commit since the check began, except those in `trailer-exempt.txt` |
-| `check-writing.py` | More than 20% of an ADR's sentences are over 25 words (the "Writing for humans" rule) | ADRs from 0073 on; pass a file to check any spec or plan |
+| `check-writing.py` | More than 20% of an ADR's sentences are over 25 words, or its prose uses a filler word such as `just` (the "Writing for humans" rule) | Sentence length on ADRs from 0073 on, filler words from 0176 on; pass a file to check any spec or plan |
 | `harness-map.py` | `docs/harness-map.html` no longer matches the files it describes | the generated map. Without `--check`, it rebuilds the page |
 | `standards.py` | `docs/STANDARDS.md` is out of date, a listed standard is cited nowhere, or a `Standard:` marker names an unlisted one | the standards registry. Without `--check`, it rebuilds the file |
 

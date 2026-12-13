@@ -177,9 +177,16 @@ ADRs. Code, commit messages, identifiers and quoted evidence are exempt.
 - Stack no more than three nouns ("queue retry policy").
 - Put steps, conditions and parallel items in a vertical list.
 - One topic per paragraph. Give the result first, then the reason.
+- Open each paragraph on its point, not on a recap of the last one
+  ("Now that...", "With this in place...").
+- Cut filler and pressure words: `just`, `simply`, `easy`, `very`,
+  `really`. Replace a vague qualifier (`often`, `significantly`, `most`)
+  with the number or the specific claim.
+- Link text names its destination, never "here".
+- Use bold only for a UI label or a critical fact.
 - When a result needs context, connect it to the user's goal in one sentence.
-- In a question to the owner, give each id (`DEC-004`, `OPEN-002`, `TD-001`)
-  with its meaning in a few words on first use.
+- Give each acronym, term or id (`DEC-004`, `OPEN-002`, `TD-001`) its
+  meaning in a few words on first use.
 - If the user says an explanation was unclear, explain it again in plain words.
   Use a concrete example when it helps. State any decision the user still needs to make.
 

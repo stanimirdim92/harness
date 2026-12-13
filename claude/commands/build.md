@@ -229,8 +229,7 @@ Typical examples:
   executor reports the blocker instead of building from memory of the design);
 - React rendering, bundle or data-fetching performance ->
   `vercel-react-best-practices`; animated transitions between UI states or
-  pages -> `vercel-react-view-transitions`; React Native or Expo ->
-  `vercel-react-native-skills`.
+  pages -> `vercel-react-view-transitions`.
 
 Every frontend task gets `vercel-composition-patterns`, `vite` and `vitest`,
 whether or not it touches a component API or build config. A frontend task

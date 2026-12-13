@@ -84,7 +84,6 @@ run one after another unless the owner asks for parallel work in that run.
 | Any frontend task | `vercel-composition-patterns`, `vite`, `vitest` |
 | React performance | `vercel-react-best-practices` |
 | Animated transitions between UI states | `vercel-react-view-transitions` |
-| React Native or Expo | `vercel-react-native-skills` |
 
 ## The checks
 

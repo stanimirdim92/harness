@@ -516,7 +516,7 @@ CONVENTIONS = [
     ('Fixed forms', '`Refs: LD-442` / `Task: T002`', 'Git trailers ending a ticket commit; `recall.py --trailer-only` reads `Refs:`', 'executor', 'skills/executor-development-discipline/SKILL.md', '### Ticket trailers'),
     ('Fixed forms', '`<type>[scope]: <description>`', 'Commit subject when the repository has no convention of its own', 'executor', 'skills/executor-development-discipline/SKILL.md', 'use Conventional Commits'),
     ('Fixed forms', '`path.md` §Section, `test-engineer` §6', 'A reference to a section; CI fails when the heading is gone', 'every file', '../tools/checks/check-references.py', 'NAMED = re.compile'),
-    ('Fixed forms', 'One instruction per sentence, 20 words or fewer', 'Prose a person reads: active voice, one word for one thing, steps in a list, result first; `check-writing.py` measures ADR sentences', 'every stage', 'AGENTS.md', 'ASD-STE100'),
+    ('Fixed forms', 'One instruction per sentence, 20 words or fewer', 'Prose a person reads: active voice, one word for one thing, steps in a list, result first; `check-writing.py` measures ADR sentences and flags filler words', 'every stage', 'AGENTS.md', 'ASD-STE100'),
     ('Fixed forms', '`file:line`', 'How evidence and findings point at code', 'reviewers', 'agents/blind-reviewer.md', 'file:line'),
     ('Status words', 'Draft / Approved / Needs reapproval / Superseded', 'Spec header; only a human sets Approved', '/spec', 'references/spec-quality-gates.md', 'Needs reapproval'),
     ('Status words', 'New / Modify / Remove / Rename / Bugfix', 'Spec `Change kind`', '/spec', 'references/templates/spec.md', 'Change kind:'),

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Fail when too many prose sentences in a file are longer than the writing rule allows.
+"""Fail when too many prose sentences are too long, or when prose uses a filler word.
 
 claude/AGENTS.md "Writing for humans" keeps a descriptive sentence
 to 25 words or fewer, and allows a break about 20% of the time. Nothing checked
 it: ADRs written in this repository after the rule landed still ran from 23% to
 38% long sentences (ADRs 0074, 0075). ADR 0077.
 
-Standard: ASD-STE100 (enforced: ADR sentence length)
+Standard: ASD-STE100 (enforced: ADR sentence length and filler words)
 
 What counts as a sentence: prose and list items. Code blocks, tables,
 headings, front matter and HTML comments are skipped. A list item is its own
@@ -16,9 +16,16 @@ letter or digit (an arrow, a dash, a middot) is not a word. Sentences under
 four words are left out of the count, so a list of short labels cannot dilute
 the share.
 
-Default scope: ADRs numbered FIRST_CHECKED_ADR and later. Older ADRs are dated
-records written before the rule, and the ADR README forbids rewriting them.
-Pass paths to check anything else, such as a project spec or plan.
+It also fails a file that uses a filler or pressure word in prose (`just`,
+`simply`, `easy`, `very`, `really`), from the same rule. Inline code and
+quoted text are skipped. Only lowercase words match, so a name such as "Easy
+Approach" passes.
+
+Default scope: ADRs numbered FIRST_CHECKED_ADR and later for sentence length,
+and FIRST_FILLER_ADR and later for filler words. Older ADRs are dated records
+written before each rule, and the ADR README forbids rewriting them. Pass
+paths to check anything else, such as a project spec or plan; both checks run
+on them.
 
 Usage:
     python3 tools/checks/check-writing.py            # the checked ADRs
@@ -33,6 +40,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ADR_DIR = ROOT / 'docs' / 'adr'
 FIRST_CHECKED_ADR = 73
+FIRST_FILLER_ADR = 176
+FILLER = re.compile(r'\b(just|simply|easy|very|really)\b')
 MAX_WORDS = 25
 MAX_SHARE = 0.20
 MIN_WORDS = 4
@@ -90,6 +99,15 @@ def sentences(text):
     return found
 
 
+def filler(text):
+    """[(line, word)] for each filler word in prose, inline code and quotes skipped."""
+    found = []
+    for line, unit in units(text):
+        unit = re.sub(r'`[^`]*`|"[^"]*"', '', unit)
+        found += [(line, m.group(1)) for m in FILLER.finditer(unit)]
+    return found
+
+
 def measure(text, max_words=MAX_WORDS):
     """(sentences, long sentences)."""
     all_ = sentences(text)
@@ -116,22 +134,27 @@ def main(argv=None):
     files = args.files or default_files()
     failed = 0
     for path in files:
-        all_, long = measure(path.read_text(encoding='utf-8'), args.max_words)
+        text = path.read_text(encoding='utf-8')
+        all_, long = measure(text, args.max_words)
         share = len(long) / len(all_) if all_ else 0.0
         bad = share > args.max_share
-        failed += bad
         try:
             name = path.resolve().relative_to(ROOT.parent)
         except ValueError:
             name = path
+        words = filler(text) if args.files or int(path.name[:4]) >= FIRST_FILLER_ADR else []
+        for line, word in words:
+            print(f'FAIL {name}:{line} filler word "{word}": cut it or give the specific claim')
+        failed += bad or bool(words)
         if bad or args.show:
             print(f'{"FAIL" if bad else "ok  "} {name}: {len(long)} of {len(all_)} sentences over '
                   f'{args.max_words} words ({share:.0%}, limit {args.max_share:.0%})')
             for line, words, s in long:
                 print(f'       {name}:{line} ({words} words) {s[:100]}{"…" if len(s) > 100 else ""}')
     if failed:
-        print(f'check-writing: {failed} file(s) over the limit. Split the sentences, or put '
-              'parallel items in a list (claude/AGENTS.md "Writing for humans").', file=sys.stderr)
+        print(f'check-writing: {failed} file(s) failed. Split long sentences, put parallel '
+              'items in a list, and cut filler words (claude/AGENTS.md "Writing for humans").',
+              file=sys.stderr)
         return 1
     if not args.show:
         print(f'check-writing: {len(files)} file(s) within the limit')

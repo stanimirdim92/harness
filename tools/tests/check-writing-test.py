@@ -59,6 +59,26 @@ class Verdict(unittest.TestCase):
         self.assertEqual(self.run_on(' '.join([LONG] * 2 + [SHORT] * 4), '--max-share', '0.4'), 0)
         self.assertEqual(self.run_on(' '.join([LONG] + [SHORT] * 4), '--max-words', '40'), 0)
 
+    def test_filler_word_fails_and_code_quotes_names_pass(self):
+        self.assertEqual(self.run_on('This change is just a rename of the file.'), 1)
+        self.assertEqual(self.run_on('The flag `just` and the phrase "very old" stay. '
+                                     'EARS means Easy Approach to Requirements.'), 0)
+        self.assertEqual(cw.filler('First line here.\n\nIt is really fast now.\n'), [(3, 'really')])
+
+    def test_filler_scope_starts_at_first_filler_adr(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = Path(d) / '0100-old.md', Path(d) / f'{cw.FIRST_FILLER_ADR:04d}-new.md'
+            for p in (old, new):
+                p.write_text('This change is just a rename of the file.')
+            saved = cw.default_files
+            cw.default_files = lambda: [old, new]
+            try:
+                self.assertEqual(cw.main([]), 1)
+                cw.default_files = lambda: [old]
+                self.assertEqual(cw.main([]), 0)
+            finally:
+                cw.default_files = saved
+
     def test_default_scope_starts_at_first_checked_adr(self):
         numbers = [int(p.name[:4]) for p in cw.default_files()]
         self.assertTrue(numbers)
