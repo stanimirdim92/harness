@@ -239,9 +239,13 @@ checkout its own test database. Never run two mutants in one checkout at once.
 
 A mutant is killed only when a test fails on the mutated behavior. A run that
 fails before its tests start (setup, database guard, timeout) is not a kill:
-re-run it or report it. A mutation tool's result counts only from a serial
+re-run it or report it. Before each run, the script confirms the mutant
+changed the file; after it, that the run printed a test summary. A failed
+check records ERROR, never survived. A mutation tool's result counts only from a serial
 run, one mutant per child process, such as a project runner's `--mutate`
-mode. Never use its parallel mode (ADR 0137). A tool mutates whole classes,
+mode. Never use its parallel mode (ADR 0137). Trust a tool's score only after
+a deliberately weak test shows survivors: zero survivors there means the
+mutants never ran a test. A tool mutates whole classes,
 so use it only when the candidate adds the class, and then in place of the
 scripted probes, never as well. In a fix round, probe only the conditions the
 fix adds or changes. A timed-out mutant proves nothing: count it apart, never
