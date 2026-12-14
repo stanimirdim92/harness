@@ -1,6 +1,6 @@
 ---
-name: audit
-description: Audit the whole project, run the app, screenshot every page in Chrome, fix the sure things and list the rest. Runs only when the user types /audit.
+name: codebase-audit
+description: Audit the whole project, run the app, screenshot every page in Chrome, fix the sure things and list the rest. Runs only when the user types /codebase-audit.
 disable-model-invocation: true
 argument-hint: "[optional focus]"
 ---
