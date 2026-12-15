@@ -63,6 +63,12 @@ change that
 adds a caller of the old defect, copies it, or depends on it makes it new, and
 then it is not pre-existing (ADR 0090).
 
+When you ask the owner how to handle a pre-existing defect, recommend a
+follow-up ticket. State what a fix inside the ticket costs: one more build,
+verify and review cycle at the ticket's depth. Fixing it inside the ticket is
+the owner's explicit choice. In LD-705, three neutral "new ticket or fix
+here?" questions each added a cycle of 1 to 1.5 hours.
+
 ## Review SARIF
 
 `/review` also writes its findings as SARIF 2.1.0 (OASIS), in one file per

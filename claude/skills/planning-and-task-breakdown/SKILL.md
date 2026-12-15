@@ -239,6 +239,13 @@ corrections do not. If the pinned spec changes behaviorally, the spec returns to
 `../../references/plan-quality-gates.md` §1 and
 `../../references/spec-pin.md`.
 
+When a replan adds a task that matches a High trigger in
+`../../references/risk-tiers.md`, such as a change to a queued job's payload,
+the approval request states the tier change and what it adds: Deep review,
+mutation probes and E2E in every round. Offer that task as a separate ticket.
+In LD-705, a DTO refactor added to a validation fix turned 45 minutes of code
+into 10 hours of gates.
+
 When reconciling an amendment, search the plan and its authoritative task file
 for superseded behavior. Update the technical approach, decisions, risks,
 verification, task index, and full task packets wherever affected. Reconcile
