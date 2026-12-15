@@ -196,7 +196,8 @@ Send only what is needed to start correctly:
   contract/invariant;
 - the task's `Design:` pointer, when it names a Figma locator;
 - the task's `Change-surface search` commands, when it has them;
-- the path of the project's `REVIEW.md` from the base branch, when there is one.
+- the path of the project's `REVIEW.md` from the base branch, when there is one;
+- "Deleting a test file needs owner approval: report it before deleting."
 
 Prefer pointers over pasted documents. Do not dump the full spec, plan, project
 rules, investigation transcript, or another agent's output. The previous
@@ -275,6 +276,10 @@ requiring an absent decision):
   `/spec`; a plan-level defect (wrong dependency, wrong workstream, missing
   verification command) routes toward `/plan`;
 - record the blocker in the completion report.
+
+Before you forward an executor's question to the owner, search the writers and
+callers to check that the case can happen. Settle what the code answers. Ask
+the rest with one concrete example: the input, today's result, the options.
 
 When the owner removes or replaces approved work mid-build, restate the change
 with one concrete record. Show its current behavior and the proposed behavior,

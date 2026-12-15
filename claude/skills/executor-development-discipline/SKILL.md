@@ -125,6 +125,11 @@ gap and its limit instead of claiming completion or expanding scope silently.
 Do not repeat an unchanged successful command without an intervening change or
 new condition that could affect its result.
 
+Before a hand break (a deliberate edit that must turn a test red), copy the
+file to a scratch path. Restore it from that copy, never with
+`git checkout -- <file>`, which also wipes your uncommitted work. Then confirm
+that `git diff` shows only your intended change.
+
 ## Retry from Evidence
 
 Never rerun an unchanged failing command merely hoping for a different result.

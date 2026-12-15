@@ -30,6 +30,9 @@ its assertions.
   many, the slowest, and the headroom above it.
 - **Scenario coverage.** Each requirement covers the cases that apply to it —
   primary, alternate, failure, recovery, boundary. Several scenarios may share one executed check when its assertions distinguish their outcomes.
+  Example: for each console argument or option, state what a malformed value
+  does (reject or ignore) and whether 0 or an empty value means "no filter".
+  In LD-702 a mistyped id silently widened three commands' scope.
 - **Quality characteristics are requirements or explicit exclusions**,
   never silence, wherever they apply. Check the change against each
   ISO/IEC 25010:2023 product quality characteristic. The triggers are
