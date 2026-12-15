@@ -129,7 +129,11 @@ there, and removes it.
 
 Take the commands from the plan's Verification Strategy (Integrated), and the
 setup command from the project's `CLAUDE.md` when a fresh worktree needs one
-(dependencies, environment).
+(dependencies, environment). Pass each command as written. Leave out a command
+that changes files, such as a formatter (`pint --dirty`): in a clean merge it
+checks nothing. Record "formatter: covered by the pre-commit hook" for it. A
+check variant you build yourself (`pint --test`) ignores the project's own
+excludes and rules (LD-706).
 
 - Exit 0: record the result line ("Base: current" or every check passing).
 - Exit 1: a merge conflict or a failing check is **NO-GO**. The next command
@@ -339,6 +343,10 @@ After the verdict, ask the owner one multi-select question:
    ticket for it instead (`build.md` §Review fixes);
 2. group remaining advisories in a follow-up Jira ticket. Offer a draft from the saved review with each round, finding ID, location and recommendation. On selection use Jira intake, then record the created key against the included findings. Keep unfiled items visible in the handoff; a draft alone is not a filed ticket;
 3. post the ship summary as a comment on the Jira ticket.
+
+After GO, recommend option 2, unless an advisory changes behavior a user
+sees. A fix round repeats review, and its fixes raise new advisories: LD-706's
+three rounds after GO took it from $93 to $164.
 
 Do nothing until the owner selects. With no selection, stop. A fix round
 makes a new candidate, so this verdict no longer applies to it.

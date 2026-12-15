@@ -80,9 +80,13 @@ its isolation guard refuses what it cannot resolve. Do not use variables such
 as `$SCR`, `$PW` or `$HOME` in paths. Do not source `.env` inline; start
 services with the project's own commands.
 
-Run long commands (the full suite, a dev server, a worker) with the Bash
-tool's background option. Wait for its completion notice, then read its output
-file. Never poll with `pgrep -f` or `pkill -f` loops. Their pattern matches
+Run a finite command (a test suite, a build, a check) in the foreground with
+the Bash `timeout` set to 600000, and read its result before the next step.
+Your handback ends your turn, and a background completion notice never reaches
+you after it. Use the Bash tool's background option only for a process that
+keeps running, such as a dev server or a worker. When a run hits the timeout,
+rerun it once in the foreground and report both runs.
+Never poll with `pgrep -f` or `pkill -f` loops. Their pattern matches
 their own command line, so the loop never ends and `pkill -f` can kill your
 own shell. To wait for a server to listen or a log line to appear, use
 `Monitor`. Stop a background task with `TaskStop` and its task id.
@@ -261,9 +265,9 @@ its normal runner; cite a matching run on this candidate when available. The mut
 only production-code edit you may make, it lasts one test run, and it is never
 committed. If a file cannot be restored exactly, stop and report it.
 
-When the full suite is due and matching executed evidence is missing, start it in the background as your first run
-(§1). Do the browser and runtime checks while it runs. Do not start mutation
-probes until it finishes: a mutant must never be in the tree during that run.
+When the full suite is due and matching executed evidence is missing, run it first, in the foreground
+(§1). Do the browser and runtime checks and the mutation probes after it
+finishes: a mutant must never be in the tree during that run.
 For a parallel isolation fix, exercise the affected workers together via the project
 runner. Serial passes on edited files cannot establish process isolation.
 Run the full suite once; never re-run it on your own judgment. A failure in

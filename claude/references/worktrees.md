@@ -12,6 +12,10 @@ tip. Check the branch and its commits before treating a reopened checkout as fre
 | Codex CLI | Run `codex-worktree <ticket>`. It uses `.codex/worktrees/<ticket>` and branch `codex/<ticket>`, reuses an existing ticket branch, and retains the checkout after exit. |
 | Codex desktop | Choose Worktree in a new chat and attach a branch before dispatching writers. |
 
+Start another ticket in a new session while an agent you dispatched still runs
+here. `EnterWorktree` moves the whole session, and that agent's shell commands
+then fail until you switch back.
+
 Sequential executors use the ticket checkout. Concurrent writers need separate
 checkouts under [parallel workstreams](parallel-workstreams.md). The verifier
 uses its own checkout of the candidate commit. A reviewer needs independent

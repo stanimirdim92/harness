@@ -393,6 +393,10 @@ The plan checks in §1 still apply; task resume does not.
    warning.
    When a prior fix causes a new finding, check whether removing its mechanism
    satisfies the approved behavior. Choose the smallest fix that covers the failure.
+   An owner-selected fix stays a fix. When a constraint seems to block it,
+   find the narrowest fix that keeps the constraint, then ask the owner and
+   name that fix. A ledger record in its place needs the owner's yes (LD-706:
+   a CSV-only fix kept REQ-005).
 3. Group findings that touch the same files into one workstream. Dispatch a
    fresh executor per workstream; never resume a build executor. Its packet
    carries, for each finding: id, `file:line`, claim, failure scenario and

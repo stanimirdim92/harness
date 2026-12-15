@@ -108,6 +108,20 @@ class StalePointers(unittest.TestCase):
         self.assertEqual(self.found(hits), [(7, 'src/ui/Row.tsx', '9')])
         self.assertEqual(hits[0]['pointer'], ':9')
 
+    def test_bare_line_pointer_takes_a_bare_file_span_before_it(self):
+        # The LD-706 todo shape (cb27ecfd3): `path` (`:33-46` add ...; `:55-60` unskip ...).
+        self.write(SPEC_PATH, SPEC + '- `src/ui/Row.tsx` (`:9` the call; `:2` the header)\n')
+        self.commit('a file span, then bare line spans')
+        self.write('src/ui/Row.tsx', ROW.replace('row line 8\n', 'row line 8\nnew line\n')); self.commit()
+        rc, hits = self.run_script()
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.found(hits), [(7, 'src/ui/Row.tsx', '9')])
+
+    def test_bare_line_pointer_after_an_unknown_file_span_is_skipped(self):
+        self.write(SPEC_PATH, SPEC + '- `src/ui/Missing.tsx` (`:9` the call)\n'); self.commit('unknown file')
+        self.write('src/ui/Row.tsx', ROW.replace('row line 8\n', 'row line 8\nnew line\n')); self.commit()
+        self.assertEqual(self.run_script(), (0, []))
+
     def test_bare_line_pointer_with_no_file_before_it_is_skipped(self):
         self.write(SPEC_PATH, SPEC + 'See `:9`.\n'); self.commit('an orphan')
         self.write('src/ui/Row.tsx', ROW.replace('row line 8\n', 'row line 8\nnew line\n')); self.commit()

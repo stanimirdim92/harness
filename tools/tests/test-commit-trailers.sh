@@ -92,5 +92,50 @@ run allow 'git log --grep "commit -m"'
 run allow 'composer test'
 run allow 'echo "git commit -m x" > notes.txt && git tag v1'
 
+# The trailer block must parse: a blank line between Task: and Co-Authored-By:
+# leaves Refs: in the body, where `git interpret-trailers --parse` and
+# recall.py --trailer-only cannot see it (LD-706, 7fb5fefa2).
+printf 'Rank the feed\n\nRefs: LD-442\nTask: T002\n\nCo-Authored-By: A <a@b.c>\n' > "$TMP/split.txt"
+printf 'Rank the feed\n\nRefs: LD-442\nTask: T002\nCo-Authored-By: A <a@b.c>\n' > "$TMP/joined.txt"
+SPLIT_HEREDOC="git commit -m \"\$(cat <<'EOF'
+Rank the feed
+
+Refs: LD-442
+Task: T002
+
+Co-Authored-By: A <a@b.c>
+EOF
+)\""
+JOINED_HEREDOC="git commit -m \"\$(cat <<'EOF'
+Rank the feed
+
+Refs: LD-442
+Task: T002
+Co-Authored-By: A <a@b.c>
+EOF
+)\""
+run deny  "$SPLIT_HEREDOC"
+run deny  'git commit -m "Rank the feed" -m "Refs: LD-442" -m "Co-Authored-By: A <a@b.c>"'
+run deny  'git commit -F split.txt'
+run allow "$JOINED_HEREDOC"
+run allow 'git commit -m "Rank the feed" -m "Refs: LD-442
+Co-Authored-By: A <a@b.c>"'
+run allow 'git commit -F joined.txt'
+
+# --trailer-block: every session checks the block, but needs no Refs:.
+run_block() {  # expected command
+  local expected="$1" cmd="$2" out decision
+  out="$(jq -n --arg c "$cmd" --arg d "$TMP" '{tool_input: {command: $c}, cwd: $d}' | bash "$HOOK" --trailer-block)"
+  decision="$(jq -r '.hookSpecificOutput.permissionDecision // "allow"' <<<"${out:-{\}}")"
+  if [ "$decision" = "$expected" ]; then PASS=$((PASS + 1))
+  else FAIL=$((FAIL + 1)); echo "FAIL --trailer-block expected $expected, got $decision: $cmd"; fi
+}
+run_block deny  "$SPLIT_HEREDOC"
+run_block deny  'git commit -F split.txt'
+run_block allow "$JOINED_HEREDOC"
+run_block allow 'git commit -m "Rank the feed"'
+run_block allow 'git commit -m "Rank the feed" -m "Co-Authored-By: A <a@b.c>"'
+run_block allow 'git status'
+
 echo "test-commit-trailers: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

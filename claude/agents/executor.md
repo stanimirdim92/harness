@@ -91,9 +91,13 @@ commits. Do not invoke it again.
 Edit source and test files with Edit or Write, never a Bash heredoc, `sed -i`
 or a script. The PostToolUse formatter hook runs only on Edit and Write.
 
-Run a long command (the full suite, a dev server, a worker) with the Bash
-tool's background option. Wait for its completion notice, then read its output
-file. To wait for a server to listen or a log line to appear, use `Monitor`.
+Run a finite command (a test suite, a build, a check) in the foreground with
+the Bash `timeout` set to 600000, and read its result before the next step.
+Your handback ends your turn, and a background completion notice never reaches
+you after it. Use the Bash tool's background option only for a process that
+keeps running, such as a dev server or a worker. When a run hits the timeout,
+rerun it once in the foreground and report both runs.
+To wait for a server to listen or a log line to appear, use `Monitor`.
 Stop a background task with `TaskStop` and its task id. Never poll with
 `pgrep -f` or `pkill -f` loops: the pattern matches its own command line.
 

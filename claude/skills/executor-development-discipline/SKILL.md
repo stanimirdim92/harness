@@ -197,7 +197,9 @@ it against:
 - the "Important" and "Always check" lists of the project's `REVIEW.md`, when
   the packet has one;
 - the project and module rules the packet names;
-- §Search Before You Add and §Comments.
+- §Search Before You Add and §Comments;
+- each new or renamed test name: it claims only what its assertions check.
+  A name that covers several routes or cases has an exact assertion for each.
 
 Fix what you find, then run the focused verification again.
 

@@ -11,8 +11,8 @@ unique location needs inspection. Deleted files also need correction.
 Track each occurrence separately through the document history so adding
 a second citation does not reset the first citation's revision.
 
-A bare line pointer (`:699`) continues the last pointer before it on the same
-document line and takes its file; with none before it, it is skipped.
+A bare line pointer (`:699`) takes the file of the last pointer or bare file
+span (`src/Foo.php`) before it on the same document line; with none, it is skipped.
 A bare file name or a partial path resolves to the one tracked path (at the
 base or at HEAD) that ends with it; an ambiguous or unknown name is skipped.
 A document line that names a commit (a 7-40 character hex sha in backticks) dates
@@ -41,7 +41,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'references'))
 from ticket_paths import ticket_file
 
 CODE_SPAN = re.compile(r'`([^`\n]+)`')
-POINTER = re.compile(r'([\w./-]*[\w-]\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?')
+FILE = r'[\w./-]*[\w-]\.[A-Za-z0-9]+'
+POINTER = re.compile(rf'({FILE}):(\d+)(?:-(\d+))?')
+FILE_SPAN = re.compile(FILE)
 BARE = re.compile(r':(\d+)(?:-(\d+))?')
 SHA = re.compile(r'`(?=[0-9]*[a-f])[0-9a-f]{7,40}`')
 
@@ -77,6 +79,8 @@ def pointers(doc):
             elif path and (m := BARE.fullmatch(span.strip())):
                 first, last = m.group(1), m.group(2)
             else:
+                if FILE_SPAN.fullmatch(span.strip()):
+                    path = span.strip()
                 continue
             found.append((n, m.group(0), path, int(first), int(last or first)))
     return found

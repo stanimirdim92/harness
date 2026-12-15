@@ -13,6 +13,12 @@
 # too — a broken hook must not wedge a build. `Task:` is not required: an
 # unplanned commit has no task id.
 #
+# Every `Refs:` and `Task:` line must also be a git trailer: in the message's
+# last paragraph, where `git interpret-trailers --parse` finds it. A blank line
+# before `Co-Authored-By:` moves them into the body (LD-706, 7fb5fefa2). With
+# `--trailer-block` (settings.json, every session) the hook checks only this,
+# and requires no `Refs:`.
+#
 # Exit 0 always; the decision is JSON on stdout, per
 # https://code.claude.com/docs/en/hooks.
 set -uo pipefail
@@ -24,6 +30,7 @@ command -v jq >/dev/null || {
   exit 0
 }
 
+MODE="${1:-require}"
 input="$(cat)"
 command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)"
 cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
@@ -40,6 +47,48 @@ deny() {
   exit 0
 }
 
+
+# The message git will store for one commit command: its -m arguments joined
+# as paragraphs, with a `$(cat <<'EOF' … EOF)` body unwrapped. Prints nothing
+# when python3 is missing or the command does not split.
+rebuild_message() {
+  command -v python3 >/dev/null || return 0
+  SEGMENT="$1" python3 - <<'PY' 2>/dev/null
+import os, re, shlex
+try:
+    words = shlex.split(os.environ['SEGMENT'])
+except ValueError:
+    raise SystemExit(0)
+at = next((k for k in range(1, len(words)) if words[k] == 'commit' and words[k - 1] == 'git'), None)
+if at is None:
+    raise SystemExit(0)
+args, parts, k = words[at + 1:], [], 0
+while k < len(args):
+    word = args[k]
+    if word == '--message' or re.fullmatch(r'-[a-zA-Z]*m', word):
+        if k + 1 < len(args):
+            parts.append(args[k + 1])
+        k += 2
+        continue
+    if word.startswith('--message='):
+        parts.append(word[len('--message='):])
+    elif m := re.fullmatch(r'-[a-zA-Z]*m(.+)', word):
+        parts.append(m.group(1))
+    k += 1
+heredoc = re.compile(r"\$\(cat <<-?\s*['\"]?(\w+)['\"]?\n(.*?)\n\1\s*\)", re.S)
+print('\n\n'.join(heredoc.sub(lambda m: m.group(2), part).strip('\n') for part in parts))
+PY
+}
+
+# 0 when each `Refs:` and `Task:` line of the message is a parsed git trailer.
+trailer_block_ok() {
+  local cited parsed line
+  cited="$(grep -E '^(Refs|Task):[[:space:]]*[^[:space:]]' <<<"$1" | sed -E 's/:[[:space:]]*/: /; s/[[:space:]]+$//')" || return 0
+  parsed="$(git interpret-trailers --parse <<<"$1" 2>/dev/null | sed -E 's/:[[:space:]]*/: /; s/[[:space:]]+$//')" || return 0
+  while IFS= read -r line; do
+    grep -Fxq -- "$line" <<<"$parsed" || return 1
+  done <<<"$cited"
+}
 
 # Strip git global options (`git -C dir`, `git -c k=v`, `git --no-pager`) and
 # expand the .gitconfig aliases that reach `commit`, the same normalisation
@@ -92,6 +141,7 @@ for segment in "${segments[@]}"; do
   # `--fixup`) or opens an editor: nothing to check here.
   if grep -Eq '(^|[[:space:]])(-m|--message)([[:space:]=]|$)|(^|[[:space:]])-[a-zA-Z]*m([[:space:]]|$)' <<<"$flags"; then
     message="$segment"
+    stored="$(rebuild_message "$segment")"
   elif grep -Eq '(^|[[:space:]])(-F|--file)([[:space:]=]|$)' <<<"$flags"; then
     file="$(grep -Eo '(^|[[:space:]])(-F|--file)(=|[[:space:]]+)("[^"]+"|'"'"'[^'"'"']+'"'"'|[^[:space:]]+)' <<<"$segment" | head -1 \
             | sed -E 's/^[[:space:]]*(-F|--file)(=|[[:space:]]+)//; s/^["'"'"']//; s/["'"'"']$//')"
@@ -99,11 +149,15 @@ for segment in "${segments[@]}"; do
     [ "$file" = "-" ] && continue        # message on stdin
     case "$file" in /*) path="$file" ;; *) path="${cwd:-.}/$file" ;; esac
     message="$(cat "$path" 2>/dev/null)" || continue
+    stored="$message"
   else
     continue
   fi
 
-  if ! grep -Eq "$refs" <<<"$message"; then
+  if [ -n "$stored" ] && ! trailer_block_ok "$stored"; then
+    deny "The commit message's \`Refs:\`/\`Task:\` lines are not git trailers: \`git interpret-trailers --parse\` does not return them, so plan coverage cannot find this commit. Put every trailer (\`Refs:\`, \`Task:\`, \`Co-Authored-By:\`) in the last paragraph, one per line, with no blank line between them."
+  fi
+  if [ "$MODE" = require ] && ! grep -Eq "$refs" <<<"$message"; then
     deny "End the commit message with git trailers: a blank line, then \`Refs: <TICKET>\` (for example \`Refs: LD-442\`) and, for a planned task, \`Task: T###\` on the next line (executor-development-discipline §Ticket trailers). Plan coverage finds a ticket's commits by \`Refs:\`."
   fi
 done

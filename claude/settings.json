@@ -173,6 +173,11 @@
             "type": "command",
             "command": "$HOME/.claude/hooks/require-isolated-test-runner.sh",
             "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/require-commit-trailers.sh --trailer-block",
+            "onFailure": "block"
           }
         ]
       },
