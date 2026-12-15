@@ -43,7 +43,8 @@ Each save keeps the stage's earlier reports. When a report says it carried evide
 The saved report is evidence from the previous stage. Reconcile its identity, outcome, outstanding checks and stage-owned changes with Git and cited artifacts, including dirty-tree hashes, before accepting it. A clean HEAD match alone is insufficient. A later FAIL or BLOCKED supersedes an earlier pass for that stage. For legacy or unavailable records, accept the complete report from this conversation or supplied by the owner under the same checks. If saving fails, give the owner the full report and say it must be carried across the session switch. Missing, conflicting or unexplained evidence blocks the gate.
 
 Every completion message must identify the repository root, branch, base
-revision, HEAD, commit range, and clean/dirty state, plus the pinned spec and
+revision (`git merge-base <default branch> HEAD`, not the tip of the default
+branch), HEAD, commit range, and clean/dirty state, plus the pinned spec and
 plan revisions when they exist. If the authorized candidate contains
 uncommitted work, also list its staged, unstaged, and untracked paths and a
 deterministic hash of each diff or file set. Later stages accept only the exact

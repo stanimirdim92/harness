@@ -276,6 +276,11 @@ requiring an absent decision):
   verification command) routes toward `/plan`;
 - record the blocker in the completion report.
 
+When the owner removes or replaces approved work mid-build, restate the change
+with one concrete record. Show its current behavior and the proposed behavior,
+and confirm before any revert, commit or ledger change. In LD-707, two short
+reversals each produced a revert that was then undone; one example settled it.
+
 ## 3. Completion
 
 For sequential and parallel builds alike, run affected checks after each

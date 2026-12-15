@@ -165,6 +165,11 @@ recommendation:
   outcome the owner accepts: "An admin saves a change while cache invalidation
   is down. May the next import use yesterday's list?" Ask about tolerable
   staleness only if stale reads are allowed.
+- For a bug report, find where it occurs in production: a log line, an
+  incident, or the provider's documentation of the input. Look first. When
+  the only reproduction is synthetic, such as a test mutation, say so and ask
+  the owner to confirm the fix is still wanted. LD-707 ran from intake to
+  `/build` on a payload shape that the provider never sends.
 - Quantify a word such as "recent" when the boundary changes acceptance.
 - Push back on scope that one `/spec` cannot hold, and propose a split.
 - Stop asking when talk cannot settle the question: layout, feel, or

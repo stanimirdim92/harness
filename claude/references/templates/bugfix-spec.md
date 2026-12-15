@@ -45,6 +45,8 @@ Approved at: —
 - Frequency: [always / intermittent + observed rate]
 - Affected versions/environments: [...]
 - Evidence: [failing test, log excerpt, query result, screenshot]
+- Occurs in production: [log line, incident or provider doc; or "synthetic
+  only — owner confirmed the fix is wanted on <date>"]
 - Scope of impact: [who or what data is affected, and whether any of it is
   already wrong and needs correcting separately from the fix]
 
