@@ -12,6 +12,9 @@ When the plan or todo changes after the second review (`plan-review-gate.md`
 REQUIRED finding and per other change. Exit 3 means the owner has not
 accepted them yet; exit 0 means the owner has.
 
+Commits after the review that change no path under `## Reviewed inputs` keep
+the receipt valid; the plan and todo bytes must still match.
+
 Usage:
     check-plan-review.py fingerprint PLAN [--todo TODO]
     check-plan-review.py check PLAN [--todo TODO] RECEIPT
@@ -27,7 +30,7 @@ fingerprint = review_receipt.fingerprint
 
 def verify(files, receipt: Path) -> list[str]:
     return review_receipt.verify(files, receipt, '# Plan review receipt',
-                                 '## Independent plan review', 'PLAN', 'TD')
+                                 '## Independent plan review', 'PLAN', 'TD', rebind=True)
 
 
 if __name__ == '__main__':

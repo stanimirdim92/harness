@@ -79,6 +79,10 @@ class CheckLedger(unittest.TestCase):
             '\n### DEC-002 — UTC\n- Decided by: owner, 2026-12-13\n- Amends: REQ-001\n')
         check = lambda text: cl.amendment_errors(text, SPEC, PLAN, 'DEC-002')
         self.assertEqual(check(spec), [])
+        draft_plan = PLAN.replace('Status: Approved', 'Status: Draft')
+        self.assertEqual(cl.amendment_errors(spec, SPEC, draft_plan, 'DEC-002'), [])
+        draft_spec = SPEC.replace('Status: Approved', 'Status: Draft')
+        self.assertTrue(cl.amendment_errors(spec, draft_spec, PLAN, 'DEC-002'))
         for bad in (spec.replace('owner,', 'default,'), spec.replace('UTC', 'stored').replace('use', 'are'),
                     spec.replace('Amends: REQ-001', 'Amends: REQ-002'),
                     spec + '\n### Requirement: REQ-002 — extra\n'):

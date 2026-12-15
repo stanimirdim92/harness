@@ -80,6 +80,9 @@ takes the next unused number.
   capability map, "every" means every requirement of the modules the plan
   covers; the remaining modules are listed under `Not yet planned`, never
   silently absent.
+- **A requirement that applies to every in-scope item maps to each task that
+  delivers items**, a task split out for a subset included. Moving items into
+  their own task or wave keeps the requirements they share.
 - **A withdrawn requirement stays in the coverage table**, marked withdrawn,
   rather than being deleted from it. Deleting the row makes a dropped
   requirement indistinguishable from one that was never specified.

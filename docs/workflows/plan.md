@@ -26,7 +26,7 @@ flowchart TD
   V -->|first FAIL: correct the plan| D
   V -->|second FAIL: correct, list a disposition per finding| A
   V -->|BLOCKED| B[Report the blocker; no approval request]
-  V -->|PASS| E[Receipt bound to the plan and todo bytes and HEAD]
+  V -->|PASS| E[Receipt bound to the plan and todo bytes and HEAD; unrelated later commits keep it]
   E --> A[Approval request with Pre-authorizations]
   A --> H[Owner approves the plan]
   H -->|receipt stale or absent| V

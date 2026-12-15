@@ -110,8 +110,28 @@ None
         self.todo.write_text('## T001: Changed task\n')
         self.assertTrue(self.verify())
 
-    def test_changed_head_fails(self):
-        self.git('commit', '--allow-empty', '-qm', 'changed base')
+    def commit_file(self, path, text='x\n'):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+        self.git('add', path)
+        self.git('commit', '-qm', f'change {path}')
+
+    def test_head_moved_by_unrelated_commits_passes(self):
+        self.commit_file('docs/tickets/OTHER/OTHER-SPEC.md')
+        self.assertEqual(self.verify(), [])
+        result = subprocess.run(['python3', str(CHECKER), 'check', str(self.plan), '--todo', str(self.todo),
+                                 str(self.receipt)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('reviewed inputs unchanged', result.stdout)
+
+    def test_head_moved_by_a_reviewed_input_change_fails(self):
+        self.commit_file('docs/tickets/T/T-SPEC.md')
+        self.assertTrue(self.verify())
+
+    def test_head_that_does_not_descend_from_the_review_fails(self):
+        self.git('checkout', '-q', '--orphan', 'elsewhere')
+        self.git('commit', '--allow-empty', '-qm', 'unrelated root')
         self.assertTrue(self.verify())
 
     def test_plan_without_todo_has_its_own_identity(self):

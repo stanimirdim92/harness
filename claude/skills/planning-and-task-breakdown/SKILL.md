@@ -112,6 +112,8 @@ answer is an open question for the owner, not a gap to leave (ADR 0134).
 - Every task uses stable `T###` ids and carries its requirements, acceptance
   criteria, verification, dependencies, workstream, material context pointers,
   likely areas, and estimated scope.
+- An acceptance criterion that restates a spec condition quotes it word for
+  word. A paraphrase drifts: "on the machine" became "of this task" (LD-556).
 - A task that builds a surface whose requirement cites a design carries that
   design locator in its `Design:` pointer, copied from the spec. `/build`
   gives the Figma tools only to a task with a Figma `Design:` pointer.

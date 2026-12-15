@@ -33,9 +33,34 @@ def fingerprint(*files: Path) -> str:
     return 'sha256:' + digest + '@git:' + head.decode('ascii')
 
 
-def verify_owner_close(files, fields, body, report_heading: str, prefix: str, decision: str) -> list[str]:
+def bound_candidate(files, recorded, inputs: str, rebind: bool) -> str:
+    """The fingerprint the receipt must name.
+
+    With rebind, that is the recorded one when the candidate bytes match and
+    the commits since its HEAD change no path listed under the reviewed inputs.
+    """
+    actual = fingerprint(*files)
+    digest, sep, old = (recorded or '').partition('@git:')
+    paths = re.findall(r'(?<![\w./-])(?:[\w.-]+/)*[\w-]+\.[A-Za-z0-9]+', inputs)
+    if not rebind or recorded == actual or not sep or not paths or digest != actual.partition('@git:')[0]:
+        return actual
+    repo = str(files[0].resolve().parent)
+
+    def git(*args):
+        return subprocess.run(['git', '-C', repo, *args], capture_output=True, text=True)
+
+    changed = git('diff', '--name-only', old, 'HEAD')
+    if git('merge-base', '--is-ancestor', old, 'HEAD').returncode or changed.returncode:
+        return actual
+    touched = any(a == b or a.endswith('/' + b) or b.endswith('/' + a)
+                  for a in changed.stdout.split() for b in paths)
+    return actual if touched else recorded
+
+
+def verify_owner_close(files, fields, body, report_heading: str, prefix: str, decision: str,
+                       candidate: str) -> list[str]:
     """A candidate changed after its second review. Returns [PENDING] when only the owner's acceptance is missing."""
-    expected = {'Candidate': fingerprint(*files), 'Reviews': '2'}
+    expected = {'Candidate': candidate, 'Reviews': '2'}
     errors = [f'{key}: expected {value}, got {fields.get(key)!r}'
               for key, value in expected.items() if fields.get(key) != value]
     if set(fields) - {'Accepted by'} != set(expected) | {'Result', 'BLOCKER', 'REQUIRED', 'Not verified'}:
@@ -81,8 +106,11 @@ def verify_owner_close(files, fields, body, report_heading: str, prefix: str, de
 
 
 def verify(files, receipt: Path, title: str, report_heading: str, prefix: str,
-           decision: str) -> list[str]:
-    """`decision` is the id prefix of the owner decisions a disposition may name."""
+           decision: str, rebind: bool = False) -> list[str]:
+    """`decision` is the id prefix of the owner decisions a disposition may name.
+
+    `rebind` accepts a receipt whose HEAD only unrelated commits moved (`bound_candidate`).
+    """
     text = receipt.read_text(encoding='utf-8')
     # Only the header, never the quoted report, may supply the receipt fields.
     blocks = re.split(r'\n[ \t]*\n', text.strip(), maxsplit=2)
@@ -94,12 +122,13 @@ def verify(files, receipt: Path, title: str, report_heading: str, prefix: str,
         if not sep or key in fields:
             return ['malformed or duplicate receipt field']
         fields[key] = value
+    candidate = bound_candidate(files, fields.get('Candidate'), blocks[2].partition('\n' + INPUTS + '\n')[2], rebind)
     if 'Reviews' in fields:
         if fields['Reviews'] == '2' and re.search(rf'^{DISPOSITIONS}$', blocks[2], re.M):
-            return verify_owner_close(files, fields, blocks[2], report_heading, prefix, decision)
+            return verify_owner_close(files, fields, blocks[2], report_heading, prefix, decision, candidate)
         if fields.pop('Reviews') not in ('1', '2'):
             return ['Reviews: expected 1 or 2']
-    expected = {'Candidate': fingerprint(*files), 'Result': 'PASS', 'BLOCKER': '0',
+    expected = {'Candidate': candidate, 'Result': 'PASS', 'BLOCKER': '0',
                 'REQUIRED': '0', 'Not verified': 'None'}
     errors = [f'{key}: expected {value}, got {fields.get(key)!r}'
               for key, value in expected.items() if fields.get(key) != value]
@@ -167,5 +196,7 @@ def main(description, label, verify_files, names):
         return 1
     header = re.split(r'\n[ \t]*\n', args.receipt.read_text(encoding='utf-8').strip(), maxsplit=2)[1]
     accepted = re.search(r'^Accepted by: ', header, re.M)
-    print(f"{label} REVIEW RECEIPT {'ACCEPTED BY OWNER' if accepted else 'PASS'} (candidate and HEAD match)")
+    moved = re.search(r'^Candidate: (.*)$', header, re.M).group(1) != fingerprint(*files)
+    match = 'candidate matches; HEAD moved, reviewed inputs unchanged' if moved else 'candidate and HEAD match'
+    print(f"{label} REVIEW RECEIPT {'ACCEPTED BY OWNER' if accepted else 'PASS'} ({match})")
     return 0

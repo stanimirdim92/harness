@@ -106,8 +106,9 @@ def earlier(rule, dec):
 
 def amendment_errors(spec, pinned, plan, decision):
     """Check the owner's amendment against the old pin before replacing it."""
-    if not pinned or any(header(doc, 'Status') != 'Approved' for doc in (spec, pinned, plan)):
-        return ['owner amendments require an approved plan, spec and prior pin']
+    if (not pinned or any(header(doc, 'Status') != 'Approved' for doc in (spec, pinned))
+            or header(plan, 'Status') not in ('Draft', 'Approved')):
+        return ['owner amendments require an approved spec and prior pin, and a Draft or Approved plan']
     old = set(SPEC_ID.findall(pinned))
     new = set(SPEC_ID.findall(spec))
     errors = []

@@ -24,8 +24,8 @@ python3 ~/.claude/skills/planning-and-task-breakdown/scripts/check-plan-review.p
 Leave out `--todo` when an external tracker holds the task packets; copy those
 packets into the review packet, word for word. The fingerprint binds the plan
 and todo bytes to the checkout HEAD. The other inputs are yours to track: the
-pinned spec and the recon reports. List each input the packet uses; the list
-goes into the receipt (§3). An input that changes after dispatch makes the
+pinned spec and the recon reports. List each input the packet uses, by its
+repository path; the list goes into the receipt (§3). An input that changes after dispatch makes the
 review stale even when the fingerprint still matches.
 
 ## 2. Dispatch and disposition
@@ -110,8 +110,10 @@ python3 ~/.claude/skills/planning-and-task-breakdown/scripts/check-plan-review.p
 ```
 
 Exit 0 means the receipt holds a complete PASS for these exact plan and todo
-bytes at this HEAD, or the changes after a second review that the owner
-accepted (§4). The check cannot tell whether a reviewer ran or whether
+bytes, or the changes after a second review that the owner accepted (§4).
+The receipt's HEAD may be an ancestor of the current HEAD when the commits
+since then change no path under `## Reviewed inputs`. The receipt stays as
+written. The check cannot tell whether a reviewer ran or whether
 the other inputs are current. Record only real dispatch results. Any other
 exit, or a changed input, blocks approval. While a review remains, review
 again, then ask the owner to approve the newly reviewed plan. After the
@@ -160,8 +162,8 @@ after a second PASS.
    expected result. Exit 1 names what to repair.
 5. Request approval as `/plan` says. The request also holds:
    - each BLOCKER and REQUIRED finding of the second review with its
-     disposition;
-   - each other change since the review;
+     disposition and its plan or todo `file:line`;
+   - each other change since the review, with its `file:line`;
    - each default you took in these changes;
    - each item under Not verified;
    - the sentence "No reviewer has read these changes."

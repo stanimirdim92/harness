@@ -146,7 +146,13 @@ On explicit approval, or auto-approval, under
    Record its ID as `Jira comment: <id>` before committing.
 5. Commit the spec and the ticket's other uncommitted docs together
    in this turn (the **Commits** rule in `../references/ticket-ledger.md`).
-6. Report the Status and Approved lines read from disk, validation
+6. Prove the commit from disk:
+   - `git status --short docs/tickets/<TICKET>/` prints nothing;
+   - `git log -1 --format=%h -- docs/tickets/<TICKET>/<TICKET>-SPEC.md`
+     prints the hash of the step 5 commit, which you report.
+   When either check fails, the report's first line names the failed
+   check and the hook output that blocked the commit.
+7. Report the Status and Approved lines read from disk, validation
    result, independent review receipt, commit hash, and Jira comment status.
 
 End `/spec` here. Recommend `/clear` before `/plan` (ADR 0084).
