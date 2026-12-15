@@ -410,7 +410,11 @@ The plan checks in §1 still apply; task resume does not.
 3. Group findings that touch the same files into one workstream. Dispatch a
    fresh executor per workstream; never resume a build executor. Its packet
    carries, for each finding: id, `file:line`, claim, failure scenario and
-   recommendation. A class finding lists every instance. Pass the checkout path, candidate range and relevant handoff evidence.
+   recommendation. A class finding lists every instance: every input that
+   reaches the same sink, not only the field the finding names. In LD-705
+   XM-2, malformed UTF-8 broke the queue payload through `srch_emails`, and the
+   check named `srch_search` too. The packet listed one field, and OPEN-010
+   cost a third round. Pass the checkout path, candidate range and relevant handoff evidence.
    The executor can read further hunks and callers from that checkout.
    A finding about a rendered design value (color, size, radius, spacing,
    type) on a surface the spec links to Figma goes to `figma-executor`. Its

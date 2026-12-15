@@ -229,7 +229,10 @@ requirements where appropriate. For each selected probe:
 
 A mutant that fails a test is killed. A mutant that stays green has survived:
 trace its effect to the caller. For a reachable behavioral gap, extend the closest
-test or add a regression and rerun the mutant. If equivalent or outside the
+test or add a regression and rerun the mutant. Before you call a survivor
+equivalent, run an input that reaches what the mutated code overrides or
+replaces: a `messages()` override that drops `parent::messages()` shows
+through the parent's keys (LD-705 A3). If equivalent or outside the
 ticket's affected behavior and risks, record the evidence and why. An unresolved
 in-scope effect remains a coverage gap. Never count a survivor as killed.
 
