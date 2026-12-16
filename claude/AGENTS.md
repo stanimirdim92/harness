@@ -186,7 +186,9 @@ ADRs. Code, commit messages, identifiers and quoted evidence are exempt.
 - Use bold only for a UI label or a critical fact.
 - When a result needs context, connect it to the user's goal in one sentence.
 - Give each acronym, term or id (`DEC-004`, `OPEN-002`, `TD-001`) its
-  meaning in a few words on first use.
+  meaning in a few words on first use. Not "G1-12: add new queue?", but
+  "G1-12 (geo jobs share the `advertisers_imports` queue with imports; give
+  them their own?)".
 - If the user says an explanation was unclear, explain it again in plain words.
   Use a concrete example when it helps. State any decision the user still needs to make.
 

@@ -19,6 +19,8 @@ files do not track. Its shape is in `templates/open-items.md`. Create it with
 the first item. Write an item there when it appears, not only into the chat or
 a compaction summary.
 
+- Each item names the job, class, command or file it is about. A reader who
+  has only the row must know what it means.
 - A plan or todo line that defers work ("known gap", "deferred", "follow-up",
   "for /review") names the `OPEN-###` id that tracks it.
 - A commit made in conversation, outside every stage, that changes more than

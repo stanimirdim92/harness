@@ -425,6 +425,9 @@ Write the findings so the owner can act on them without the code open:
   the one-line ADVISORY findings last, under **Advisory (optional, one line
   each)**, in every round,
   numbered `A-1`, `A-2` within this report so the owner can name one.
+  An advisory whose fix adds a code path, test or config states that cost:
+  `A-3 · add a 415 s timeout check (+1 branch, +1 test)`. Doc and test
+  hygiene advisories need no cost.
   Group only genuine duplicates. Two distinct findings on the same line each get an entry. Reconcile the report with every dispatched reviewer before saving it. Show which advisories the owner selected for this repair or for a follow-up ticket. Keep undecided items visible in the handoff.
 - Put the findings the spec answers, or that restate the owner's request, in
   one line: `Answered: CODE-4, BLIND-2 (REQ-003, DEC-005)`.
