@@ -178,6 +178,10 @@
             "type": "command",
             "command": "$HOME/.claude/hooks/require-commit-trailers.sh --trailer-block",
             "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/block-sleep-wait.sh"
           }
         ]
       },

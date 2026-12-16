@@ -148,6 +148,9 @@ Between BUILD, VERIFY, REVIEW and RELEASE the owner may run `/clear` in the same
   approach promptly. For long waits, say what you are waiting on; never invent
   progress, percentages, or completion. Keep per-tool chatter, raw output, and
   credentials out of updates.
+- Run a finite command in the foreground, with a timeout of up to 600000 ms.
+  Never `sleep` to wait: a background command notifies you when it exits, and
+  `Monitor` waits for a condition. A hook denies a sleep of 30 s or more.
 - Keep raw tool output and resolved investigation out of active context once the
   conclusion is recorded.
 - Read local configuration from `.env.testing`. The settings deny `.env`, key

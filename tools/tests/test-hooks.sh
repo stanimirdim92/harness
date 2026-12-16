@@ -23,6 +23,7 @@ HOOKS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../claude/hooks" && pwd)"
 BLOCK="$HOOKS/block-destructive-bash.sh"
 WARN="$HOOKS/warn-force-push.sh"
 PUSH="$HOOKS/block-agent-push.sh"
+SLEEP="$HOOKS/block-sleep-wait.sh"
 
 command -v jq >/dev/null || { echo "test-hooks: jq is required" >&2; exit 1; }
 
@@ -58,6 +59,7 @@ check() { # hook, command, expected, cwd, label
 blk()  { check "$BLOCK" "$1" "$2" "$TMP/on-feature" "block"; }
 warn() { check "$WARN"  "$1" "$2" "${3:-$TMP/on-feature}" "warn"; }
 push() { check "$PUSH"  "$1" "$2" "$TMP/on-feature" "agent-push"; }
+slp()  { check "$SLEEP" "$1" "$2" "$TMP/on-feature" "sleep"; }
 
 # ---------------------------------------------------------------- block: rm
 blk 'rm -rf /'                                  deny
@@ -278,6 +280,16 @@ rw /var/www/app/docs/specs/LD-520-recon-x.php           deny
 rw ""                                                   deny
 rw /app/docs/specs/a-recon-b/docs/specs/LD-520-SPEC.md  deny
 rw /app/docs/specs/x-recon-y.md/LD-1-SPEC.md             deny
+
+# ------------------------------------------------------------------ sleep
+slp 'sleep 500; cat /tmp/out.txt'                          deny
+slp 'cd /x && sleep 45'                                    deny
+slp 'sleep 2m'                                             deny
+slp 'for i in $(seq 90); do grep -q ok f && break; sleep 2; done' allow
+slp 'sleep 0.1'                                            allow
+slp 'sleep 29'                                             allow
+slp 'echo nosleep 500'                                     allow
+slp 'composer test'                                        allow
 
 # ------------------------------------------------------------------ report
 echo "hooks: $PASS passed, $FAIL failed"
