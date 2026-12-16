@@ -283,11 +283,12 @@ rw /app/docs/specs/x-recon-y.md/LD-1-SPEC.md             deny
 
 # ------------------------------------------------------------------ sleep
 slp 'sleep 500; cat /tmp/out.txt'                          deny
-slp 'cd /x && sleep 45'                                    deny
+slp 'cd /x && sleep 61'                                    deny
 slp 'sleep 2m'                                             deny
 slp 'for i in $(seq 90); do grep -q ok f && break; sleep 2; done' allow
 slp 'sleep 0.1'                                            allow
-slp 'sleep 29'                                             allow
+slp 'sleep 30'                                             allow
+slp 'sleep 60'                                             allow
 slp 'echo nosleep 500'                                     allow
 slp 'composer test'                                        allow
 

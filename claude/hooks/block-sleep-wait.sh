@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse hook (matcher: Bash). Denies a `sleep` of 30 s or more. A long
+# PreToolUse hook (matcher: Bash). Denies a `sleep` longer than 60 s. A long
 # sleep is a blind wait: a background command already notifies when it exits,
 # Monitor waits for a condition, and a finite command runs in the foreground
 # with a timeout of up to 600000 ms. Short sleeps inside a retry loop pass.
@@ -19,7 +19,7 @@ while read -r value unit; do
 done < <(grep -oE '(^|[;&|({[:space:]])sleep[[:space:]]+[0-9]+(\.[0-9]+)?[smhd]?' <<<"$command" \
   | sed -E 's/.*sleep[[:space:]]+([0-9.]+)([smhd]?)$/\1 \2/')
 
-(( longest < 30 )) && exit 0
+(( longest <= 60 )) && exit 0
 
 jq -n --arg reason "Do not sleep to wait (sleep of ${longest} s). Run a finite command in the foreground with a timeout of up to 600000 ms. A background command notifies you when it exits, so do nothing until then. To wait for a log line or a file, use Monitor." '{
   hookSpecificOutput: {

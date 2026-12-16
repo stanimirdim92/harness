@@ -150,7 +150,7 @@ Between BUILD, VERIFY, REVIEW and RELEASE the owner may run `/clear` in the same
   credentials out of updates.
 - Run a finite command in the foreground, with a timeout of up to 600000 ms.
   Never `sleep` to wait: a background command notifies you when it exits, and
-  `Monitor` waits for a condition. A hook denies a sleep of 30 s or more.
+  `Monitor` waits for a condition. A hook denies a sleep longer than 60 s.
 - Keep raw tool output and resolved investigation out of active context once the
   conclusion is recorded.
 - Read local configuration from `.env.testing`. The settings deny `.env`, key
