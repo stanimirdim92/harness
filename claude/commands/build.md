@@ -199,6 +199,9 @@ Send only what is needed to start correctly:
 - the path of the project's `REVIEW.md` from the base branch, when there is one;
 - "Deleting a test file needs owner approval: report it before deleting."
 
+Leave commit attribution (`Co-Authored-By`, session links) out of the packet.
+The harness gives each agent its own.
+
 Prefer pointers over pasted documents. Do not dump the full spec, plan, project
 rules, investigation transcript, or another agent's output. The previous
 handoff report is the one exception.

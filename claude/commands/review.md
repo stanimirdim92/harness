@@ -37,8 +37,12 @@ Check the candidate against the current base before any reviewer runs
 (ADR 0166). Run it in every round:
 
 ```bash
-~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base origin/<base branch> --merge-only
+~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base <base ref> --merge-only
 ```
+
+`<base ref>` is the upstream of the base branch:
+`git rev-parse --abbrev-ref <base branch>@{upstream}`. When it has none, use
+`origin/<base branch>`. The remote is not always named `origin`.
 
 - Exit 0: record its `Base:` line in the report. `/release` still runs the
   integrated checks on the merged base.
@@ -165,6 +169,7 @@ Dispatch `code-reviewer` with:
 - the candidate range, and the paths of its review files. Reviewers have no shell, so write these to the scratchpad before dispatch:
   - the integrated diff (`git diff <base>...HEAD > <scratchpad>/<TICKET>-r<round>.diff`, with the exclusions of §Later rounds);
   - the base version of each changed file (`git show <base>:<path>`), under `<scratchpad>/<TICKET>-r<round>-base/<path>`; a file the candidate adds has none;
+  - for each other repository the ticket changes, a diff of every path the ticket's commits touch there: `git diff <parent of the first ticket commit>..<last ticket commit> -- <paths>`. Other tickets' commits inside that range stay in it. Never build it only from the commits that carry the ticket key;
 - the project's `REVIEW.md`, when there is one;
 - for a bug fix, the plan's Root-Cause Trace section (ADR 0097), which
   `code-reviewer` walks against the code;

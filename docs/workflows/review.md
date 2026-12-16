@@ -79,7 +79,7 @@ bar.
 ## The checks
 
 ```bash
-~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base origin/<base branch> --merge-only
+~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base <base ref> --merge-only   # base ref: `git rev-parse --abbrev-ref <base branch>@{upstream}`, else origin/<base branch>
 python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py round <TICKET>
 python3 ~/.claude/skills/code-review-and-quality/scripts/weakened-tests.py --base <base>
 python3 ~/.claude/skills/code-review-and-quality/scripts/always-person.py --base <base>

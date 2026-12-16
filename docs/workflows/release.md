@@ -63,7 +63,7 @@ recorded. It does not rerun the trigger matrix or test inline.
 
 ```bash
 python3 ~/.claude/skills/spec-driven-development/scripts/check-ledger.py <TICKET> --ship
-~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base origin/<base branch> -- "<integrated command>"
+~/.claude/skills/code-review-and-quality/scripts/base-check.sh --base <base ref> -- "<integrated command>"   # base ref: upstream of the base branch, else origin/<base branch>
 python3 ~/.claude/skills/code-review-and-quality/scripts/review-sarif.py resolve <TICKET> <ID>=<resolution>
 python3 ~/.claude/skills/code-review-and-quality/scripts/review-noise.py --repeats
 python3 ~/.claude/skills/spec-driven-development/scripts/ticket-stats.py <TICKET>

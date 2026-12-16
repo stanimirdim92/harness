@@ -124,8 +124,12 @@ there, and removes it.
 
 ```bash
 ~/.claude/skills/code-review-and-quality/scripts/base-check.sh \
-    --base origin/<base branch> [--setup "<worktree setup command>"] -- "<integrated command>" ...
+    --base <base ref> [--setup "<worktree setup command>"] -- "<integrated command>" ...
 ```
+
+`<base ref>` is the upstream of the base branch
+(`git rev-parse --abbrev-ref <base branch>@{upstream}`), or
+`origin/<base branch>` when it has none.
 
 Take the commands from the plan's Verification Strategy (Integrated), and the
 setup command from the project's `CLAUDE.md` when a fresh worktree needs one
