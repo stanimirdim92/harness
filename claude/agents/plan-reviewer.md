@@ -35,11 +35,16 @@ review, repeat repository checks for affected tasks, their prerequisites,
 downstream consumers and shared fixtures. Rerun each affected surface search
 once across all tasks that use it.
 
+- **Necessity.** Before checking implementation details, trace new entry
+  points to callers. Check existing paths, framework behavior and sibling
+  tasks for duplication. Propose dropping a task when a smaller route covers
+  its criteria. Preserve required guarantees and explicit owner decisions.
+  Treat equivalent alternatives as advisory.
 - **Order.** Walk the tasks in dependency order. After each task, state what
   the system does and which tests pass. Find a task that leaves the build or
   the test suite broken until a later task, a task that uses something a
   later task creates, and work no task owns.
-- **Claims about existing code.** Check each one at its `file:line`: a
+- **Claims about existing code.** Check each cited symbol or line: a
   signature, a caller, a column, a config key, a test helper, "X already does
   Y". Verify reuse claims against the implementation and its callers.
 - **Change surface.** For a task that changes a shared surface, rerun its

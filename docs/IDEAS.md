@@ -241,6 +241,25 @@ doing, not just what it is.
   - **Revisit when** probes on real tickets show an agent edited approved
     criterion text. Unmeasured so far.
 
+- **Frozen checks written before `/build`** — **M**. From "Let the
+  verifier review the implementation, and review the contract" (Tessl,
+  2026-12-11): a check must state what the requirement says, not what the
+  code already does. Here one executor writes the failing test and the code,
+  and `/test` credits that test as `REQ-###` evidence by reading it
+  (`docs/workflows/test.md` §Limits: "No script checks that match").
+  Mutation probes at Deep show that a test is sensitive, not that it checks
+  the scenario. Related to the entry above, which freezes the criterion
+  text; this one freezes the check.
+  - Shape: after plan approval, an agent that is not the executor writes
+    one failing check per GIVEN/WHEN/THEN scenario. A hook or diff check
+    refuses executor edits to those files. A wrong check goes back through
+    an owner amendment (`spec-quality-gates.md` §2), never a quiet edit.
+    `/test` runs the frozen checks.
+  - Cost: one more agent run per build. Scenarios that need a browser or a
+    person stay as they are.
+  - **Revisit when** a review or a production defect shows a test that
+    passed but did not check its `REQ-###` scenario. Unmeasured so far.
+
 - **Pruning pass and a word budget per command file** — **M**. Owner agreed
   on 2026-11-21 to do it at the next harness update. Commands keep growing:
   from 11-10 to 11-21, `review.md` went from 2,428 to 3,102 words (+28%),

@@ -161,6 +161,13 @@ recommendation:
 
 - Ask the product questions (problem, scope, rules, criteria) before the
   technical ones (pointers, data, boundaries). Pointers depend on scope.
+- Separate what users need, what operators do repeatedly and what developers
+  need to verify once. Before recommending a new entry point, identify its
+  caller and check whether an existing flow or fixture suffices. Keep optional
+  tools out of a bundled yes/no question. Explain the cost of keeping them.
+- For temporary behavior, record what ends it in the same decision. Check
+  whether a sibling ticket already delivers its replacement. A pilot that
+  ships with its settings page may need no interim management commands.
 - Where a guarantee changes the design, give a concrete example and ask which
   outcome the owner accepts: "An admin saves a change while cache invalidation
   is down. May the next import use yesterday's list?" Ask about tolerable

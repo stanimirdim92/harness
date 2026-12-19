@@ -58,6 +58,11 @@ finding a command in source from executing it successfully.
 
 ## Draft or revise
 
+Carry temporary scope and its retirement condition into the relevant
+scenario. Keep verification conveniences in the test strategy unless a
+production caller needs them. Prefer a source path and named symbol for
+durable references. Retain exact lines wherever the evidence rules require them.
+
 Use the skill’s scope, capability map, output path and template rules. For
 revisions, follow §Keeping the Spec Alive and preserve stable IDs. Apply
 `../references/spec-quality-gates.md` to status transitions and run the skill’s

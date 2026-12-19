@@ -86,6 +86,11 @@ Use **one executor per workstream, not one per task**.
 - among dependency-ready tasks, dispatch those with no checkpoint dependency
   before checkpoint-gated ones.
 
+After an interruption, inspect the original worktree's status, staged and
+unstaged changes, untracked files and commits before redispatch. Pass the
+verified partial work and remaining checks to the executor. Preserve unrelated
+edits. Resume from the last proven step when safe.
+
 Select `figma-executor` for a task whose `Design:` pointer names a Figma
 locator, including resumed tasks; use `executor` for the others.
 
@@ -308,6 +313,14 @@ browser tools. List each such criterion in the completion message as
 `Needs real-browser check: <REQ id> — <criterion>`. Do not count component
 tests as evidence for it. `/test` runs next, and test-engineer runs the check.
 
+Once per integrated candidate, check the full feature diff against its base,
+including related tickets built together. Trace new public paths to runtime
+callers and compare temporary features with their retirement conditions.
+Look for test-only branches, duplicate execution paths, copied state and
+needless conversions across workstreams. Route confirmed in-scope cleanup
+to the owning executor before final verification. Preserve explicit owner
+choices. Report out-of-scope opportunities in the existing handoff.
+
 Rerun every selected task's `Change-surface search` on the integrated tree. A
 hit no task changed and no task lists as unchanged goes back to the owning
 executor: an integration can drop a location one workstream handled and
@@ -325,9 +338,10 @@ Check the ticket's `path:line` pointers against the integrated tree:
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Correct moved references and replace or remove deleted references. Inspect
-both the location and wording of changed or uncertain hits before requesting
-a repair. Batch confirmed corrections by owning executor. For an editorial
+Check the cited claim at its symbol. Ignore line movement alone when the
+symbol still proves the claim and no exact line is required. Repair misleading
+or deleted targets and required line evidence together with the owning task.
+Prefer stable symbols for replacements where allowed. For an editorial
 spec correction, re-pin under `../references/spec-pin.md`. Recheck after the
 commit. Exit 2 means **Stale pointers: Not verified**.
 

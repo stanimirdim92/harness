@@ -41,6 +41,10 @@ for affected claims and any conflicting or newly discovered path.
 
 - Map every source behavior to an active requirement or explicit owner decision.
   Find dropped, broadened, narrowed, contradictory and invented behavior.
+- Before expanding failure cases, check who uses each new entry point after
+  rollout. Flag a verification step promoted to permanent behavior or a lost
+  retirement condition. Respect explicit owner choices, including temporary
+  restrictions. Keep a smaller alternative advisory when both meet the spec.
 - Trace requirements through scenarios, change impact, decisions, exclusions,
   preserved behavior, contracts, boundaries and testing strategy. Challenge
   ambiguous outcomes and stale statements after amendments.

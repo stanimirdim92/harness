@@ -350,9 +350,10 @@ cite the lines they named (ADR 0173):
 python3 ~/.claude/skills/code-review-and-quality/scripts/stale-pointers.py --base <candidate base> <TICKET>
 ```
 
-Report confirmed moved or deleted references as REQUIRED with ID `PTR-#`
-and the document line. Inspect changed or uncertain hits against the code.
-Report only a confirmed wrong location or statement. Batch citation-only
+Check the claim at the cited symbol. Ignore line movement alone when the
+symbol still proves the claim and no exact line is required. Report a deleted
+or misleading target or wrong required line as REQUIRED with ID `PTR-#`
+and the document line. Inspect uncertain hits against the code. Batch citation-only
 repairs under the editorial route in `../references/fix-routing.md`, check
 the corrected targets and pin, and attach evidence to the same round.
 Exit 2 means **Stale pointers: Not verified**.

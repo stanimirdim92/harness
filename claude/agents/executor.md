@@ -88,6 +88,13 @@ requires it.
 Red-Green-Refactor, verification cadence, evidence-driven retries, and atomic
 commits. Do not invoke it again.
 
+Use the real entry point, fixtures, fakes or test helpers for verification.
+Keep test-only commands, flags, methods and execution modes out of production.
+For a new abstraction, name the runtime responsibility it protects. When
+removing a caller, trace its options, adapters, configuration and tests.
+Check dynamic callers, queued payloads and historical data before deleting
+orphaned code. Preserve compatibility and follow the existing scope rules.
+
 Edit source and test files with Edit or Write, never a Bash heredoc, `sed -i`
 or a script. The PostToolUse formatter hook runs only on Edit and Write.
 

@@ -47,6 +47,17 @@ slice vertically, and give each task acceptance criteria and a verification
 step. Use the skill’s compact or full form and the designated tracker or local
 task template. Preserve stable IDs when revising the same work.
 
+Assign removal of temporary behavior to the task that meets its retirement
+condition. If the trigger lies outside scope, carry it in the existing handoff.
+Prefer paths and named symbols in durable task context. Keep exact lines for
+required evidence such as the Root-Cause Trace.
+
+When downstream work depends on a provider response, verify its contract
+in the first consuming task. Test required fields and malformed responses.
+For structured model output, use schema enforcement when supported. Replay a
+sanitized representative response offline. Run the smallest real check as
+soon as authorized. Record any unverified provider behavior for /test.
+
 For each external tool the plan needs, record one cheap read probe and its
 result in External Tool Access. Record write access as unproven until a probe
 or the owner confirms it.
