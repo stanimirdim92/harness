@@ -190,7 +190,7 @@ class Spend(unittest.TestCase):
         self.assertEqual(s['spend']['your_minutes'], 3 + 5 + 2)
         self.assertEqual(ts.row(s, '2026-10-18'),
                          '| 2026-10-18 | AB-1 | 0 | 0 | 1 | 1 | 0 fixed, 0 refuted, 0 other | 1h11m | 5m | 1h06m | '
-                         '10m, 5 prompts | 134k in 2 sessions | $0.31 (prices 2026-10-06) + 2k unpriced (claude-haiku-9) | 0 |')
+                         '10m, 5 prompts | 134k in 2 sessions | $0.31 (prices 2026-12-22) + 2k unpriced (claude-haiku-9) | 0 |')
         prices = json.loads(ts.PRICES.read_text())['models']
         u = {'input_tokens': 1000000, 'output_tokens': 0, 'speed': 'fast'}
         self.assertEqual(ts.cost_of('claude-opus-5-5', u, prices), 8.0)

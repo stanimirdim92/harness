@@ -45,6 +45,12 @@ Worktrees remain after exit; use the project's cleanup procedure and
 `/.codex/worktrees/` through `.git/info/exclude`, without editing project files.
 See [ADR 0061](docs/adr/0061-codex-cli-ticket-worktree-launcher.md).
 
+Find a previous conversation with `/find-session the Ticker rewrite after grouping`
+in Claude or `$find-session the Ticker rewrite after grouping` in Codex.
+The [shared skill](claude/skills/find-session/SKILL.md) searches local prompts
+and transcripts without building an index. From the harness checkout you can
+also run `python3 claude/skills/find-session/scripts/search.py --project leadbuster tickerrepository redesign grouping`.
+
 `tools/run/run-metrics.sh` reports measured run metrics from a Claude Code
 transcript — tool-call batching, token totals, main-session vs subagent split,
 main-session tool results over a line threshold (whole files read inline), and

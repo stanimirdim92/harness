@@ -2,7 +2,7 @@
 name: repo-recon
 description: Map a ticket's affected repository paths, callers, tests, and conventions for each spec and plan.
 tools: Read, Grep, Glob, Write, LSP
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 color: cyan
 effort: high
 maxTurns: 150

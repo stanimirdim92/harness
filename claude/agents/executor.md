@@ -5,7 +5,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob, Skill, LSP, TaskStop, Monitor
 skills:
   - executor-development-discipline
   - test-driven-development
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 color: green
 effort: high
 experimental:

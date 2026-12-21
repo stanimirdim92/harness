@@ -70,7 +70,7 @@ that explanation here, just the index.
 | [0060](0060-codex-routine-roles-terra-xhigh.md) | Codex routine roles use Terra at xhigh | Accepted |
 | [0061](0061-codex-cli-ticket-worktree-launcher.md) | Independent Codex CLI sessions in ticket worktrees | Accepted |
 | [0062](0062-codex-rules-curated-file-separate-from-approvals.md) | Codex rules: a curated synced file, separate from the approvals file | Accepted |
-| [0063](0063-sonnet-5-5-pins-and-fable-advisor.md) | Sonnet 5.5 replaces Sonnet 5; the advisor moves to Fable 5.1 | Partially superseded by [0126](0126-repo-recon-effort-medium.md) (repo-recon effort is medium); revised: Fable 5.2 |
+| [0063](0063-sonnet-5-5-pins-and-fable-advisor.md) | Sonnet 5.5 replaces Sonnet 5; the advisor moves to Fable 5.1 | Partially superseded by [0126](0126-repo-recon-effort-medium.md) (repo-recon effort is medium) and [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) (Sonnet pin is 5.6); revised: Fable 5.2 |
 | [0064](0064-caveman-skill-dropped.md) | Caveman skill dropped | Accepted |
 | [0065](0065-one-spec-per-ticket-capability-map-as-section.md) | One spec per ticket; the capability map is a section of it | Accepted |
 | [0066](0066-opus-5-5-effort-and-early-stop-continuations.md) | Opus 5.5: medium session effort, and bounded continuations for early stops | Accepted; revised: top-level `effortLevel` is inert for Opus 5.5 |
@@ -182,8 +182,9 @@ that explanation here, just the index.
 | [0172](0172-cross-model-reviewer-and-cheaper-codex-models.md) | A cross-model reviewer in `/review`, and cheaper Codex models | Accepted |
 | [0173](0173-review-catches-stale-spec-pointers.md) | Reviews catch spec `path:line` pointers a change moves | Accepted |
 | [0174](0174-sonnet-personas-run-on-their-pin.md) | Sonnet-pinned personas always run on their pin | Accepted |
-| [0175](0175-executor-effort-stays-high.md) | Executor effort stays high, measured against medium | Accepted |
+| [0175](0175-executor-effort-stays-high.md) | Executor effort stays high, measured against medium | Accepted; clarified by [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) (the setting key is now `claude-sonnet-5-6`; effort not re-measured on 5.6) |
 | [0176](0176-vercel-agent-skills-vendored.md) | Vercel agent skills: web skills vendored; frontend tasks load composition, Vite and Vitest | Accepted |
+| [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) | Sonnet 5.6 and Opus 5.6 replace the 5.5 pins | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

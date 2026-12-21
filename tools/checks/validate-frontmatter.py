@@ -47,7 +47,7 @@ WRITER_HOOKS = ('block-agent-push.sh', 'require-commit-trailers.sh', 'require-ha
 # `opus` or `fable` (owner's decisions, 2026-12-01); persona version pins
 # remain strict.
 OPUS = 'opus[1m]'
-SONNET = 'claude-sonnet-5-5'
+SONNET = 'claude-sonnet-5-6'
 SESSION_MODELS = (OPUS, 'opus', 'fable')
 
 REVIEWERS = {'code-reviewer', 'blind-reviewer', 'security-auditor',

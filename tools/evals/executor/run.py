@@ -248,7 +248,7 @@ def install(checkout, effort):
     settings = json.loads((sandbox.HARNESS / 'settings.json').read_text())
     local = json.loads((claude / 'settings.local.json').read_text())
     model_settings = dict(settings.get('modelSettings', {}))
-    model_settings['claude-sonnet-5-5'] = {'effortLevel': effort}
+    model_settings['claude-sonnet-5-6'] = {'effortLevel': effort}
     local.update(modelSettings=model_settings, advisorModel=settings.get('advisorModel'),
                  hooks=settings.get('hooks', {}))
     local['permissions'] = {'defaultMode': 'auto', 'deny': settings['permissions']['deny']}

@@ -308,10 +308,10 @@
   "subagentPromptCacheTtl": "1h",
   "effortLevel": "medium",
   "modelSettings": {
-    "claude-sonnet-5-5": {
+    "claude-sonnet-5-6": {
       "effortLevel": "high"
     },
-    "claude-opus-5-5": {
+    "claude-opus-5-6": {
       "effortLevel": "medium"
     }
   },
