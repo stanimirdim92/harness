@@ -193,7 +193,7 @@ reply() { # ts, sidechain, msg id, input, cache read, cache write, output
   jq -nc --arg ts "$1" --argjson sc "$2" --arg id "$3" \
     --argjson i "$4" --argjson cr "$5" --argjson cw "$6" --argjson o "$7" \
     '{type:"assistant",timestamp:$ts,isSidechain:$sc,requestId:$id,
-      message:{id:$id,model:"claude-sonnet-5-5",role:"assistant",content:[{type:"text",text:"x"}],
+      message:{id:$id,model:"claude-sonnet-5-6",role:"assistant",content:[{type:"text",text:"x"}],
                usage:{input_tokens:$i,cache_read_input_tokens:$cr,cache_creation_input_tokens:$cw,output_tokens:$o}}}'
 }
 P="$TMP/per.jsonl"
@@ -209,11 +209,11 @@ jq -nc '{agentType:"test-engineer",description:"VERIFY LD-9 at Deep"}' > "$TMP/p
 reply 2026-09-19T09:03:00Z true w1 2 0 5000 9 > "$TMP/per/subagents/agent-w.jsonl"   # no meta file
 OUT="$(run "$P")"
 check per_header   'PER AGENT (replies, first and largest context' "$OUT"
-check per_main     '  main                         sonnet-5-5               1    20k    20k        0      20k    100' "$OUT"
-check per_role     '  test-engineer                sonnet-5-5               3    80k   201k     280k     201k    150  VERIFY LD-9 at Deep' "$OUT"
-check per_no_meta  '  ?                            sonnet-5-5               1     5k     5k        0       5k      9' "$OUT"
+check per_main     '  main                         sonnet-5-6               1    20k    20k        0      20k    100' "$OUT"
+check per_role     '  test-engineer                sonnet-5-6               3    80k   201k     280k     201k    150  VERIFY LD-9 at Deep' "$OUT"
+check per_no_meta  '  ?                            sonnet-5-6               1     5k     5k        0       5k      9' "$OUT"
 OUT="$(run --until 2026-09-19T09:10:00Z "$P")"
-check per_window   '  test-engineer                sonnet-5-5               2    80k   200k      80k     200k    120  VERIFY LD-9 at Deep' "$OUT"
+check per_window   '  test-engineer                sonnet-5-6               2    80k   200k      80k     200k    120  VERIFY LD-9 at Deep' "$OUT"
 OUT="$(run "$EMPTY")"
 check per_empty    '  main                         ?                        1      1      1        0        0      1' "$OUT"
 
@@ -227,7 +227,7 @@ reply 2026-09-20T09:00:00Z false a0 2 0 10000 10 > "$A"
 {
   reply 2026-09-20T09:01:00Z true b1 2 0 60000 40
   jq -nc '{type:"assistant",timestamp:"2026-09-20T09:02:00Z",isSidechain:true,requestId:"b2",
-    message:{id:"b2",model:"claude-sonnet-5-5",role:"assistant",content:[{type:"text",text:"x"}],
+    message:{id:"b2",model:"claude-sonnet-5-6",role:"assistant",content:[{type:"text",text:"x"}],
       usage:{input_tokens:4,cache_read_input_tokens:121000,cache_creation_input_tokens:2000,output_tokens:300,
         iterations:[
           {type:"message",input_tokens:2,cache_read_input_tokens:60000,cache_creation_input_tokens:1000,output_tokens:100},
@@ -239,7 +239,7 @@ OUT="$(run "$A")"
 check adv_tokens_in   'advisor input  : 58000' "$OUT"
 check adv_tokens_out  'advisor output : 7000' "$OUT"
 check adv_row         '  plan-reviewer                fable-5-2                1      58k      7k  Review LD-9 plan' "$OUT"
-check adv_real_max    '  plan-reviewer                sonnet-5-5               2    60k    62k     121k      62k    340  Review LD-9 plan' "$OUT"
+check adv_real_max    '  plan-reviewer                sonnet-5-6               2    60k    62k     121k      62k    340  Review LD-9 plan' "$OUT"
 OUT="$(run "$P")"
 check adv_none        'ADVISOR (separate model, not in the totals above)' "$OUT"
 check adv_none_row    '  (no advisor calls)' "$OUT"

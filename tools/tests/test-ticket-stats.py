@@ -104,7 +104,7 @@ def prompt(minutes, text):
     return {'type': 'user', 'timestamp': at(minutes), 'message': {'role': 'user', 'content': text}}
 
 
-def reply(minutes, mid, model='claude-opus-5-5', out=1000, **usage):
+def reply(minutes, mid, model='claude-opus-5-6', out=1000, **usage):
     u = {'input_tokens': 1000, 'output_tokens': out, 'cache_read_input_tokens': 0, 'cache_creation_input_tokens': 0}
     u.update(usage)
     return {'type': 'assistant', 'timestamp': at(minutes), 'message': {'id': mid, 'model': model, 'usage': u}}
@@ -142,7 +142,7 @@ class Spend(unittest.TestCase):
         ])
         sub = base / 'a' / 'subagents'
         sub.mkdir(parents=True)
-        self.write(sub / 'agent-1.jsonl', [dict(reply(3, 's1', model='claude-sonnet-5-5'), isSidechain=True)])
+        self.write(sub / 'agent-1.jsonl', [dict(reply(3, 's1', model='claude-sonnet-5-6'), isSidechain=True)])
         self.write(base / 'b.jsonl', [prompt(0, 'start AB-12'), reply(1, 'n1')])
         self.write(tree / 'c.jsonl', [prompt(0, 'build it'), reply(1, 'w1'), prompt(3, 'go on'), reply(4, 'w2')])
         self.write(other / 'd.jsonl', [prompt(0, 'AB-1 in another project'), reply(1, 'x1')])
@@ -171,7 +171,7 @@ class Spend(unittest.TestCase):
         """An advisor call is another model inside one reply. Its tokens sit in
         usage.iterations, outside the top-level usage, and are priced by its own model."""
         base = self.projects / ts.slug(self.main)
-        advisor = {'type': 'advisor_message', 'model': 'claude-opus-5-5', 'input_tokens': 50000,
+        advisor = {'type': 'advisor_message', 'model': 'claude-opus-5-6', 'input_tokens': 50000,
                    'cache_read_input_tokens': 0, 'cache_creation_input_tokens': 0, 'output_tokens': 2000}
         unknown = dict(advisor, model='claude-fable-9', input_tokens=3000, output_tokens=0)
         self.write(base / 'e.jsonl', [prompt(0, 'AB-1 advisor'),
@@ -193,13 +193,13 @@ class Spend(unittest.TestCase):
                          '10m, 5 prompts | 134k in 2 sessions | $0.31 (prices 2026-12-22) + 2k unpriced (claude-haiku-9) | 0 |')
         prices = json.loads(ts.PRICES.read_text())['models']
         u = {'input_tokens': 1000000, 'output_tokens': 0, 'speed': 'fast'}
-        self.assertEqual(ts.cost_of('claude-opus-5-5', u, prices), 8.0)
-        self.assertIsNone(ts.cost_of('claude-sonnet-5-5', u, prices))
+        self.assertEqual(ts.cost_of('claude-opus-5-6', u, prices), 8.0)
+        self.assertIsNone(ts.cost_of('claude-sonnet-5-6', u, prices))
 
 
 def ask(minutes, mid, tool_id):
     return {'type': 'assistant', 'timestamp': at(minutes),
-            'message': {'id': mid, 'model': 'claude-opus-5-5', 'content': [
+            'message': {'id': mid, 'model': 'claude-opus-5-6', 'content': [
                 {'type': 'tool_use', 'id': tool_id, 'name': 'AskUserQuestion', 'input': {}}]}}
 
 
