@@ -24,6 +24,7 @@ is what the host runtime acts on (per
 |---|---|---|---|
 | `block-agent-push.sh` | `PreToolUse` (`Bash`) | `executor`, `test-engineer` and their Figma variants only (via their frontmatter `hooks:`) | `permissionDecision: "deny"` |
 | `block-destructive-bash.sh` | `PreToolUse` (`Bash`) | global | `permissionDecision: "deny"` |
+| `block-sleep-wait.sh` | `PreToolUse` (`Bash`) | global | `permissionDecision: "deny"` for a `sleep` over 60 s, or silent allow |
 | `require-commit-trailers.sh` | `PreToolUse` (`Bash`) | `executor`, `test-engineer` and their Figma variants only | `permissionDecision: "deny"` on a new commit message without `Refs:` (ADR 0073) |
 | `format-edited-file.sh` | `PostToolUse` (`Edit`\|`Write`\|`MultiEdit`) | global | no decision: runs the project's own formatter on the one file, prints one line on failure (ADR 0107) |
 | `filter-test-output.sh` | `PostToolUse` (`Bash`) | global, test runners only | `updatedToolOutput` with a shortened passing run, or silent (ADR 0123) |
@@ -41,7 +42,8 @@ is what the host runtime acts on (per
 
 ### `PreToolUse` deny/ask — `{hookSpecificOutput: {hookEventName, permissionDecision, permissionDecisionReason}}`
 
-`block-agent-push.sh`, `block-destructive-bash.sh`, `require-isolated-test-runner.sh`,
+`block-agent-push.sh`, `block-destructive-bash.sh`, `block-sleep-wait.sh`,
+`require-isolated-test-runner.sh`,
 `require-worktree-for-writers.sh`, `require-pinned-model.sh`, and
 `limit-recon-write.sh` all deny with:
 

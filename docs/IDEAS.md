@@ -10,6 +10,15 @@ doing, not just what it is.
 
 ## Parked
 
+- **Fix the class of bug, not the one line** — **S**. A reviewer names the
+  pattern behind a finding, and the executor searches the change for the same
+  defect before it hands back. No text in `claude/commands/build.md`,
+  `claude/references/fix-routing.md` or the executor asks for this today.
+  Anthropic made this change with three others: diff-only re-review, no
+  repeated findings and a step back after three rounds. Together they cut
+  changes that needed five or more review rounds from 8.9% to 1.5%. The post
+  does not give the effect of each change. Probe it on a real ticket first.
+  Source: `claude.dev/blog/solving-code-review-at-anthropic/` (2026-10-15).
 - **Main-session read-size gate (the `shunt` pattern)** — **S**. Spotify's
   `shunt` plugin (`spotify/portal-ai-plugins` → `plugins/shunt/`, v0.2.0; the
   `sorantis` fork stops six days before it landed) turns "don't read big files

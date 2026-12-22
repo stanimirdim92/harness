@@ -48,7 +48,7 @@ WRITER_HOOKS = ('block-agent-push.sh', 'require-commit-trailers.sh', 'require-ha
 # remain strict.
 OPUS = 'opus[1m]'
 SONNET = 'claude-sonnet-5-6'
-SESSION_MODELS = (OPUS, 'opus', 'claude-opus-5-6', 'fable')
+SESSION_MODELS = (OPUS, 'opus', 'fable')
 
 REVIEWERS = {'code-reviewer', 'blind-reviewer', 'security-auditor',
              'distributed-systems-reviewer', 'spec-reviewer', 'plan-reviewer'}

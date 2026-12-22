@@ -136,7 +136,7 @@ that explanation here, just the index.
 | [0126](0126-repo-recon-effort-medium.md) | repo-recon runs at effort medium | Revised: recon back on `high` |
 | [0127](0127-repo-recon-writes-its-report-file.md) | repo-recon writes its report to a file | Accepted |
 | [0128](0128-explore-runs-on-haiku.md) | Explore runs on Haiku | Retired; custom override removed |
-| 0129 | Compaction window raised to 400k | Superseded by [0160](0160-compaction-window-500k.md); deleted, text in git at `dc9979a` |
+| 0129 | Compaction window raised to 400k | Superseded by 0160; deleted, text in git at `dc9979a` |
 | [0130](0130-no-advisory-cap.md) | No cap on ADVISORY findings | Partially superseded by [0154](0154-review-scope-optional-fix-test-full-suite-by-impact.md) (under the default `Scope: diff`, ADVISORY findings are one line each) |
 | [0131](0131-executor-searches-before-adding.md) | The executor searches before it adds, and checks its own diff | Accepted |
 | [0132](0132-test-before-review.md) | `/test` runs after every `/build`, before `/review` | Accepted |
@@ -167,7 +167,7 @@ that explanation here, just the index.
 | [0157](0157-remove-built-in-reviewer.md) | Remove the built-in code review trial | Accepted |
 | [0158](0158-one-intake-skill-for-every-source.md) | One intake skill for every source, with a checked handoff | Accepted |
 | [0159](0159-project-secrets-denied-env-testing-readable.md) | Project secret files are denied; `.env.testing` stays readable | Accepted |
-| [0160](0160-compaction-window-500k.md) | Compaction window raised to 500k, reversing 0129 | Accepted |
+| 0160 | Compaction window raised to 500k, reversing 0129 | Superseded by [0178](0178-compaction-window-400k.md); deleted, text in git at `77ac561` |
 | [0161](0161-spec-gate-uses-iso-25010-characteristics.md) | The spec gate checks the ISO/IEC 25010:2023 quality characteristics | Accepted |
 | [0162](0162-generated-standards-registry.md) | The standards registry is generated, and each level comes from the files | Accepted |
 | [0163](0163-spec-gate-two-reviews-owner-closes.md) | The spec gate runs two reviews, and the owner closes the second | Partially superseded by [0164](0164-plan-gate-two-reviews-owner-closes.md) (the plan gate takes the same rule) |
@@ -185,6 +185,7 @@ that explanation here, just the index.
 | [0175](0175-executor-effort-stays-high.md) | Executor effort stays high, measured against medium | Accepted; clarified by [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) (the setting key is now `claude-sonnet-5-6`; effort not re-measured on 5.6) |
 | [0176](0176-vercel-agent-skills-vendored.md) | Vercel agent skills: web skills vendored; frontend tasks load composition, Vite and Vitest | Accepted |
 | [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) | Sonnet 5.6 and Opus 5.6 replace the 5.5 pins | Accepted |
+| [0178](0178-compaction-window-400k.md) | Compaction window lowered to 400k, reversing 0160 | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and
