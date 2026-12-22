@@ -238,7 +238,7 @@ does not apply to them):
 After completing any implementation:
 
 - [ ] Every new behavior has a corresponding test
-- [ ] The regression checks required by the project and task passed. Standalone implementations run the project’s full suite; executors follow the build verification cadence.
+- [ ] The regression checks required by the project and task passed. Standalone implementations follow the suite rule in AGENTS.md §4; executors follow the build verification cadence.
 - [ ] Bug fixes include a reproduction test that failed before the fix
 - [ ] Test names describe the behavior being verified
 - [ ] No tests were skipped or disabled

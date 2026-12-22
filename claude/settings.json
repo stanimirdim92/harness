@@ -323,7 +323,7 @@
   "theme": "dark-ansi",
   "editorMode": "normal",
   "preferredNotifChannel": "auto",
-  "switchModelsOnFlag": false,
+  "switchModelsOnFlag": true,
   "teammateMode": "auto",
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
