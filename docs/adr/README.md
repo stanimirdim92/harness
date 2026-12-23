@@ -73,7 +73,7 @@ that explanation here, just the index.
 | [0063](0063-sonnet-5-5-pins-and-fable-advisor.md) | Sonnet 5.5 replaces Sonnet 5; the advisor moves to Fable 5.1 | Partially superseded by [0126](0126-repo-recon-effort-medium.md) (repo-recon effort is medium) and [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) (Sonnet pin is 5.6); revised: Fable 5.2 |
 | [0064](0064-caveman-skill-dropped.md) | Caveman skill dropped | Accepted |
 | [0065](0065-one-spec-per-ticket-capability-map-as-section.md) | One spec per ticket; the capability map is a section of it | Accepted |
-| [0066](0066-opus-5-5-effort-and-early-stop-continuations.md) | Opus 5.5: medium session effort, and bounded continuations for early stops | Accepted; revised: top-level `effortLevel` is inert for Opus 5.5 |
+| [0066](0066-opus-5-5-effort-and-early-stop-continuations.md) | Opus 5.5: medium session effort, and bounded continuations for early stops | Partially superseded by [0179](0179-carry-the-request-to-its-end.md) (early-stop text in sessions with a human); revised: top-level `effortLevel` is inert for Opus 5.5 |
 | [0067](0067-change-surface-in-plans-and-plan-recall.md) | Change surface in plans, touch points in recon, and a plan-recall eval | Accepted |
 | [0068](0068-sandbox-resumable-build-and-failure-signals.md) | OS sandbox, resumable `/build`, and failure signals from transcripts | Sandbox decision superseded by [0085](0085-sandbox-off-credential-read-denials.md) |
 | [0069](0069-plain-writing-explain-page-and-generated-map.md) | Plain writing, an `/explain` review page, a generated harness map, and ticket-scoped plan recall | Partially superseded by [0146](0146-remove-explain-command.md) (the `/explain` page is removed) |
@@ -186,6 +186,7 @@ that explanation here, just the index.
 | [0176](0176-vercel-agent-skills-vendored.md) | Vercel agent skills: web skills vendored; frontend tasks load composition, Vite and Vitest | Accepted |
 | [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) | Sonnet 5.6 and Opus 5.6 replace the 5.5 pins | Accepted |
 | [0178](0178-compaction-window-400k.md) | Compaction window lowered to 400k, reversing 0160 | Accepted |
+| [0179](0179-carry-the-request-to-its-end.md) | Sessions carry a request to its end | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

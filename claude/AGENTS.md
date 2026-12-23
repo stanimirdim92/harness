@@ -95,6 +95,20 @@ helpers that many tests use.
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+Carry the request to its end (ADR 0179):
+
+- When a step is verified and the next one is inside the request, start it in
+  the same turn. Put the progress report beside that action.
+- When a check fails and the repair is inside the request, repair it and run
+  the check again.
+- When a decision is the user's (§1), first finish the work that does not
+  depend on it. Then ask, with your recommendation.
+- A broad answer ("do all of it") covers every step of the request it answers.
+  A push, a deploy, a tracker write, a deletion and a pipeline gate keep their
+  own approval.
+- End the turn when the goal is met or only the user can unblock it.
+- *Catches: "shall I continue?" when the next step is already clear.*
+
 ## 5. Deterministic Before Probabilistic
 
 Use plain code when the same result can be expressed deterministically
