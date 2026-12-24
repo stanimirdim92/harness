@@ -243,15 +243,16 @@ a protected invariant or an explicit repository requirement. Record general
 hardening as optional. Group repeated advisories by location and recommendation
 across rounds and reference the original item. Create a backlog entry only on request.
 
-Read the ticket's open items (`../references/ticket-ledger.md`). Settle each
-`Open` item that names `/test` or `/review` in this round:
+Read the ticket's open items (`../references/ticket-ledger.md`). In the
+first round, settle every `Open` item, whichever stage it names or none. In a
+later round, settle each one that is still `Open`:
 
 - one that review evidence settles: record that evidence in the item;
 - one that needs a browser observation: route it to `/test` as below;
-- one that needs an owner answer: ask in this report, with the item id and
-  its meaning.
+- any other: ask the owner in this report, with the item id, its meaning and
+  your recommendation.
 
-Leave none of them for `/release`.
+An open item blocks `/release`, so the owner hears of each one here first.
 
 For a missing browser observation, name the page, steps and expected result. Route only that check to `/test` and attach its evidence under `../references/fix-routing.md`. A blocked attempt stays open with the reason and goes to the owner.
 
@@ -401,6 +402,8 @@ Report, starting with one count line before anything else (ADR 0099):
 - the weakened-test result, and how each listed change was resolved;
 - the ledger result: **Ledger: clean**, the `LEDGER-#` findings, or
   **Ledger: Not verified**;
+- the open items: **Open items: none**, or one line per `OPEN-###` with how it
+  was settled, or the question and your recommendation;
 - the independent-check verdict of every checked finding, with its evidence;
 - the gap sweep: the `GAP-#` findings, **Gap sweep: none found**, or
   **Gap sweep: not run** with the reason it was skipped;

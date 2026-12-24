@@ -76,6 +76,16 @@ run allow 'git commit -F good.txt'
 run allow "git commit --file $TMP/good.txt"
 run allow 'git commit -m "test: pin Latest order" -m "Refs: LD-441"'
 
+# A target with no tracker key has a hyphenated short name (intake §Target)
+run allow 'git commit -m "Rank the feed" -m "Refs: TICKER-READ"'
+run allow 'git commit -m "Rank the feed" -m "Refs: TICKER-READ
+Task: T002"'
+run allow 'git commit -m "Rank the feed" -m "Refs: export-retry"'
+run allow 'git commit -m "Rank the feed" -m "Refs: TICKER-READ, LD-731"'
+run deny  'git commit -m "Rank the feed" -m "Refs:"'
+run deny  'git commit -m "Rank the feed" -m "Refs: LD-"'
+run deny  'git commit -m "Rank the feed" -m "Refs: follow-up of the ticket"'
+
 # allow: no new message, or nothing this hook can read
 run allow 'git commit --amend --no-edit'
 run allow 'git commit --fixup HEAD~1'

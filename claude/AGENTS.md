@@ -103,6 +103,11 @@ Carry the request to its end (ADR 0179):
   the check again.
 - When a decision is the user's (§1), first finish the work that does not
   depend on it. Then ask, with your recommendation.
+- Put one decision in each question, on its own line. Word it as the action
+  you recommend, so that "yes" means "do it": "Drop the admin export from
+  this ticket?"
+- Label each choice with a fixed id, such as `A-13`. The terminal renumbers a
+  numbered list, so a list number can name a different item on the screen.
 - A broad answer ("do all of it") covers every step of the request it answers.
   A push, a deploy, a tracker write, a deletion and a pipeline gate keep their
   own approval.

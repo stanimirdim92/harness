@@ -371,7 +371,10 @@ Both reports include:
 
 - tasks/workstreams completed, tasks handed on (to `/test` or a person), and
   (for BUILD BLOCKED) tasks blocked or not started, each with its blocker and
-  the stage it routes to (`/spec`, `/plan`, or human decision);
+  the stage it routes to (`/spec`, `/plan`, or human decision). For a
+  blocker that is an unmet criterion, quote its line from the plan, todo or
+  spec with `path:line`. A limit applies only to the task or change its line
+  names;
 - checkpoints executed and their outcomes;
 - commits created;
 - exact verification commands and outcomes;

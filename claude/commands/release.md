@@ -53,11 +53,12 @@ no Open items and no untracked deferred work. Report warnings.
 disposition only when a recorded owner decision backs it. That is a `DEC-###`
 in the approved spec, or the owner's answer to the question below. Quote the
 `DEC-###` id, or the owner's words with the date, in the disposition. Put every
-other `Open` item to the owner in one question before the verdict: one numbered
-line per item, with what it means for the release. Until the owner answers,
+other `Open` item to the owner before the verdict: one
+question per item, labelled with its `OPEN-###` id, with what it means for the
+release and your recommendation. Until the owner answers,
 the item stays `Open` and the result stays **SHIP BLOCKED**. A `Pending` task
-handed on to a person goes the same way: ask the owner for its result in that
-question, then set the task's `Status` to `Done` and quote the owner's words
+handed on to a person goes the same way: ask the owner for its result in the
+same message, then set the task's `Status` to `Done` and quote the owner's words
 with the date in its packet. A commit that
 changes only `docs/tickets/<TICKET>/<TICKET>-open.md`, `docs/tickets/<TICKET>/<TICKET>.sarif`
 or such a task's packet after review leaves the reviewed code unchanged. Report it as "Ledger-only commit after review: <sha>". Any

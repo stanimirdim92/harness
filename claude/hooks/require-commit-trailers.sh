@@ -130,7 +130,10 @@ for ((i = 0; i < len; i++)); do
 done
 segments+=("$cur")
 
-refs="(^|[[:space:]\"'])Refs:[[:space:]]*[A-Z][A-Z0-9]+-[0-9]+"
+# A tracker key (`LD-442`), or the hyphenated short name of a target without one
+# (`TICKER-READ`, `export-retry`). The name must end the line or be followed by a
+# comma, so prose after `Refs:` does not count.
+refs="(^|[[:space:]\"'])Refs:[[:space:]]*([A-Z][A-Z0-9]+-[0-9]+|[A-Za-z0-9]+(-[A-Za-z0-9]+)+[[:space:]]*([\"',]|$))"
 for segment in "${segments[@]}"; do
   # Quoted text removed, on one line: what is left are the words of the command.
   words="$(tr '\n' ' ' <<<"$segment" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")"
