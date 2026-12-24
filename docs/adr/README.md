@@ -76,7 +76,7 @@ that explanation here, just the index.
 | [0066](0066-opus-5-5-effort-and-early-stop-continuations.md) | Opus 5.5: medium session effort, and bounded continuations for early stops | Partially superseded by [0179](0179-carry-the-request-to-its-end.md) (early-stop text in sessions with a human); revised: top-level `effortLevel` is inert for Opus 5.5 |
 | [0067](0067-change-surface-in-plans-and-plan-recall.md) | Change surface in plans, touch points in recon, and a plan-recall eval | Accepted |
 | [0068](0068-sandbox-resumable-build-and-failure-signals.md) | OS sandbox, resumable `/build`, and failure signals from transcripts | Sandbox decision superseded by [0085](0085-sandbox-off-credential-read-denials.md) |
-| [0069](0069-plain-writing-explain-page-and-generated-map.md) | Plain writing, an `/explain` review page, a generated harness map, and ticket-scoped plan recall | Partially superseded by [0146](0146-remove-explain-command.md) (the `/explain` page is removed) |
+| [0069](0069-plain-writing-explain-page-and-generated-map.md) | Plain writing, an `/explain` review page, a generated harness map, and ticket-scoped plan recall | Partially superseded by [0146](0146-remove-explain-command.md) (the `/explain` page is removed) and [0180](0180-plain-english-without-ste.md) (ASD-STE100 and its sentence limits are gone) |
 | [0070](0070-browser-checks-route-to-test-engineer.md) | Browser checks route to test-engineer, and the DevTools MCP is installed | Accepted |
 | [0071](0071-harness-files-live-under-dotfiles.md) | Harness files live under `` | Accepted |
 | [0072](0072-frontend-skills-vendored-and-figma-fetched.md) | Frontend skills: three vendored, Figma's fetched | Partially superseded by [0176](0176-vercel-agent-skills-vendored.md) (Vercel web frontend skills vendored; frontend tasks load composition, Vite and Vitest) |
@@ -84,7 +84,7 @@ that explanation here, just the index.
 | [0074](0074-review-findings-exported-as-sarif.md) | Review findings exported as SARIF | Accepted |
 | [0075](0075-rfc-2119-keywords-in-requirements.md) | RFC 2119 keywords in requirements | Accepted; EARS rejection reversed by [0076](0076-ears-requirement-statements.md) |
 | [0076](0076-ears-requirement-statements.md) | EARS requirement statements | Accepted |
-| [0077](0077-writing-rule-checked-in-ci.md) | Writing rule checked in CI | Accepted |
+| [0077](0077-writing-rule-checked-in-ci.md) | Writing rule checked in CI | Partially superseded by [0180](0180-plain-english-without-ste.md) (sentence length is no longer checked) |
 | [0078](0078-mutation-probes-weakened-test-guard-section-references.md) | Mutation probes, a weakened-test guard, and checked section references | Accepted |
 | [0079](0079-eval-integrity-and-paired-comparison.md) | Eval integrity and paired comparison | Partially superseded by [0152](0152-one-eval-runner-trials-and-baselines.md) ("run each side twice" became trials with a k-of-k rule; the rejected significance test stands) |
 | [0080](0080-reviewer-turn-cap-raised-to-100.md) | Reviewer turn cap raised to 100 | Accepted |
@@ -187,6 +187,7 @@ that explanation here, just the index.
 | [0177](0177-sonnet-5-6-and-opus-5-6-pins.md) | Sonnet 5.6 and Opus 5.6 replace the 5.5 pins | Accepted |
 | [0178](0178-compaction-window-400k.md) | Compaction window lowered to 400k, reversing 0160 | Accepted |
 | [0179](0179-carry-the-request-to-its-end.md) | Sessions carry a request to its end | Accepted |
+| [0180](0180-plain-english-without-ste.md) | Prose for people is plain English, without ASD-STE100 | Accepted |
 
 Adding a new decision: create the next-numbered `NNNN-kebab-title.md`
 (4-digit, zero-padded — MADR-style, matches the files already here) and

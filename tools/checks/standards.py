@@ -29,7 +29,6 @@ OUT = ROOT / 'docs/STANDARDS.md'
 
 # (name, kind, authority, citation pattern)
 STANDARDS = [
-    ('ASD-STE100', 'Formal standard', 'ASD', r'ASD-STE100'),
     ('SARIF 2.1.0', 'Formal standard', 'OASIS', r'\bSARIF\b'),
     ('BCP 14 (RFC 2119, RFC 8174)', 'Formal standard', 'IETF', r'RFC ?2119|RFC ?8174|BCP ?14'),
     ('ISO/IEC 25010:2023', 'Formal standard', 'ISO/IEC', r'25010'),
