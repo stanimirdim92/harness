@@ -33,6 +33,9 @@ a compaction summary.
   open items, receipts, review SARIF).
 - A DEC that changes an earlier DEC or a Boundaries `Never:` rule says so in an
   `Amends:` line that names the rule.
+- When a ruling replaces an earlier one, find the code, migrations and tests
+  written for the earlier ruling. Remove what the new ruling makes unnecessary
+  in the same change, or add an item that names it.
 
 **Commits.** A stage commits the ticket's docs once, at its end, before it
 reports: the spec, plan, todo, open items and review SARIF it changed, in one

@@ -35,6 +35,16 @@ context; read-only review alone does not require another checkout.
   Follow [build readiness](../commands/build.md) for the project’s
   `bin/worktree-doctor.sh --infrastructure` result and any approved override.
 
+## Share a checkout with another session
+
+Before a merge, a commit or an app start, run `git status --short` as its own
+call and read the result before the next command. When it lists changes that
+neither this session nor its agents made, another session may be working here:
+stop, name the files and ask the owner. Files in `docs/tickets/<TICKET>/` of this checkout's
+own ticket are exempt, because rulings wait there uncommitted between stages
+([ticket ledger](ticket-ledger.md)). A clean status does not prove that no
+other session is running.
+
 ## Claude shell commands
 
 Use literal absolute paths for guarded commands. Resolve the home directory
