@@ -317,7 +317,6 @@
     }
   },
   "autoCompactWindow": 400000,
-  "advisorModel": "opus",
   "awaySummaryEnabled": true,
   "autoMemoryEnabled": true,
   "skipWorkflowUsageWarning": true,
