@@ -7,7 +7,7 @@ argument-hint: <file-or-pattern>
 
 Review these files for compliance: $ARGUMENTS
 
-Read files, check against rules below. Output concise but comprehensive—sacrifice grammar for brevity. High signal-to-noise.
+Read files, check against rules below. Output concise but comprehensive. High signal-to-noise.
 
 ## Rules
 

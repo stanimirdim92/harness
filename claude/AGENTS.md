@@ -166,11 +166,11 @@ Create ticket-owned artifacts in `docs/tickets/[TICKET]/`, retaining their ticke
 
 Between BUILD, VERIFY, REVIEW and RELEASE the owner may run `/clear` in the same worktree and invoke the next command with the ticket key. Load the required stage handoffs per `references/target-selection.md`.
 
-- Announce meaningful phases in a plain sentence or two: what is happening,
-  the latest concrete result, what comes next. Report failures and changes of
-  approach promptly. For long waits, say what you are waiting on; never invent
-  progress, percentages, or completion. Keep per-tool chatter, raw output, and
-  credentials out of updates.
+- Give a progress update in three cases: before a long wait (say what you are
+  waiting on), when something fails, and when the approach changes. Write one
+  or two plain sentences with the latest concrete result and what comes next.
+  Never invent progress, percentages, or completion. Keep per-tool chatter,
+  raw output, and credentials out of updates.
 - Run a finite command in the foreground, with a timeout of up to 600000 ms.
   Never `sleep` to wait: a background command notifies you when it exits, and
   `Monitor` waits for a condition. A hook denies a sleep longer than 60 s.
@@ -230,7 +230,10 @@ example to keep a condition next to its consequence.
 
 ## Agent orchestration
 
-- Delegate bounded outcomes with acceptance criteria and verification.
+- Work directly when a few tool calls will do, and check your own work
+  yourself. Delegate independent pieces that are large enough to repay an
+  agent's start-up reading, each with acceptance criteria and verification.
+  An agent that a command or skill names is still dispatched.
 - Commands/user orchestrate; personas do not dispatch personas.
 - Give subagents small task packets: outcome, criteria, relevant rules,
   precedents, contracts, and verification. Prefer file pointers over copied docs.
