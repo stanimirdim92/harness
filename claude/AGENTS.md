@@ -87,6 +87,12 @@ verification:
 - docs → verify referenced commands, paths, and examples
 - *Catches: declaring success without running anything.*
 
+When the owner or a reviewer catches a mistake that can recur elsewhere, shift
+left: fix it, then add the earliest check that catches the whole class. Prefer
+a type, then a lint rule or commit hook, then a test. Show the check failing
+without the fix. Write a prose rule only for what no check can catch.
+- *Catches: the same mistake in the next endpoint, found by a person again.*
+
 For multi-step tasks, state a brief plan: each step with its verify check.
 
 A small change runs the tests for what it touched, once. Run the full suite
