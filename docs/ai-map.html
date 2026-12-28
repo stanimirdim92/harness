@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>AI Map</title>
+<meta name="claude:search" content="A learning route to becoming an AI engineer, drawn as a transit line of stages with courses, books and references at each stop. You mark lessons in progress or done, read personal notes under each lesson, and browse tabs for a topic library, research papers, concepts, books, jobs and a skip list. A study roadmap and curriculum tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -138,6 +139,14 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 th{font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 tr:last-child td{border-bottom:0}
 .empty{color:var(--muted);padding:12px 0}
+.mynotes{margin-top:6px}
+.mynotes>summary{cursor:pointer;color:var(--route);font-weight:700;font-size:.88rem}
+.md{font-size:.92rem;border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:6px 0;overflow-wrap:anywhere}
+.md img{max-width:100%;height:auto;border-radius:6px}
+.md pre{overflow-x:auto;background:var(--bg);padding:8px;border-radius:6px}
+.md table{min-width:0;margin:6px 0}
+.md h1,.md h2,.md h3,.md h4{font:700 1rem var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink);margin:12px 0 4px}
+.md ul,.md ol{padding-left:20px}
 footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padding-top:14px}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
 @media (max-width:520px){.stop{grid-template-columns:30px minmax(0,1fr);gap:0 10px}.node{width:30px;height:30px;border-width:4px;font-size:.75rem}.rail::before{width:4px}.res.child{margin-left:10px}}
@@ -175,6 +184,7 @@ footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padd
     <button role="tab" id="tab-library" data-view="library" aria-selected="false">Library by topic</button>
     <button role="tab" id="tab-skip" data-view="skip" aria-selected="false">Skip list</button>
     <button role="tab" id="tab-research" data-view="research" aria-selected="false">Research</button>
+    <button role="tab" id="tab-concepts" data-view="concepts" aria-selected="false">Concepts</button>
     <button role="tab" id="tab-blogs" data-view="blogs" aria-selected="false">Follow</button>
     <button role="tab" id="tab-certs" data-view="certs" aria-selected="false">Certificates</button>
     <button role="tab" id="tab-books" data-view="books" aria-selected="false">Books</button>
@@ -195,13 +205,13 @@ const STAGES=[
   project:"Write a one-page explainer for a colleague covering tokens, training versus inference, and when you would use RAG, fine-tuning or an agent.",
   check:"You can explain how a transformer predicts the next token, and why models hallucinate."},
  {n:1,title:"Python and math footing",goal:"Write idiomatic Python, including OOP, comprehensions, venv and packages, and handle data with NumPy and pandas. Pick up just enough linear algebra to read ML code. Skip whatever you already know.",
-  project:"Write a script that pulls JSON from a public API, cleans it with pandas, and saves a chart and a CSV.",
+  project:"Capstone, step 1: turn a real document collection you have (for example, XML records with attached PDFs) into one clean record per document: normalise the XML, extract the PDF text with an OCR fallback, and store quality signals such as page count, text length and language. Save a sample as CSV with a chart of the quality signals.",
   check:"You can write a small package with classes and tests without looking things up, and you can explain a matrix multiply."},
  {n:2,title:"Build with LLM APIs",goal:"Ship useful things on top of hosted models early: prompting, structured output, tool calls, embeddings. This keeps you motivated while the theory comes later.",
-  project:"Build a CLI that turns messy text (emails, invoices, logs) into validated JSON with Pydantic, and include an eval set of 20 examples.",
+  project:"Capstone, step 2: build a structured extractor on those records: a Pydantic schema (names, offers, prices, dates, contacts, category hints), an LLM extraction endpoint with validation and retries, and an eval set of 20 hand-checked examples. Log the cost and latency of each call.",
   check:"You can pick zero-shot, few-shot or chain-of-thought for a task, explain a prompt injection risk in your own app, and show the failure categories you found by reading 50 real outputs before changing the prompt."},
  {n:3,title:"Machine learning foundations",goal:"Learn the classic ML loop: features, loss, gradient descent, overfitting, evaluation. On the Builder track the faster Google crash course is enough.",
-  project:"Take a Kaggle tabular dataset from EDA to a tuned XGBoost model, with a proper validation split and a short write-up.",
+  project:"Capstone, step 3: train a category classifier on your records. Label a few thousand with an LLM, check a sample by hand, train a scikit-learn or XGBoost model with a proper validation split, and compare it with the LLM on accuracy, cost and speed.",
   check:"You can explain bias versus variance and choose the right metric for an imbalanced classifier."},
  {n:4,title:"Deep learning",deep:true,goal:"Learn how neural networks actually train: backprop, optimizers, regularization, CNNs and sequence models. Do it in PyTorch, because the LLM tooling is PyTorch.",
   project:"Fine-tune a pretrained vision or text model in plain PyTorch, with your own training loop and learning-rate schedule.",
@@ -210,16 +220,16 @@ const STAGES=[
   project:"Train a tiny GPT on a text corpus of your choice, then load an open 1–3B model with transformers and compare their outputs.",
   check:"You can explain attention, KV cache, tokenization quirks and why context length costs memory."},
  {n:6,title:"Fine-tuning and alignment",deep:true,goal:"Adapt open models with LoRA/QLoRA, instruction tuning and preference optimization (DPO), and know when fine-tuning beats prompting or RAG.",
-  project:"Fine-tune a small open model with QLoRA on a domain dataset, then show the improvement over the base model on a held-out eval.",
+  project:"Capstone, step 6: once you have thousands of verified corrections from the earlier steps, fine-tune a small open model with QLoRA on one stable task (category or price extraction) and show it beats the base model and your Stage 3 classifier on a held-out set. Don't start here: prompts, schemas and evals come first.",
   check:"You can estimate the GPU memory a fine-tune needs and choose between SFT and DPO."},
  {n:7,title:"Retrieval-augmented generation",goal:"Ground models in your own data: chunking, embeddings, vector databases, hybrid search, reranking, query rewriting and RAG evaluation.",
-  project:"Build a question-answering bot over your own docs (for example, a codebase you know well) using Qdrant, with an evaluation set scored by RAGAS or similar.",
+  project:"Capstone, step 7: semantic search and RAG over your collection: chunk and embed the records, combine BM25 and vectors with metadata filters, add a reranker and answers with citations, and build a near-duplicate detector on the same embeddings. Measure retrieval with hit rate and MRR on a golden question set.",
   check:"You can show measured retrieval precision before and after a reranker."},
  {n:8,title:"Agents",goal:"Build tool-using and multi-step agents: the ReAct loop, LangGraph state machines, MCP servers and multi-agent patterns, plus knowing when not to use an agent.",
-  project:"Build a research agent with web search, a code tool and an MCP server you wrote, and add traces you can inspect.",
+  project:"Capstone, step 8: a constrained agent over your data, with a few safe tools (search, filter, group, open a source document), a step limit and traces you can inspect. Add an MCP server that exposes the search tool.",
   check:"You can explain why your agent failed on a task by reading its trace, and say which leg of the lethal trifecta you removed from it."},
  {n:9,title:"Production: MLOps and LLMOps",goal:"Deploy, monitor and iterate: experiment tracking, model registry, orchestration, CI/CD, observability, guardrails, cost and latency.",
-  project:"Ship your Stage 7 or Stage 8 app with Docker, run its eval suite in CI, add tracing, monitoring and drift alerts, and write a cost-per-request report with one lever you pulled (cheaper model, caching or a simpler workflow).",
+  project:"Capstone, step 9: ship it: the web app queues jobs, a Python service does extraction, embedding and search, and everything expensive runs async. Run the eval suite in CI as a regression test, add tracing and a dashboard for cost per document, latency, failure rate and human correction rate.",
   check:"A regression in your prompt or model gets caught by CI before users see it."},
  {n:"A",side:true,title:"Using coding agents",goal:"Ng's third pillar. Plan, then let agents execute, then verify. The skill is directing that loop: how much autonomy to give, how to manage context, and how to review what comes back. If you already customize your agent setup, focus on spec-first planning and on reviewing what comes back.",
   project:"Pick one feature of your portfolio project. Write the spec and an execution plan first, let an agent build it in a worktree, then review it against tests you wrote before seeing its code.",
@@ -227,7 +237,7 @@ const STAGES=[
  {n:"B",side:true,title:"Software engineering fundamentals",goal:"Ng's second pillar: full-stack apps, data management, architecture, security and reliability, and running in production. Agents write the code, but you still choose the tradeoffs. If you have backend or infrastructure experience, much of it will be familiar, so use Part 3 as a checklist and only study the gaps.",
   project:"Score yourself against the five areas in Part 3. For each weak item, write a one-paragraph design note on how your Stage 7 or Stage 8 project handles it.",
   check:"You can defend your project's data store, sync versus async processing, and deployment choices in terms of latency, cost and reliability."},
- {n:"C",side:true,title:"Shaping the build",goal:"Ng's fourth pillar: deciding what to build, not just how. This means product sense, business basics, explaining feasibility to non-engineers, and owning outcomes. It's learned by doing, so this track is mostly a way of running your projects.",
+ {n:"C",side:true,title:"Shaping the build",goal:"Ng's fourth pillar: deciding what to build, not just how. This means product sense, business basics, explaining feasibility to non-engineers, and owning outcomes. It's learned by doing, so this track is mostly a way of running your projects. The capstone that runs through the stage projects (a document intelligence platform on data you already own) is the natural portfolio piece and forward-deployed case study.",
   project:"For your capstone, talk to 2–3 potential users before building, pick one metric that shows value, ship in small batches, and write a one-page update for a non-technical reader.",
   check:"You can explain your project's user, its metric and its cost per request to someone outside engineering in two minutes."},
  {n:"D",side:true,title:"Leading AI",goal:"Beyond Ng's four pillars: leading AI across a company, on the way from senior AI engineer to Head of AI or Chief AI Officer. It covers strategy (which problems AI should solve and what that is worth), governance and regulation (the EU AI Act, NIST AI RMF), organising teams and adoption, and the economics of AI products. Start it once Stages 2, 7 and 8 are behind you, and practise it at work long before the title arrives.",
@@ -244,14 +254,14 @@ const R=[
 {id:"A14",s:0,r:"core",cat:"Concepts",t:"Generative AI for Everyone",p:"DeepLearning.AI · Andrew Ng",u:"https://www.coursera.org/learn/generative-ai-for-everyone",ty:"Course",h:6,c:"Audit free",sum:"How LLMs work and where they fail; prompting, RAG and fine-tuning at a concept level; the GenAI project lifecycle.",note:"The natural sequel to AI For Everyone. Take this instead of the Google AI cert and the IBM GenAI article."},
 {id:"A19",s:0,r:"core",cat:"Concepts",t:"Neural networks series",p:"3Blue1Brown",u:"https://www.youtube.com/watch?v=aircAruvnKk&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi",ty:"Video series",h:4,c:"Free",sum:"Animated explanations of gradient descent, backprop, transformers, attention and how LLMs store facts.",note:"The best intuition builder on the list. Chapters 5–7 (2024) cover transformers."},
 {id:"K11",bm:true,s:0,r:"core",cat:"Concepts",t:"Neural Networks and Deep Learning",p:"Michael Nielsen",u:"http://neuralnetworksanddeeplearning.com/",ty:"Free book",h:15,c:"Free",sum:"Derives backprop and builds an MNIST classifier in NumPy, explaining every step.",note:"Read it alongside the 3Blue1Brown series: the videos give the picture, the book gives the math and code. Very clear on intuition. The code is dated (last updated 2019); Karpathy's micrograd covers the same ground later."},
-{id:"E17",s:0,r:"core",cat:"Concepts",t:"Karpathy: Intro to LLMs and Deep Dive into LLMs",p:"Andrej Karpathy",u:"https://www.youtube.com/@AndrejKarpathy/videos",ty:"Talks",h:5,c:"Free",sum:"Non-coding talks on how ChatGPT-style models are pretrained, fine-tuned and used. Start with the 1-hour 'Intro to Large Language Models', then the 3.5-hour 'Deep Dive into LLMs like ChatGPT' (2025).",note:"The same channel hosts Zero to Hero, which is in Stage 5."},
+{id:"E17",s:0,r:"core",cat:"Concepts",t:"Karpathy: Intro to LLMs and Deep Dive into LLMs",p:"Andrej Karpathy",u:"https://www.youtube.com/@AndrejKarpathy/videos",ty:"Talks",h:5,c:"Free",sum:"Non-coding talks on how ChatGPT-style models are built and used. The main one is the 3.5-hour 'Deep Dive into LLMs like ChatGPT' (2025): pretraining data and tokenization, network internals and inference, GPT-2 and Llama 3.1 base models, post-training on conversations, hallucinations and tool use, why models need tokens to think, jagged intelligence, RL and DeepSeek-R1, RLHF. The 1-hour 'Intro to Large Language Models' (2023) is an optional short version.",note:"Karpathy calls the Intro a re-recording of a talk and the Deep Dive the comprehensive version, so start with the Deep Dive and use its chapters to split it into sessions. The same channel hosts Zero to Hero, which is in Stage 5.",links:[["Deep Dive into LLMs like ChatGPT","https://www.youtube.com/watch?v=7xTGNNLPyMI"],["Intro to Large Language Models","https://www.youtube.com/watch?v=zjkBMFhNj_g"]]},
 {id:"K34",bm:true,s:0,r:"opt",cat:"Concepts",t:"How I use LLMs",p:"Andrej Karpathy",u:"https://www.youtube.com/watch?v=EWvNQjAaOHw",ty:"Talk",h:2,c:"Free",sum:"A 2-hour practical tour of using LLM apps day to day: the model landscape, tokens and context windows, thinking models, search and deep research, file uploads and reading papers, the Python tool for data analysis, voice, images and memory.",note:"The user-side companion to his Deep Dive talk (February 2025). Watch it on his own channel, not on the clickbait re-uploads that are on the skip list."},
 {id:"A10",s:0,r:"ref",cat:"Concepts",t:"What is machine learning?",p:"IBM Think",u:"https://www.ibm.com/think/topics/machine-learning",ty:"Article",h:1,c:"Free",sum:"A long, current explainer on learning paradigms, architectures and MLOps.",note:"Updated October 2026. Read once."},
 {id:"A11",s:0,r:"opt",cat:"Concepts",t:"What is generative AI?",p:"IBM Research",u:"https://research.ibm.com/blog/what-is-generative-AI",ty:"Article",h:0.5,c:"Free",sum:"A history from VAEs to transformers, plus instruction tuning and RLHF.",note:"From 2023, before agents and reasoning models. The 3Blue1Brown series covers this better."},
 {id:"A1",s:0,r:"opt",cat:"Concepts",t:"Google AI Professional Certificate",p:"Google",u:"https://coursera.org/professional-certificates/google-ai",ty:"Certificate",h:8,c:"Paid",sum:"Eight short courses on using Gemini and Workspace at work: prompting, research, vibe-coding simple apps.",note:"Teaches AI use, not AI building, and overlaps the two Andrew Ng intros."},
 
 /* 1 Python & math */
-{id:"F3",s:1,r:"core",cat:"Python and data",t:"Python Programming MOOC",p:"University of Helsinki",u:"https://programming-23.mooc.fi/",ty:"Course",h:40,c:"Free",sum:"14 parts from basics through OOP (your link was Part 9.3, Encapsulation), with auto-graded exercises.",note:"Linked here at the course root. Skim the parts you know and do the OOP parts (8–10) properly.",links:[["Your original link (9.3)","https://programming-23.mooc.fi/part-9/3-encapsulation"]]},
+{id:"F3",s:1,r:"core",cat:"Python and data",t:"Python Programming MOOC",p:"University of Helsinki",u:"https://programming-26.mooc.fi/",ty:"Course",h:40,c:"Free",sum:"14 parts from basics through OOP, with auto-graded exercises. Parts 1–7 are Introduction to Programming and 8–14 the Advanced Course (5 ECTS each, with an optional exam).",note:"The 2026 edition, open until the end of 2026, with recorded lectures. Skim the parts you know and do the OOP parts (8–10) properly.",links:[["Part 9.3: Encapsulation","https://programming-26.mooc.fi/part-9/3-encapsulation"]]},
 {id:"A2",s:1,r:"alt",cat:"Python and data",t:"AI Python for Beginners",p:"DeepLearning.AI · Andrew Ng",u:"https://www.coursera.org/learn/ai-python-for-beginners",ty:"Course",h:20,c:"Free on deeplearning.ai",sum:"Python from zero through small LLM-powered projects, with an AI tutor.",note:"Gentler and more AI-flavoured than the Helsinki MOOC but shallower. Pick one."},
 {id:"D5",s:1,r:"alt",cat:"Python and data",t:"Python for Data Science, AI & Development",p:"IBM",u:"https://www.coursera.org/learn/python-for-applied-data-science-ai",ty:"Course",h:25,c:"Audit free",sum:"Python basics, pandas, NumPy, REST APIs and scraping in Jupyter.",note:"Course 4 of the IBM GenAI cert. Only needed if you don't know Python yet."},
 {id:"D8",s:1,r:"opt",cat:"Python and data",t:"Data Analysis with Python",p:"IBM",u:"https://www.coursera.org/learn/data-analysis-with-python",ty:"Course",h:16,c:"Audit free",sum:"Wrangling, EDA and regression with pandas and scikit-learn.",note:"Good pandas practice. Its regression part repeats Ng's ML course 1."},
@@ -303,7 +313,7 @@ const R=[
 /* 5 LLM internals */
 {id:"A18",s:5,r:"core",cat:"Transformers and LLMs",t:"Neural Networks: Zero to Hero",p:"Andrej Karpathy",u:"https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ",ty:"Video series",h:20,c:"Free",sum:"Code along as Karpathy builds micrograd, makemore, a GPT and a BPE tokenizer from scratch, then reproduces GPT-2.",note:"In order: micrograd → makemore 1–5 → Let's build GPT → Tokenizer → GPT-2. Code it yourself rather than just watching."},
 {id:"C7",s:5,r:"core",cat:"Transformers and LLMs",t:"Build a Large Language Model (From Scratch)",p:"Sebastian Raschka",u:"https://github.com/rasbt/LLMs-from-scratch",ty:"Book + repo",h:40,c:"Code free, book paid",sum:"Build a GPT in plain PyTorch: data, attention, pretraining, classification and instruction fine-tuning, LoRA. Bonus chapters cover Llama, Qwen and Gemma.",note:"About 106k stars and actively maintained. Pairs with Karpathy: his series for intuition, this repo for a clean reference implementation."},
-{id:"A5",s:5,r:"core",b:"opt",cat:"Transformers and LLMs",t:"Hugging Face LLM Course",p:"Hugging Face",u:"https://huggingface.co/learn/llm-course/chapter1/1",ty:"Course",h:40,c:"Free",sum:"The transformers, tokenizers and datasets libraries, fine-tuning with Trainer, sharing models, and the newer chapters on LLM fine-tuning and reasoning.",note:"The best free course for working with open models. Builders can do chapters 1–4 only."},
+{id:"A5",s:5,r:"core",b:"opt",cat:"Transformers and LLMs",t:"Hugging Face LLM Course",p:"Hugging Face",u:"https://huggingface.co/learn/llm-course/chapter1/1",ty:"Course",h:40,c:"Free",sum:"The transformers, tokenizers and datasets libraries, fine-tuning with Trainer, sharing models, and the newer chapters on LLM fine-tuning and reasoning.",note:"The best free course for working with open models. Builders can do chapters 1–4 only. The course itself recommends an intro deep learning course first: lessons 1–3 of fast.ai (Stage 4) are enough as a warm-up, so it is not a blocker."},
 {id:"D11",s:5,r:"opt",cat:"Transformers and LLMs",t:"Generative AI and LLMs: Architecture and Data Preparation",p:"IBM",u:"https://www.coursera.org/learn/generative-ai-llm-architecture-data-preparation",ty:"Course",h:6,c:"Audit free",sum:"Generative model families, tokenization, PyTorch data loaders.",note:"Covered by the HF course."},
 {id:"D12",s:5,r:"opt",cat:"Transformers and LLMs",t:"Gen AI Foundational Models for NLP",p:"IBM",u:"https://www.coursera.org/learn/gen-ai-foundational-models-for-nlp-and-language-understanding",ty:"Course",h:10,c:"Audit free",sum:"N-grams, Word2Vec, seq2seq RNNs, BLEU in PyTorch.",note:"Repeats Ng's Sequence Models."},
 {id:"D13",s:5,r:"opt",cat:"Transformers and LLMs",t:"Generative AI Language Modeling with Transformers",p:"IBM",u:"https://www.coursera.org/learn/generative-ai-language-modeling-with-transformers",ty:"Course",h:9,c:"Audit free",sum:"Builds attention, positional encoding, BERT- and GPT-style models in PyTorch.",note:"Solid, but Karpathy and Raschka cover it better."},
@@ -314,6 +324,10 @@ const R=[
 {id:"C5",s:5,r:"opt",parent:"C1",cat:"Transformers and LLMs",t:"4 · Attention Models",p:"DeepLearning.AI",u:"https://www.coursera.org/learn/attention-models-in-nlp",ty:"Course",h:26,c:"Paid",sum:"Attention NMT, a transformer summarizer, T5/BERT question answering.",note:"The one worth taking if you take any."},
 {id:"C8",s:5,r:"opt",cat:"Transformers and LLMs",t:"LLMs from Scratch: Base Model to PPO RLHF",p:"freeCodeCamp",u:"https://www.youtube.com/watch?v=p3sij8QzONQ",ty:"Video",h:6,c:"Free",sum:"Six hours of pure PyTorch: train a tiny LLM, add MoE, then SFT, reward modelling and RLHF with PPO.",note:"Not the same as Raschka's book. Watch it after Karpathy or Raschka, because it covers the RLHF they skip."},
 {id:"K33",bm:true,s:5,r:"opt",cat:"Transformers and LLMs",t:"CME295: Transformers & Large Language Models",p:"Stanford · Afshine & Shervine Amidi",u:"https://cme295.stanford.edu/syllabus/",ty:"Lecture series",h:16,c:"Free",sum:"Recorded Stanford lectures, about 1¾ hours each: transformers and attention, LLM architecture (MoE, GQA, RoPE), training (SFT, LoRA, RLHF, DPO), RL with LLMs (PPO, GRPO), LLM systems (KV cache, speculative decoding, Flash Attention) and agents (tool calling, MCP, memory, coding agents).",note:"The Autumn 2026 edition and the most current lecture course on the map. Lectures 1–6 are online. Evaluation, diffusion LLMs and trending topics are being posted after each lecture until December. It is theory only, so pair it with Karpathy or Raschka for code.",links:[["Lecture 1 video (Transformers)","https://www.youtube.com/watch?v=114i2Kz-LZA"],["YouTube playlist","https://www.youtube.com/playlist?list=PLakGfbKCei80"]]},
+{id:"K93",bm:true,s:5,r:"opt",cat:"Transformers and LLMs",t:"Stanford CS25: Introduction to Transformers w/ Andrej Karpathy",p:"Stanford Online · Andrej Karpathy",u:"https://www.youtube.com/watch?v=XfpMkf4rD6E",ty:"Lecture",h:1.2,c:"Free",sum:"The opening lecture of CS25 Transformers United (January 2023): where attention came from, how a transformer block works, and Karpathy building a small GPT in code with the reasoning behind each piece.",note:"The official recording. Several channels re-upload it under clickbait titles; this is the original. A good bridge between the 3Blue1Brown videos and building a GPT yourself in Zero to Hero. The CS25 site has later seasons' guest lectures from the labs.",links:[["CS25 course site and recordings","https://web.stanford.edu/class/cs25/"]]},
+{id:"K94",bm:true,s:5,r:"opt",cat:"Transformers and LLMs",t:"Stanford CS229: Building Large Language Models (LLMs)",p:"Stanford Online · Yann Dubois",u:"https://www.youtube.com/watch?v=9vM4p9NN0Ts",ty:"Lecture",h:1.7,c:"Free",sum:"How a ChatGPT-style model is built end to end, without the transformer internals: pretraining objective, tokenizers, evaluation (perplexity, benchmarks), data collection and filtering, scaling laws, compute and cost, then post-training with SFT and RLHF/DPO.",note:"August 2024 guest lecture by a Stanford PhD student who worked on AlpacaEval. It covers what most transformer courses skip (data, evals, scaling, cost), so watch it after Karpathy's CS25 intro and before Stage 6."},
+{id:"K95",bm:true,s:3,r:"ref",cat:"ML foundations",t:"scikit-learn User Guide",p:"scikit-learn",u:"https://scikit-learn.org/stable/user_guide.html",ty:"Docs",c:"Free",sum:"The official guide to classical ML in Python: supervised and unsupervised models, model selection and cross-validation, metrics, pipelines and preprocessing, with runnable examples.",note:"Keep it open while doing the Stage 3 courses and the capstone classifier; the Getting Started page is the 15-minute tour.",links:[["Getting Started","https://scikit-learn.org/stable/getting_started.html"]]},
+{id:"K96",bm:true,s:4,r:"ref",cat:"Deep learning",t:"PyTorch Tutorials",p:"PyTorch",u:"https://docs.pytorch.org/tutorials/",ty:"Docs",c:"Free",sum:"Official tutorials from tensors, datasets and autograd through training loops, saving models, text and vision models, and performance tuning.",note:"'Learn the Basics' covers the same ground as Raschka's PyTorch in One Hour; use the rest as a reference when a course skips a detail.",links:[["Learn the Basics","https://docs.pytorch.org/tutorials/beginner/basics/intro.html"]]},
 
 /* 6 Fine-tuning */
 {id:"D14",s:6,r:"alt",cat:"Fine-tuning",t:"Generative AI Engineering and Fine-Tuning Transformers",p:"IBM",u:"https://www.coursera.org/learn/generative-ai-engineering-and-fine-tuning-transformers",ty:"Course",h:8,c:"Audit free",sum:"Fine-tuning with Hugging Face and PyTorch, then PEFT: LoRA, QLoRA, quantization.",note:"Overlaps the HF course's fine-tuning chapters. Do one of them in depth."},
@@ -514,6 +528,7 @@ const R=[
 {id:"S28",bm:true,s:null,r:"skip",cat:"Shaping the build",t:"FDE Interview Prep: Decomposition & Client Simulation",p:"pingananth",u:"https://github.com/pingananth/fde-decomp-interview-guide",ty:"Guide",sum:"A seven-signal rubric for the vague-business-problem interview round.",note:"Thin: the client-simulation half is still 'coming soon', and the repo funnels readers to the author's paid product. The interview handbook covers the same round."},
 {id:"S29",bm:true,s:null,r:"skip",cat:"Reference lists",t:"AI Engineering Roadmap 2026",p:"CampusX",u:"https://ai-engineer-roadmap-2026.vercel.app/",ty:"Roadmap",sum:"Sixteen levels, from software basics through RAG, agents, evals, security, LLMOps and fine-tuning to interview prep, with interview and on-the-job weights for each level.",note:"A syllabus, not lessons: nearly every link goes to the paid CampusX One subscription, some of it still coming soon. The map already covers these topics with free sources."},
 {id:"S30",bm:true,s:null,r:"skip",cat:"Reference lists",t:"Learn AI Engineering (guide)",p:"Louis-Fran\u00e7ois Bouchard",u:"https://www.louisbouchard.ai/learn-ai-engineering/",ty:"Guide",sum:"A 2026 beginner guide to becoming an AI engineer.",note:"An overview that leads to paid Towards AI Academy courses. The Skills Map and the route here cover the same ground."},
+{id:"S31",bm:true,s:null,r:"skip",cat:"Reference lists",t:"Karpathy 'how he actually uses AI' (66-minute clip on X)",p:"@crangerus on X",u:"https://x.com/crangerus/status/2130331689066860692",ty:"Video repost",sum:"A December 2026 post with a 66-minute cut of Karpathy's 'How I use LLMs', leading to the poster's own guide to harnesses, loops and graphs.",note:"A shortened re-upload of a talk already on the route as How I use LLMs in Stage 0. Watch the full original on YouTube instead; the thread is engagement bait."},
 {id:"W34",s:null,r:"blog",grp:"lab",cat:"Blogs and newsletters",t:"LAION Blog",p:"LAION",u:"https://laion.ai/blog/",ty:"Non-profit blog",c:"Free",sum:"Open datasets and models for multimodal research, from the non-profit behind LAION-5B.",note:"Follow it for open multimodal data releases."},
 {id:"W37",s:null,r:"blog",grp:"lists",cat:"Blogs and newsletters",t:"The Ultimate AI Blog Guide: Who to Read and Why",p:"David Mataciunas · AI Connections",u:"https://aiconnections.substack.com/p/the-ultimate-ai-blog-guide-who-to",ty:"Blog list",c:"Free",sum:"Ten individual blogs (Chip Huyen, Eugene Yan, Lilian Weng, Raschka, Willison, Karpathy, Lambert, Mollick, Gwern, Ruder) and seven company blogs, each with a one-line reason.",note:"From May 2025. All but Gwern, Sakana and Sequoia are in the sections above."},
 {id:"W38",s:null,r:"blog",grp:"lists",cat:"Blogs and newsletters",t:"16 blogs to follow if you're serious about AI/ML",p:"Stanislav Beliaev · LinkedIn",u:"https://www.linkedin.com/posts/stasbel_if-youre-serious-about-growing-in-aiml-share-7425204247463579649-FkI1/",ty:"Blog list",c:"Free",sum:"Karpathy, Chip Huyen, Raschka, Eugene Yan, Philipp Schmid, Hamel Husain, Jason Liu, Interconnects, Deep (Learning) Focus, BAIR, the big labs, The Batch and Thinking Machines. The comments add Latent Space, Jay Alammar and company engineering blogs.",note:"All 16 are in the sections above."},
@@ -533,8 +548,8 @@ const R=[
 /* Round 7: AI Engineering Roadmap (45-day plan) resources, checked November 2026 */
 {id:"Q1",bm:true,s:2,r:"opt",cat:"Prompting and LLM apps",t:"Prompt Engineering Interactive Tutorial",p:"Anthropic",u:"https://github.com/anthropics/prompt-eng-interactive-tutorial",ty:"Notebooks",c:"Free (API costs)",sum:"Nine hands-on chapters: prompt structure, clarity, roles, separating data from instructions, output formatting, step-by-step thinking, examples, avoiding hallucinations and complex prompts. An appendix covers chaining, tool use and retrieval.",note:"The last commit was April 2024 and it still uses Claude 3 Haiku, but the techniques hold. The same tutorial is course 2 of the Anthropic courses repo (G3). Do one copy, not both."},
 {id:"Q2",bm:true,s:2,r:"opt",cat:"Prompting and LLM apps",t:"ChatGPT Prompt Engineering for Developers",p:"DeepLearning.AI · Isa Fulford & Andrew Ng",u:"https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",ty:"Course",h:2,c:"Free",sum:"A beginner course of nine short videos on prompting through the OpenAI API, with code examples.",note:"Covers the same basics as the Anthropic tutorial (Q1). Pick one."},
-{id:"Q3",bm:true,s:2,r:"ref",cat:"Prompting and LLM apps",t:"Claude API docs",p:"Anthropic",u:"https://platform.claude.com/docs/en/intro",ty:"Docs",c:"Free",sum:"The reference for the Messages API, tool use (client tools, server tools and strict mode) and structured outputs from a JSON schema.",note:"Read the tool-use and structured-output pages before the Stage 2 project.",links:[["Tool use","https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"],["Structured outputs","https://platform.claude.com/docs/en/build-with-claude/structured-outputs"]]},
-{id:"Q4",bm:true,s:2,r:"ref",cat:"Prompting and LLM apps",t:"OpenAI API docs: function calling",p:"OpenAI",u:"https://developers.openai.com/api/docs/guides/function-calling",ty:"Docs",c:"Free",sum:"Function tools with JSON-schema parameters, strict mode and the Responses API tool loop. The structured-outputs guide covers schema-constrained replies.",note:"The docs moved from platform.openai.com. Pairs with the OpenAI Cookbook (K8).",links:[["Structured outputs","https://developers.openai.com/api/docs/guides/structured-outputs"]]},
+{id:"Q3",bm:true,s:2,r:"ref",cat:"Prompting and LLM apps",t:"Claude API docs",p:"Anthropic",u:"https://platform.claude.com/docs/en/intro",ty:"Docs",c:"Free",sum:"The reference for the Messages API, tool use (client tools, server tools and strict mode) and structured outputs from a JSON schema.",note:"Read the tool-use and structured-output pages before the Stage 2 project.",links:[["Prompt engineering guide","https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"],["Tool use","https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"],["Structured outputs","https://platform.claude.com/docs/en/build-with-claude/structured-outputs"]]},
+{id:"Q4",bm:true,s:2,r:"ref",cat:"Prompting and LLM apps",t:"OpenAI API docs: function calling",p:"OpenAI",u:"https://developers.openai.com/api/docs/guides/function-calling",ty:"Docs",c:"Free",sum:"Function tools with JSON-schema parameters, strict mode and the Responses API tool loop. The structured-outputs guide covers schema-constrained replies.",note:"The docs moved from platform.openai.com. Pairs with the OpenAI Cookbook (K8).",links:[["Quickstart","https://developers.openai.com/api/docs/quickstart"],["Prompt engineering","https://developers.openai.com/api/docs/guides/prompt-engineering"],["Structured outputs","https://developers.openai.com/api/docs/guides/structured-outputs"]]},
 {id:"Q5",bm:true,s:7,r:"opt",cat:"RAG",t:"Building and Evaluating Advanced RAG",p:"DeepLearning.AI · Jerry Liu & Anupam Datta",u:"https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag/",ty:"Course",h:2,c:"Free",sum:"Sentence-window and auto-merging retrieval with LlamaIndex, scored with the RAG triad: context relevance, groundedness and answer relevance.",note:"Short and focused on evaluation. The RAG triad gives you metrics for the Stage 7 project check."},
 {id:"Q6",bm:true,s:7,r:"opt",cat:"RAG",t:"Chroma",p:"Chroma",u:"https://www.trychroma.com/",ty:"Vector DB",c:"Free (Apache 2.0)",sum:"An open-source vector database with dense, sparse and hybrid search, full-text search and metadata filtering.",note:"The easiest vector DB to start with, and an alternative to Qdrant (F13). Pick one. Chroma has announced that it is joining Replit.",links:[["Docs","https://docs.trychroma.com/"]]},
 {id:"Q7",bm:true,s:7,r:"ref",cat:"RAG",t:"LangChain RAG tutorial",p:"LangChain",u:"https://docs.langchain.com/oss/python/langchain/rag",ty:"Docs",c:"Free (API costs)",sum:"Now builds a docs-QA agent on Deep Agents, with a search tool and a subagent, instead of the classic retrieve-then-generate chain.",note:"Use it if LangChain is your stack. For the classic pipeline, RAG From Scratch (A20) is clearer."},
@@ -595,6 +610,7 @@ const R=[
 {id:"K80",bm:true,s:9,r:"ref",cat:"Production and MLOps",t:"PyRIT (Python Risk Identification Tool)",p:"Microsoft AI Red Team · open source",u:"https://microsoft.github.io/PyRIT/",ty:"Toolkit",h:3,c:"Free",sum:"Open-source, MIT-licensed red-teaming toolkit for generative AI systems with automated scans, multi-turn attack strategies, scorers and a web UI, documented at version 1.2.1; source at github.com/microsoft/PyRIT.",note:"Use it after AI Red Teaming 101, which teaches it, to run repeatable attack tests against your own app."},
 {id:"K81",bm:true,s:"C",r:"opt",cat:"Shaping the build",t:"Should You Actually Add AI To That? A Four-Question Audit For Product Teams",p:"Smashing Magazine · Victor Yocco",u:"https://smashingmagazine.com/2026/11/should-you-add-ai-audit-product-teams/",ty:"Article",h:0.3,c:"Free",sum:"Presents a four-question audit for an AI feature: does it reduce total effort for a named user, beat the current method, let users catch its errors, and keep users able to judge output over time, with a design condition attached to each answer.",note:"Use at the shaping stage before committing to an AI feature; complements eval work by defining what success means for the user (Nov 12, 2026)."},
 {id:"K82",bm:true,s:8,r:"opt",cat:"Agents",t:"How to Build an Agent Harness in One Prompt (OpenWorker Harness SDK)",p:"DeepLearning.AI · Andrew Ng",u:"https://www.deeplearning.ai/the-batch/how-to-build-an-agent-harness-in-one-prompt",ty:"Article + SDK",h:2,c:"Free (MIT, API costs)",sum:"A short letter with one prompt that has Claude Code or Codex build a file-organising agent on Ng's open-source OpenWorker Harness SDK: scoped file tools, human approval before each change, visible tool activity. The SDK supplies the agent loop, context compaction, durable sessions, guardrails and hooks, approvals, sub-agents, traces and sandboxed shell and file execution.",note:"November 2026. Install the builder skill with `npx @openworkerai/openworker-harness-builder --agent claude --project .` (the letter drops the space before the dot). The SDK is under active development (Rust engine, TypeScript SDK), so treat it as a fast way to see every harness concern in one place rather than a stable dependency.",links:[["OpenWorker Harness SDK README","https://github.com/andrewyng/openworker/blob/main/harness/README.md"]]},
+{id:"K92",bm:true,s:8,r:"opt",cat:"Agents",t:"Agent Harness Engineering",p:"DeepLearning.AI · Andrew Ng & Rohit Prasad",u:"https://www.deeplearning.ai/courses/agent-harness-engineering",ty:"Short course",h:1,c:"Free to audit",sum:"Five short videos and one lab: the agent loop as an LLM wrapped in a harness, guardrails on tool calls and tool results (block sensitive reads, redact keys, approve before moving files), memory and context compaction, then a guided build of a Downloads-folder organiser with a coding agent.",note:"December 2026, beginner level, about an hour. The video version of Ng's harness letter just above, on the same OpenWorker SDK that the instructors wrote, so the tooling is a showcase for it. The concepts carry over to any harness; the graded quiz needs PRO, and the lessons don't.",links:[["OpenWorker Harness SDK README","https://github.com/andrewyng/openworker/blob/main/harness/README.md"]]},
 {id:"K83",bm:true,s:0,r:"opt",cat:"Transformers and LLMs",t:"Transformer Explainer",p:"Georgia Tech Polo Club",u:"https://poloclub.github.io/transformer-explainer/",ty:"Interactive tool",h:1,c:"Free (MIT)",sum:"Runs GPT-2 small live in your browser and shows every step on your own text: tokens and embeddings, multi-head attention with Q/K/V, the MLP block, softmax over the vocabulary, and how temperature, top-k and top-p change the next token.",note:"Published at CHI 2026, about 9k stars. Play with it right after How Transformer LLMs Work: changing the temperature and watching the probabilities move makes sampling stick better than any diagram.",links:[["Code","https://github.com/poloclub/transformer-explainer"]]},
 /* Forward deployed engineering, checked December 2026 */
 {id:"K84",bm:true,s:2,r:"opt",cat:"Prompting and LLM apps",t:"AI Engineer Notebooks",p:"calmrocks",u:"https://github.com/calmrocks/ai-engineer-notebooks",ty:"Notebooks",h:30,c:"Free (MIT)",sum:"36 runnable Colab notebooks that build everything from raw API calls without frameworks, on Groq's free tier: model APIs, RAG, evals, agents, security, operations and serving, plus four case studies.",note:"Updated November 2026 and actively maintained. A framework-free companion to Stages 2 and 7–9: good for seeing what LangChain and the SDKs do underneath. A few notebooks are mostly prose."},
@@ -805,6 +821,7 @@ function resHTML(x,opts={}){
       <p class="sum">${esc(x.sum)}</p>
       ${x.note?`<p class="note">${esc(x.note)}</p>`:""}
       ${extra?`<div class="links">${extra}</div>`:""}
+      ${notesHTML(x)}
     </div></div>`;
 }
 function ordered(list){ // parents followed by their children
@@ -934,6 +951,147 @@ function researchView(){
   if(!list.length)html+=`<p class="empty">Nothing matches.</p>`;
   return html+`</div>`;
 }
+/* Concepts tab: the core LLM concepts in the order data flows through a model, each mapped to where the route teaches it (R ids) and its paper (Research ids, or [title,url]). */
+const CONCEPTS=[
+ ["Input and representation: text to numbers",[
+  ["Tokenization (BPE, SentencePiece)","Splitting text into sub-word chunks and giving each an ID.",["A18","K83","A5","L5","K56"],["Neural Machine Translation of Rare Words with Subword Units (BPE), 2015","https://arxiv.org/abs/1508.07909"],[["SentencePiece, 2018","https://arxiv.org/abs/1808.06226"]]],
+  ["Token embeddings","Turning each token ID into a vector that carries meaning.",["L5","K83","K16","B11"],["Efficient Estimation of Word Representations in Vector Space (word2vec), 2013","https://arxiv.org/abs/1301.3781"]],
+  ["Positional encodings (sinusoidal, learned, RoPE)","Injecting word order, so 'dog bites man' differs from 'man bites dog'.",["K74","C7","D13"],"T-transformer",["T-rope-rotary-position-embeddings","T-yarn-long-context-extension"]]
+ ]],
+ ["Core transformer mechanics",[
+  ["Self-attention (Q, K, V)","Each token weighs how relevant every other token is to it.",["A19","L7","K83","A18","C7"],"T-transformer"],
+  ["Multi-head attention","Several attention heads in parallel, each tracking a different relationship.",["L7","K83","K14","C7"],"T-transformer"],
+  ["Attention masks: bidirectional, causal, cross-attention","Bidirectional sees everything (encoders like BERT), causal hides future tokens (decoders like GPT), cross-attention lets a decoder read the encoder's output.",["L7","D13","C5","K33"],"T-transformer",["T-bert"]],
+  ["Feed-forward network (FFN / MLP)","Processes what attention gathered; much of the model's factual knowledge lives here.",["A19","K83","C7"],"T-transformer"],
+  ["Residual connections (x + f(x))","Shortcut paths that keep the signal and gradients alive in deep networks.",["A18","B10","C7"],["Deep Residual Learning for Image Recognition (ResNet), 2015","https://arxiv.org/abs/1512.03385"]],
+  ["Normalization (LayerNorm, RMSNorm)","Keeps activations on a stable scale so training doesn't blow up. Modern LLMs use RMSNorm before each block.",["A18","C7","K15"],["Layer Normalization, 2016","https://arxiv.org/abs/1607.06450"],[["Root Mean Square Layer Normalization (RMSNorm), 2019","https://arxiv.org/abs/1910.07467"]]]
+ ]],
+ ["Architecture flavours and modern upgrades",[
+  ["Decoder-only","Next-token prediction: GPT, Llama, Claude.",["A18","C7","K15"],["Language Models are Few-Shot Learners (GPT-3), 2020","https://arxiv.org/abs/2005.14165"],["T-llama-3"]],
+  ["Encoder-only","Understanding and classification: BERT, and today's embedding and reranking models.",["A5","C5","BK2"],"T-bert",["T-sentence-bert"]],
+  ["Encoder-decoder","Sequence to sequence, such as translation or speech-to-text: T5, Whisper.",["C5","A5","BK2"],["Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (T5), 2019","https://arxiv.org/abs/1910.10683"],[["Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), 2022","https://arxiv.org/abs/2212.04356"]]],
+  ["Mixture of Experts (MoE)","Only a few expert FFNs run per token, so a huge model costs like a small one: DeepSeek, Mixtral.",["L5","C8","BK19","K33"],["Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer, 2017","https://arxiv.org/abs/1701.06538"],["T-switch-transformer-sparse-moe","T-mixtral-open-moe","T-deepseek-v3"]],
+  ["Grouped-query attention (GQA) and FlashAttention","GQA shares keys and values across heads to shrink the KV cache; FlashAttention computes attention in fast on-chip memory.",["K75","K56","K33","BK24"],"T-grouped-query-attention-gqa",["T-flashattention","T-multi-head-latent-attention-mla"]],
+  ["State space models (Mamba, hybrids)","Alternatives to attention that scale linearly with sequence length, often mixed with attention layers.",["K15"],"T-mamba-state-space-models",["T-gated-deltanet-hybrid-linear-attention"]]
+ ]],
+ ["The training pipeline",[
+  ["Forward pass","Feeding tokens through the network to get next-token probabilities.",["A19","A18","A6"],null],
+  ["Loss function (cross-entropy)","Scores how wrong the predicted distribution was.",["A18","B7","K11"],null],
+  ["Backpropagation (loss.backward())","Sends the error backward to get a gradient for every weight.",["A19","A18","K89","K11","B7"],null],
+  ["Optimizers (AdamW) and learning-rate schedules","Updates weights with momentum, plus warmup and decay of the step size.",["B8","K12","A6","K56"],["Decoupled Weight Decay Regularization (AdamW), 2017","https://arxiv.org/abs/1711.05101"],["T-muon-optimizer-at-scale"]],
+  ["Pre-training","Learning language and facts from trillions of tokens.",["E17","C7","K56","K39"],"T-scaling-laws-kaplan",["T-chinchilla-compute-optimal-scaling"]],
+  ["Supervised fine-tuning (SFT)","Learning the chat and instruction format from curated question-answer pairs.",["L9","L8","C7","A5"],"T-instruction-tuning-flan",["T-self-instruct"]],
+  ["Preference alignment (RLHF, DPO, GRPO)","Tuning tone, safety and helpfulness from ranked responses.",["L9","K55","D15","C8","L10"],"T-instructgpt-rlhf",["T-dpo","T-grpo","T-constitutional-ai-rlaif"]],
+  ["RL for reasoning","Training models to think step by step before answering: OpenAI o-series, DeepSeek-R1.",["BK17","L10","K55"],"T-deepseek-r1-rl-for-reasoning",["T-reasoning-models-openai-o1","T-rlvr-tulu-3","T-compute-optimal-test-time-scaling"]]
+ ]],
+ ["Efficient fine-tuning and inference",[
+  ["PEFT, LoRA and QLoRA","Freeze the base model and train small adapter matrices, so a fine-tune fits on one GPU.",["D14","K18","C7","P2"],"T-lora",["T-qlora","T-dora"]],
+  ["KV cache","Keeps past keys and values so each new token doesn't reprocess the whole conversation.",["K27","K75","K77","K50"],"T-pagedattention-vllm",["T-prefix-caching-sglang-radixattention","T-kv-cache-quantization-kivi"]],
+  ["Quantization (FP16, INT8, INT4)","Stores weights in fewer bits so large models fit in consumer memory.",["D14","K49","BK23","K18"],"T-llm-int8-bitsandbytes",["T-gptq","T-awq"]],
+  ["Sampling and decoding (temperature, top-k, top-p)","Controls how predictable or creative the next-token choice is.",["K83","K16"],["The Curious Case of Neural Text Degeneration (top-p), 2019","https://arxiv.org/abs/1904.09751"],["T-speculative-decoding"]],
+  ["RAG (retrieval-augmented generation)","Search documents first and put the relevant facts into the prompt.",["L11","A20","F16","K19"],"T-rag-retrieval-augmented-generation",["T-contextual-retrieval","T-rag-survey-naive-advanced-modular"]]
+ ]]
+];
+/* RAG strategies, along the pipeline: query → transform → retrieve → rerank/filter → pack → generate → validate/retry. Sixth field: place in the suggested build order. */
+const RAGC=[
+ ["Query transformation (before retrieval)",[
+  ["Query rewriting","An LLM turns a vague question into a better search query.",["A20","F16"],"T-rewrite-retrieve-read",null,5],
+  ["Multi-query retrieval","Generate several wordings, retrieve for each, merge the results.",["A20","F10","L12"],"T-multi-query-rag-fusion",null,6],
+  ["Query decomposition","Split a complex question into sub-questions and retrieve for each.",["A20","F16"],"T-query-decomposition-self-ask",["T-least-to-most-prompting"]],
+  ["HyDE (hypothetical document embeddings)","Have the LLM write a fake ideal answer, embed it, and search with that.",["A20","F16"],"T-hyde",["T-query2doc"]],
+  ["Step-back prompting","Ask a more general version of the question and retrieve for both.",["A20"],"T-step-back-prompting"],
+  ["Self-query retriever","The LLM extracts structured metadata filters (date, source, type) from the question.",["Q8","F16"],null],
+  ["Query routing","Send each question to the right index, tool, SQL or web search.",["A20","F10"],"T-adaptive-rag"]
+ ]],
+ ["Retrieval (which chunks to fetch)",[
+  ["Dense vector search","Embedding similarity: finds meaning, misses exact IDs and error codes.",["L11","K21","V1","V2"],"T-dpr-dense-passage-retrieval",["T-sentence-bert","T-mteb"]],
+  ["BM25 / sparse keyword search","Term-frequency search: exact names, IDs, enum values, error messages.",["P1","K19","V2"],"T-bm25-hybrid-search"],
+  ["Hybrid search","BM25 plus vectors, weighted (alpha) and merged. The default baseline for technical documents.",["P1","V3","Q6","K19"],"T-bm25-hybrid-search",null,1],
+  ["Ensemble retriever","Run several retrievers (vector, BM25, filtered, recent) and fuse their rankings.",["F16","A20"],null],
+  ["Reciprocal Rank Fusion (RRF)","Merge rankings by position, so scores on different scales don't need comparing.",["P1","A20","F10"],"T-reciprocal-rank-fusion-rrf"],
+  ["Metadata filtering","Filter by client, version, language, date or source before or during search.",["F13","Q6","V1"],null,null,3],
+  ["Time-aware / recency retrieval","Boost newer documents or drop outdated ones.",[],null],
+  ["Parent-child retrieval","Search small chunks, hand the LLM their larger parent section.",["Q5","F16"],null,null,4],
+  ["Sentence-window retrieval","Match one sentence, return it with the sentences around it.",["Q5","F16"],null],
+  ["Hierarchical retrieval","Find the document, then the section, then the chunk.",["F16","F10"],"T-raptor"],
+  ["Multi-vector retrieval","Several vectors per document: title, summary, chunks, likely questions, or one per token.",["F10","F16"],"T-colbert-late-interaction",["T-muvera","T-colpali-visual-document-retrieval"]],
+  ["MMR (maximal marginal relevance)","Pick results that are relevant and different from each other.",["F16"],null],
+  ["Dynamic top-k","Retrieve more for hard or low-confidence questions, fewer for simple ones.",[],"T-adaptive-rag",["T-flare-active-retrieval"]],
+  ["Similarity threshold","Drop chunks below a minimum score so junk never reaches the prompt.",["L11"],null],
+  ["Graph-based retrieval","Follow entities and relationships instead of only text similarity.",["S3","N7","F16"],"T-graphrag",["T-lightrag","T-hipporag"]]
+ ]],
+ ["Reranking and post-retrieval",[
+  ["Cross-encoder reranking","Retrieve about 30, score each query–chunk pair with a stronger model, keep the top 5.",["L12","K21","F16","P1"],"T-cross-encoder-reranking-monobert",["T-reasoning-rerankers-rank1"],2],
+  ["LLM reranking","An LLM picks or orders the most useful chunks. Flexible but costly.",["F16"],"T-rankgpt-llm-listwise-reranking"],
+  ["Contextual compression","Cut each retrieved chunk down to the part relevant to the question.",["F16","N4"],null,null,7],
+  ["Deduplication","Remove the same content arriving from PDF, HTML, old and new copies.",[],null],
+  ["Diversity filtering","Keep chunks that cover different aspects, not five about the same one.",["F16"],null],
+  ["Lost-in-the-middle reordering","Put the strongest chunks at the start and end of the context.",["N4"],"T-lost-in-the-middle"],
+  ["Authority / source boosting","Rank official specs above internal notes, notes above chat threads.",[],null],
+  ["Freshness boosting","Between similar chunks, prefer the newer one.",[],null],
+  ["Answerability filtering","Check whether the chunks can answer at all; if not, retrieve again or abstain.",["A20","F16"],"T-crag-corrective-rag",["T-self-rag"],8]
+ ]],
+ ["Chunking and indexing",[
+  ["Recursive chunking","Split by section, then paragraph, then sentence, then tokens.",["L11","F16","D17"],null],
+  ["Semantic chunking","Split where the topic changes, not at a fixed length.",["F16"],null,["T-proposition-indexing-dense-x-retrieval","T-late-chunking"]],
+  ["Markdown / header-aware chunking","Keep headings with each chunk so it carries its section's meaning.",["F16","Q8"],null],
+  ["Code-aware chunking","Chunk code by class, method, function, migration or config file.",[],null],
+  ["Table-aware chunking","Keep tables as structured text instead of broken lines.",["N6"],"T-colpali-visual-document-retrieval"],
+  ["Summary indexing","Embed document and section summaries alongside the chunks.",["F16","F10"],"T-raptor"],
+  ["Contextual chunk enrichment","Prepend document, section and client context to each chunk before embedding.",["K19","F16"],"T-contextual-retrieval"],
+  ["Entity extraction indexing","Store the key entities of each chunk as metadata for filters and exact matches.",["N7","S3"],"T-graphrag"]
+ ]],
+ ["Generation",[
+  ["Grounded generation","Answer only from the retrieved context; say so when it isn't there.",["L11","Q3"],"T-rag-retrieval-augmented-generation"],
+  ["Citation generation","Tie every important claim to a source chunk.",["Q3"],null],
+  ["Extract-then-answer","Pull the relevant facts out first, then write the answer from them.",[],null],
+  ["Map-reduce answering","Summarize each chunk against the question, then combine the summaries.",["Q8"],null],
+  ["Refine answering","Draft from the first chunks and improve the answer as more are read.",["Q8"],null],
+  ["Self-check / verification","A second pass checks every claim against the context.",["A20","F16"],"T-self-rag",["T-chain-of-verification-cove"]],
+  ["Abstention","Let the model say it doesn't have enough information instead of filling gaps.",["Q5"],null]
+ ]],
+ ["Retries, fallbacks and reliability",[
+  ["LLM retries with backoff","Retry timeouts, rate limits, bad JSON and provider errors with exponential backoff.",[],null],
+  ["Structured output repair","Parse, ask the model to repair invalid JSON, validate with Pydantic, retry.",["L2","L3"],null,null,9],
+  ["Fallback model","A cheap fast model first, a stronger one only when needed.",["K63"],null],
+  ["Fallback retriever","Vector, then hybrid, then BM25, then ask a clarifying question or abstain.",[],"T-crag-corrective-rag"],
+  ["Timeout budgets","Fixed time limits for retrieval, reranking, generation and the whole request.",["F18"],null],
+  ["Caching","Cache embeddings, retrieval and rerank results, LLM responses and parsed documents.",["L25","K19"],"T-prefix-caching-sglang-radixattention"],
+  ["Circuit breaker","Stop calling a failing provider or index for a while and use the fallback.",["S11","N13"],null],
+  ["Rate-limit handling","Queue, throttle or batch embedding, reranking and user traffic.",["S11"],null]
+ ]],
+ ["Beyond Q&A: other jobs on a document collection",[
+  ["Structured extraction","Turn each document into validated fields with a schema, an LLM and retries, instead of answering questions about it.",["L2","L3","N6"],null],
+  ["Classification with LLM labels","Label a sample with an LLM, check it by hand, then train a cheap classifier and compare the two.",["B1","K95"],null,["T-self-instruct"]],
+  ["Near-duplicate detection","Find the same document under different IDs: exact hashes first, then embedding similarity with tuned thresholds, then image similarity for scans.",["K21","F16"],null,["T-sentence-bert"]],
+  ["Quality scoring (rules vs LLM judge)","Score each document with simple rules first, then an LLM judge, and check where they disagree.",["K44","BK20"],null],
+  ["Human review loop","Send low-confidence results to a review screen and keep the corrections as eval and training data.",["K44","K64"],null]
+ ]],
+ ["Evaluation",[
+  ["Golden dataset","Test questions with expected sources and answers.",["K44","K64","L11"],null,null,10],
+  ["Retrieval metrics (Recall@k, Precision@k, MRR, hit rate)","Measure retrieval on its own, before looking at answers.",["Q5","Q9","L11"],null],
+  ["Pipeline comparisons","Vector vs BM25 vs hybrid vs hybrid + reranker on the same test set.",["P1","F16"],null],
+  ["Faithfulness / groundedness checks","Is each claim in the answer supported by the retrieved chunks?",["Q9","Q5","BK20"],"T-ragas",["T-ares"]],
+  ["Regression tests","Rerun the same set after every change to chunking, embeddings, top-k, reranking or prompts.",["K44","S4","L21"],null]
+ ]]
+];
+function conceptsView(){
+  const tb=Object.fromEntries(TECH.map(t=>[t.id,t]));
+  const paper=p=>{if(!p)return"";if(Array.isArray(p))return `<a href="${esc(p[1])}" target="_blank" rel="noopener">${esc(p[0])}</a>`;const t=tb[p];return t?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.name)}</a> <span class="sub mono">${t.year}</span>`:""};
+  const learn=id=>{const x=byId[id];if(!x)return"";const s=st(id);
+    return `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="sub mono">${x.s==null?"":esc(typeof x.s==="string"?x.s:"S"+x.s)}</span>${s?` <span class="chip ${s}">${ST_LABEL[s]}</span>`:""}</li>`};
+  const table=([g,rows])=>`<section class="cat"><h2>${esc(g)} <span>${rows.length}</span></h2><div class="tbl"><table>
+   <thead><tr><th style="width:24%">Concept</th><th style="width:28%">What it is</th><th style="width:28%">Learn it in</th><th>Paper</th></tr></thead><tbody>`+
+   rows.map(([c,w,ids,p,more,pri])=>`<tr><td><b>${esc(c)}</b>${pri?`<br><span class="chip core">Build #${pri}</span>`:""}</td><td>${esc(w)}</td><td>${ids.length?`<ul style="margin:0;padding-left:18px">${ids.map(learn).join("")}</ul>`:`<span class="sub">Not on the route yet</span>`}</td><td>${p?paper(p):`<span class="sub">No single paper</span>`}${(more||[]).map(m=>`<br>${paper(m)}`).join("")}</td></tr>`).join("")+
+   `</tbody></table></div></section>`;
+  const n=g=>g.reduce((a,x)=>a+x[1].length,0);
+  return `<div class="stack"><p class="lede">The core ideas behind LLMs and RAG, each mapped to where the route teaches it (S = stage) and the paper that introduced it. Use it as a self-check: if you can't explain a row, open its first link.</p>
+  <p class="sub"><a href="#c-llm">How LLMs work</a> (${n(CONCEPTS)}) · <a href="#c-rag">RAG strategies</a> (${n(RAGC)})</p>
+  <h2 id="c-llm" style="margin-top:8px">How LLMs work</h2><p class="sub">In the order data flows through a model, then through training and serving.</p>`+
+  CONCEPTS.map(table).join("")+
+  `<h2 id="c-rag" style="margin-top:18px">RAG strategies</h2><p class="lede">Along the pipeline: query → transformation → retrieval → reranking and filtering → context packing → generation → validation and retry. <b>Build #1–10</b> is a sensible order to implement them. The biggest jump usually comes from good chunking, metadata, hybrid search, reranking, an answerability check and an eval set; for code and business documents, don't use vector search alone.</p>`+
+  RAGC.map(table).join("")+`</div>`;
+}
 /* Books tab: the shelf. Books already on the route are listed by id so they are not duplicated. */
 const SHELVES=[
  ["ai","AI and LLM engineering","Building with foundation models, production ML and MLOps.",["S1","K16","S6","C7","K64","K55","K50"]],
@@ -961,6 +1119,26 @@ function certsView(){
   <div class="group">${xs.map(x=>resHTML(x,{flat:true})).join("")}</div>`;
 }
 
+/* My notes: copied from the lesson READMEs in llms/learning by docs/build_notes.py. Do not edit by hand. */
+/* notes:start */
+const NOTES={};
+/* notes:end */
+const openNotes=new Set();
+const MD_LIBS=["https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.12/marked.min.js","https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"];
+let mdLib=null;
+function loadMd(){return mdLib||(mdLib=Promise.all(MD_LIBS.map(u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))))}
+function notesHTML(x){const n=NOTES[x.id];if(!n)return"";
+  return `<details class="mynotes" data-notes="${esc(x.id)}" ${openNotes.has(x.id)?"open":""}><summary>My notes</summary><div class="md"></div><a class="sub" href="${esc(n.src)}" target="_blank" rel="noopener">Open in GitHub ↗</a></details>`}
+async function fillNotes(){
+  const ds=[...document.querySelectorAll("details.mynotes[open]")].filter(d=>!d.dataset.done);if(!ds.length)return;
+  let ok=true;try{await loadMd()}catch(e){ok=false}
+  for(const d of ds){const box=d.querySelector(".md"),md=NOTES[d.dataset.notes]?.md||"";d.dataset.done="1";
+    if(ok&&window.marked&&window.DOMPurify)box.innerHTML=DOMPurify.sanitize(marked.parse(md));
+    else{box.textContent=md;box.style.whiteSpace="pre-wrap"}}
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.mynotes"))return;
+  if(d.open){openNotes.add(d.dataset.notes);fillNotes()}else openNotes.delete(d.dataset.notes)},true);
+
 function render(){
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.track===state.track)));
   document.getElementById("pace").value=String(state.pace);
@@ -978,7 +1156,8 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===state.view)));
   const v=document.getElementById("view");
   const focusId=["lib-q","rs-q"].includes(document.activeElement?.id)?document.activeElement.id:null;
-  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
+  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
+  fillNotes();
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
 
@@ -990,12 +1169,17 @@ document.addEventListener("click",e=>{
   else if(t.dataset.fold!==undefined){const n=t.dataset.fold;state.fold={...(state.fold||{})};
     if(state.fold[n])delete state.fold[n];else state.fold[n]=true;
     saveLocal();render();
-    const b=[...document.querySelectorAll("[data-fold]")].find(e=>e.dataset.fold===n);b&&b.focus();}
+    const b=[...document.querySelectorAll("[data-fold]")].find(e=>e.dataset.fold===n);b&&b.focus({preventScroll:true});}
   else if(t.dataset.foldall!==undefined){state.fold={};if(t.dataset.foldall==="1")STAGES.forEach(s=>state.fold[s.n]=true);saveLocal();render()}
   else if(t.dataset.st){const id=t.dataset.st,n=ST_NEXT[st(id)];
+    /* keep the clicked circle where it was on screen: the "In progress" list above can grow or shrink */
+    const inNow=!!t.closest(".now"),top=t.getBoundingClientRect().top;
     if(n)state.status[id]=n;else delete state.status[id];
     saveLocal();queueRemote();render();
-    const b=[...document.querySelectorAll("[data-st]")].find(e=>e.dataset.st===id);b&&b.focus();}
+    const all=[...document.querySelectorAll("[data-st]")].filter(e=>e.dataset.st===id);
+    const b=all.find(e=>!!e.closest(".now")===inNow);
+    if(b){b.focus({preventScroll:true});window.scrollBy(0,b.getBoundingClientRect().top-top)}
+    else if(all[0])all[0].focus({preventScroll:true});}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
@@ -1003,7 +1187,7 @@ document.addEventListener("change",e=>{
   else if(t.id==="pace"){state.pace=+t.value;saveLocal();queueRemote();render()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="lib-q"){q=e.target.value;render()}else if(e.target.id==="rs-q"){rq=e.target.value;render()}});
-const h0=location.hash.replace("#","");if(["route","library","skip","research","blogs","certs","books","jobs"].includes(h0))state.view=h0;
+const h0=location.hash.replace("#","");if(["route","library","skip","research","concepts","blogs","certs","books","jobs"].includes(h0))state.view=h0;
 render();
 </script>
 
