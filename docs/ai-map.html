@@ -1222,7 +1222,13 @@ const DIVE_FAQ=[
   "In post-training it saw many questions like \"Who is X?\" about real people, each followed by a confident answer. It imitates that pattern, even when X does not exist.",
   "If enough examples are added where the right answer is \"I don't know\", the model can learn to say that it has no real data about this person.",
   "With a web search tool, the model can ask for a search. Token generation pauses, the program takes the first few pages and puts their text into the context, and the model continues its answer from there."
- ],"So a hallucination is the model following the pattern of its examples without having the facts. That is also why each new chat can invent a different story."]
+ ],"So a hallucination is the model following the pattern of its examples without having the facts. That is also why each new chat can invent a different story."],
+ ["Why is \"solve it step by step\" more reliable than \"answer with the number only\"?",[
+  "Step by step, the model splits the task into smaller parts and has more steps to follow on the way to the solution, so it makes fewer mistakes.",
+  "Each new token is one pass through the network, and one pass can do only a limited amount of computation. With the number only, the whole calculation has to fit into one or two passes.",
+  "Every step it writes goes into the context. By the time it writes the final number, only a small calculation is left.",
+  "Thinking works the same way: the same model writes its steps as tokens before the answer."
+ ],"The order matters: steps first, number last. If the number comes first, the explanation after it did not help to find it."]
 ];
 function diveView(){
   const secs=t=>t.split(":").reduce((a,x)=>a*60+ +x,0);
