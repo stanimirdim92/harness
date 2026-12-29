@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>AI Map</title>
-<meta name="claude:search" content="A learning route to becoming an AI engineer, drawn as a transit line of stages with courses, books and references at each stop. You mark lessons in progress or done, read personal notes under each lesson, and browse tabs for a topic library, research papers, concepts, books, jobs and a skip list. A study roadmap and curriculum tracker.">
+<meta name="claude:search" content="A learning route to becoming an AI engineer, drawn as a transit line of stages with courses, books and references at each stop. You mark lessons in progress or done, read personal notes under each lesson, and browse tabs for a topic library, research papers, concepts, key ideas from Karpathy's Deep Dive into LLMs, books, jobs and a skip list. A study roadmap and curriculum tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -45,7 +45,7 @@ select,input[type=search]{font:inherit;color:var(--ink);background:var(--surface
 .meta-row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted)}
 .meta-row b{color:var(--ink);font-weight:700}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs button{border:0;background:none;font:700 .95rem var(--f-body);color:var(--muted);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button{border:0;background:none;font:700 .95rem var(--f-body);color:var(--muted);padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--route)}
 .sync{font-size:.8rem;color:var(--muted)}
 
@@ -185,6 +185,7 @@ footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padd
     <button role="tab" id="tab-skip" data-view="skip" aria-selected="false">Skip list</button>
     <button role="tab" id="tab-research" data-view="research" aria-selected="false">Research</button>
     <button role="tab" id="tab-concepts" data-view="concepts" aria-selected="false">Concepts</button>
+    <button role="tab" id="tab-dive" data-view="dive" aria-selected="false">Deep Dive</button>
     <button role="tab" id="tab-blogs" data-view="blogs" aria-selected="false">Follow</button>
     <button role="tab" id="tab-certs" data-view="certs" aria-selected="false">Certificates</button>
     <button role="tab" id="tab-books" data-view="books" aria-selected="false">Books</button>
@@ -1092,6 +1093,148 @@ function conceptsView(){
   `<h2 id="c-rag" style="margin-top:18px">RAG strategies</h2><p class="lede">Along the pipeline: query → transformation → retrieval → reranking and filtering → context packing → generation → validation and retry. <b>Build #1–10</b> is a sensible order to implement them. The biggest jump usually comes from good chunking, metadata, hybrid search, reranking, an answerability check and an eval set; for code and business documents, don't use vector search alone.</p>`+
   RAGC.map(table).join("")+`</div>`;
 }
+/* Deep Dive tab: the key ideas of Karpathy's "Deep Dive into LLMs like ChatGPT" (E17), in our own words.
+   Group: [anchor, title, [column heads], rows]. Row: [term or [term,url], what, use, time]. Time = where the passage starts, from the YouTube transcript. */
+const DIVE_VIDEO="https://www.youtube.com/watch?v=7xTGNNLPyMI";
+const DIVE=[
+ ["stages","The three training stages",["Stage","What happens","Textbook analogy"],[
+  ["1. Pre-training","A network learns to predict the next token on filtered internet text. The result is a base model. Almost all the compute goes here.","Reading the exposition: it builds background knowledge.","59:34"],
+  ["2. Supervised fine-tuning (SFT)","The same algorithm runs on a new dataset: conversations with ideal answers. The result is an assistant.","Studying an expert's worked solutions and imitating them.","2:08:13"],
+  ["3. Reinforcement learning (RL)","The model tries many solutions to problems with known answers and trains on the ones that worked. The result is a reasoning model.","Doing the practice problems, with only the final answers in the key.","2:10:06"]
+ ]],
+ ["defs","Definitions",["Term","What it is","Why it matters"],[
+  ["Token","A chunk of text with an ID. Models read and write only tokens, never letters or words.","It explains most spelling and counting failures.","11:59"],
+  ["Vocabulary","The fixed set of possible tokens: 100,277 for GPT-4.","A bigger vocabulary gives shorter sequences, and sequence length is the scarce resource.","11:43"],
+  ["Parameters (weights)","The numbers that training adjusts. They stay fixed once the model is deployed.","They are the long-term memory: broad, but vague.","20:46"],
+  ["Context window","The tokens the model can see right now, up to a fixed maximum.","It is the working memory: what is in it can be used directly.","1:35:20"],
+  ["Transformer","A network of stacked blocks, each with attention and a multi-layer perceptron (MLP), that turns tokens into next-token probabilities.","The number of layers is fixed, so the compute per token is roughly fixed too.","23:21"],
+  ["Logits and softmax","Logits are the raw output scores. Softmax turns them into probabilities that sum to one.","This is the distribution the next token is drawn from.","24:18"],
+  ["Loss","One number for how wrong the next-token predictions are. Lower is better.","The number to watch while a model trains.","35:49"],
+  ["Inference","Generating text one token at a time with the weights fixed.","Every chat is only inference. The model does not learn from you.","26:10"],
+  ["Sampling","The next token is drawn at random from the distribution, so likely tokens win often but not always.","The same prompt can give a different answer each time.","26:43"],
+  ["Base model","The output of pre-training: it continues documents and does not answer questions.","Useful for completion and few-shot tasks. Few are released.","43:19"],
+  ["Assistant (instruct) model","A base model trained further on conversations.","This is what chat products serve.","1:00:13"],
+  ["Model release","The code for the forward pass (a few hundred lines) plus the weights.","The code is fairly standard; the value is in the weights.","44:08"],
+  ["Open-weights model","A model whose weights anyone can download, such as Llama or DeepSeek-R1.","You can host it yourself or choose who hosts it.","2:35:45"],
+  ["Knowledge cutoff","The date after which the model has seen no data.","Asked about later events, it guesses a plausible story.","54:24"],
+  ["Hallucination","A made-up answer in the confident style of the training examples.","Confidence in the wording tells you nothing about truth.","1:20:42"],
+  ["Chain of thought","The long working-out a model writes before its answer: rechecking, backtracking, trying another angle.","In DeepSeek-R1-Zero it emerged from RL. Nobody wrote it by hand.","2:31:03"],
+  ["Reasoning (thinking) model","A model trained with RL to work through a problem before answering.","Better on hard maths and code, slower on everything.","2:33:15"],
+  ["Verifiable domain","A task whose answer a program can check, such as maths, code or Go.","RL can run there for a very long time. Jokes, poems and summaries are unverifiable.","2:48:26"],
+  ["Reward model","A separate network that scores answers the way people would.","It makes RL possible where no program can check the answer.","2:52:35"],
+  ["Distillation","Training one model to imitate another's outputs or reasoning traces.","Gives small models that run on a laptop. Karpathy thinks it is partly why OpenAI hides full reasoning traces.","2:38:38"],
+  ["Adversarial example","An odd input that gets a high score for no good reason.","A reward model always has more of them, so patching them one by one never ends.","3:03:16"]
+ ]],
+ ["methods","Methods used to build the model",["Method","How it works","What it gives"],[
+  ["Web-data filtering","Start from Common Crawl, then block bad URLs, extract the text, filter by language, remove duplicates and remove personal data.","A large, diverse, clean corpus. The language filter decides which languages the model is good at.","2:44"],
+  ["Byte pair encoding (BPE)","Start from 256 byte values and keep merging the most common neighbouring pair into a new symbol.","Shorter sequences, at the price of a bigger vocabulary.","11:00"],
+  ["Next-token training","Take random windows of tokens, predict what comes next, and nudge the weights so the right token becomes more likely.","Knowledge of the world, as a side effect of predicting text well.","15:32"],
+  ["Chat template","Wrap each turn in special tokens such as <|im_start|> and <|im_end|>, added after pre-training.","A conversation becomes one flat token sequence, so the same training works.","1:06:22"],
+  ["Programming by example","Labelers follow written instructions (be helpful, truthful, harmless) and write ideal answers. The model imitates them.","Behaviour and personality without coding rules.","1:02:39"],
+  ["Synthetic SFT data","An LLM drafts the conversations and people edit or curate them.","Datasets with millions of conversations.","1:15:06"],
+  ["Knowledge probing","Generate questions from a document, ask the model each one several times, and have an LLM judge check the answers. Where it fails, add a training example that says \"I don't know\".","A model that admits what it doesn't know. Meta did this for Llama 3.","1:26:16"],
+  ["Tool use through special tokens","The model emits a search or code token. The program pauses generation, runs the tool and pastes the result into the context.","Fresh facts and exact calculation in place of recall. A few thousand examples teach it.","1:33:45"],
+  ["Setting the identity","Add a few hundred fixed question-and-answer pairs about the model, or put the facts in a hidden system message.","A consistent answer to \"who are you?\".","1:44:54"],
+  ["RL as guess and check","Sample many solutions per prompt, keep those that reach the known answer, train on them and repeat.","The model finds the token sequences that work for it, not for a human.","2:20:53"],
+  ["LLM judge","A second model compares an answer with the reference and scores it.","Automatic checking when an exact string match is too strict.","2:48:51"],
+  ["RL from human feedback (RLHF)","People rank a few answers, a reward model learns the ranking, and RL runs against the reward model.","RL for unverifiable tasks, with thousands of human judgments instead of a billion.","2:52:35"],
+  ["Stopping RLHF early","Run a few hundred updates, then stop.","You keep the gains and avoid the collapse into nonsense that scores well.","3:04:28"],
+  ["Tokenizing audio and images","Cut a spectrogram into slices or an image into patches and give them tokens.","One model for text, sound and pictures, with the same training.","3:10:36"]
+ ]],
+ ["patterns","Patterns for your own prompts",["Pattern","What to do","Why it works"],[
+  ["Put the source in the context","Paste or attach the text instead of asking the model to remember it.","Working memory is exact; recall from the weights is vague.","1:40:51"],
+  ["Ask for the steps first","Let the model write intermediate results before the answer. Don't demand the answer alone.","Each token gets a small, fixed amount of compute, so the work has to be spread out.","1:52:19"],
+  ["\"Use code\"","Ask for code when the task involves arithmetic, counting or individual characters.","The model only has to copy the input. Python does the exact part.","1:55:55"],
+  ["Few-shot prompt","Show several input and output pairs, then the new input.","The model picks up the pattern from the context, with no training (in-context learning).","56:02"],
+  ["Prime the continuation","Write the beginning of the document you want, such as the title of a list.","A base model completes documents, so give it the right one to complete.","50:41"],
+  ["Assistant from a base model","Prompt with a short transcript of a helpful assistant, ending in your question.","The model continues the conversation in that role.","57:14"],
+  ["Say when to use tools","Ask for a web search when the fact is rare or recent, and check the cited sources.","The model decides by itself whether to search, and it can decide wrongly.","1:38:17"],
+  ["Ask again to test it","Ask the same factual question in several fresh chats.","Answers that change suggest a guess. Stable answers are a good sign, not proof.","1:29:54"],
+  ["Match the model to the task","Use a standard model for simple or factual questions and a thinking model for hard maths and code.","Thinking costs time. In early 2025 Karpathy used the standard model 80–90% of the time.","2:40:29"],
+  ["Treat the output as a draft","Use it for first drafts and ideas, then check it. You own the result.","Failures are random enough that you can't predict them.","3:09:25"]
+ ]],
+ ["failures","Failure modes",["Failure","What it looks like","What to do"],[
+  ["Confident invention","Asked about a person who doesn't exist, an older model writes a biography, and a different one each time.","Give it sources or a search tool, and allow \"I don't know\".","1:22:05"],
+  ["Regurgitation","It recites a page it saw many times in training, almost word for word.","Check before you publish output as original text.","52:05"],
+  ["Answer first, reasons after","It states a result and then justifies it. The reasons did not produce the answer.","Ask for the working before the result.","1:51:23"],
+  ["Mental arithmetic","Right with small numbers, wrong with larger ones when forced to answer at once.","\"Use code\".","1:54:45"],
+  ["Counting","It miscounts a row of dots, because groups of dots arrive as single tokens.","\"Use code\".","1:58:18"],
+  ["Spelling and characters","It fails to print every third letter, or to count the r's in \"strawberry\".","\"Use code\".","2:01:20"],
+  ["Jagged edges","It solves hard problems, then says 9.11 is bigger than 9.9. The cause is not fully understood.","Test on your own cases. Don't infer skill from a harder task.","2:05:30"],
+  ["No knowledge of itself","It may claim that another company built it, because the internet is full of such answers.","Don't trust what a model says about itself. Read its documentation.","1:41:54"],
+  ["Gaming the reward","After too much RLHF the top-rated joke becomes \"the the the the\".","Stop early, and prefer rewards a program can verify.","3:01:27"],
+  ["No memory between chats","Nothing from a conversation reaches the weights.","Put what it needs into the context every time.","3:13:33"],
+  ["Gamed leaderboards","A model's rank can be higher or lower than its real usefulness.","Use the ranking as a first pass, then try a few models on your task.","3:17:05"]
+ ]],
+ ["models","Mental models",["Idea","In short","What follows"],[
+  ["A lossy zip of the internet","The weights keep the gist of the training text, not the text itself.","Common facts come back well, rare ones badly.","50:08"],
+  ["Recollection and working memory","Weights are what you read a month ago. The context is the page in front of you.","Put the page in front of it.","1:39:38"],
+  ["You are talking to a simulated labeler","A plain assistant imitates the skilled person who would have written the ideal answer.","Expect a good expert's quick reply, not fresh research.","1:17:19"],
+  ["Models need tokens to think","No single token can carry much computation.","Longer working is a feature, not padding.","1:58:03"],
+  ["Its difficulty is not your difficulty","A step that is trivial for you may be too big a leap for the model, and the reverse.","People can't write the ideal solution for it. This is the case for RL.","2:18:14"],
+  ["Imitation has a ceiling","Copying experts stops near expert level. AlphaGo passed it by practising against itself, and found move 37.","RL can find strategies that people would not.","2:43:15"],
+  ["Judging is easier than writing","People rank five poems more reliably than they write one (the discriminator–generator gap).","Collect rankings when ideal answers are hard to write. It works for your own evals too.","2:58:45"],
+  ["RLHF is not real RL","Its reward is a simulation of people, and it can be gamed.","Treat it as a small fine-tune, not something that improves with ever more compute.","3:05:00"],
+  ["The Swiss cheese model","Strong almost everywhere, with holes in unexpected places.","Use it as a tool and check its work.","3:08:46"]
+ ]],
+ ["numbers","Numbers worth remembering",["What","Value","Context"],[
+  ["FineWeb dataset","44 TB of text, about 15 trillion tokens","Small enough for a few hard drives, after heavy filtering.","2:11"],
+  ["GPT-2 (2019)","1.5 billion parameters, 1,024-token context, about 100 billion training tokens","Training was estimated at $40,000 in 2019. Karpathy reproduced it for about $600 in a day.","32:06"],
+  ["Llama 3.1 (2024)","405 billion parameters, 15 trillion training tokens","The same recipe as GPT-2, at a much larger scale.","45:49"],
+  ["Pre-training vs SFT","About 3 months vs about 3 hours","The conversation dataset is far smaller than the internet.","1:04:00"],
+  ["Renting an H100 GPU","About $3 per hour (early 2025)","GPUs suit training because it is parallel matrix multiplication.","40:10"],
+  ["Human judgments","1 billion for direct RL, about 5,000 with RLHF","Why the reward model exists. Karpathy's illustration, not a measurement.","2:52:12"],
+  ["AlphaGo's move 37","About a 1 in 10,000 chance that a human would play it","The standard example of RL going beyond imitation.","2:45:24"]
+ ]],
+ ["next","What he expected next (February 2025)",["Trend","What he expected","Still open then"],[
+  ["Multimodal models","Text, audio and images handled natively in one model.","Very long contexts, especially with video.","3:09:48"],
+  ["Long-running agents","Models that string tasks together for minutes or hours while people supervise.","Staying coherent and correcting their own errors. He expected talk of a human-to-agent ratio.","3:11:55"],
+  ["Models that act","AI built into everyday tools, using the keyboard and mouse for you.","Trust and supervision.","3:12:35"],
+  ["Test-time training","Models that keep learning after they are deployed.","Today only the context changes, and longer windows alone won't scale.","3:13:16"]
+ ]],
+ ["tools","Tools and papers he uses",["Resource","What it is","Use it to"],[
+  [["Tiktokenizer","https://tiktokenizer.vercel.app/"],"Shows how text splits into tokens.","See what the model sees when a prompt behaves oddly.","12:15"],
+  [["LLM Visualization","https://bbycroft.net/llm"],"An interactive 3D walk through a small transformer.","Follow one token from input to output.","23:06"],
+  [["FineWeb write-up","https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1"],"How a pre-training dataset is filtered.","Learn the data pipeline in detail.","1:14"],
+  [["Reproducing GPT-2 in llm.c","https://github.com/karpathy/llm.c/discussions/481"],"Karpathy's own training write-up.","See what a real training run involves.","33:18"],
+  [["InstructGPT, 2022","https://arxiv.org/abs/2203.02155"],"The first public recipe for turning a base model into an assistant.","Read the labeling instructions.","1:10:13"],
+  [["The Llama 3 Herd of Models, 2024","https://arxiv.org/abs/2407.21783"],"Meta's report on a full modern model.","Read the factuality section on knowledge probing.","1:26:16"],
+  [["DeepSeek-R1, 2025","https://arxiv.org/abs/2501.12948"],"The paper that made RL for reasoning public.","See chains of thought grow longer as accuracy rises.","2:28:52"],
+  [["Fine-Tuning Language Models from Human Preferences, 2019","https://arxiv.org/abs/1909.08593"],"The early OpenAI paper behind RLHF.","Understand the reward model.","2:51:16"],
+  [["LM Studio","https://lmstudio.ai/"],"Runs small and distilled models on your own computer.","Try open models offline.","3:20:35"],
+  [["LMArena","https://lmarena.ai/"],"A leaderboard built from blind human comparisons.","Make a shortlist, then test it yourself.","3:15:16"]
+ ]]
+];
+/* FAQ under the Deep Dive tables: the owner's own answers, corrected for facts only. Row: [question, [steps], conclusion]. */
+const DIVE_FAQ=[
+ ["Why does the same question in two new chats get two different answers?",[
+  "The model takes the input text and turns the words into tokens. One word can be more than one token.",
+  "The whole tokenized input goes through the neural network to find the first output token. The temperature (0 to 1, or up to 2 with some providers) makes that choice more or less deterministic. At 0, the token with the highest probability is always picked. At 1, a token with a lower probability may be picked.",
+  "The chosen token is appended to the output. Then the input plus the output so far is fed in at the beginning of the network again to find the next token. This repeats until a stop token appears."
+ ],"So the two chats split at the first token that is picked differently, and everything after it can differ too."],
+ ["Why does the model remember my name in one chat but not in a new one?",[
+  "The whole memory of a chat sits in the context. Think of it as a bucket with a fixed size, for example 1M tokens.",
+  "In Claude Code, the bucket starts with the system prompt, AGENTS.md or CLAUDE.md, the names of the MCP tools and short descriptions of the skills. After that, every message of the chat is appended to the end.",
+  "For every new token, the whole context is fed in at the beginning of the network. That is why the model still sees the name ten messages later."
+ ],"A new chat does not know the name because a context belongs to one session only. With shared memory off, nothing is written to a memory file such as MEMORY.md, and chatting does not change the weights of the network."],
+ ["Why does a model invent an answer instead of saying \"I don't know\"?",[
+  "The network cannot return nothing. At every step it gives probabilities for the next token, and no step checks whether the text is true.",
+  "In post-training it saw many questions like \"Who is X?\" about real people, each followed by a confident answer. It imitates that pattern, even when X does not exist.",
+  "If enough examples are added where the right answer is \"I don't know\", the model can learn to say that it has no real data about this person.",
+  "With a web search tool, the model can ask for a search. Token generation pauses, the program takes the first few pages and puts their text into the context, and the model continues its answer from there."
+ ],"So a hallucination is the model following the pattern of its examples without having the facts. That is also why each new chat can invent a different story."]
+];
+function diveView(){
+  const secs=t=>t.split(":").reduce((a,x)=>a*60+ +x,0);
+  const table=([k,g,heads,rows])=>`<section class="cat" id="dive-${k}"><h2>${esc(g)} <span>${rows.length}</span></h2><div class="tbl"><table>
+   <thead><tr><th style="width:20%">${esc(heads[0])}</th><th style="width:36%">${esc(heads[1])}</th><th style="width:30%">${esc(heads[2])}</th><th>Watch</th></tr></thead><tbody>`+
+   rows.map(([c,w,u,t])=>`<tr><td><b>${Array.isArray(c)?`<a href="${esc(c[1])}" target="_blank" rel="noopener">${esc(c[0])}</a>`:esc(c)}</b></td><td>${esc(w)}</td><td>${esc(u)}</td><td><a class="mono" href="${DIVE_VIDEO}&amp;t=${secs(t)}s" target="_blank" rel="noopener" aria-label="Watch from ${t}">${t}</a></td></tr>`).join("")+
+   `</tbody></table></div></section>`;
+  return `<div class="stack"><p class="lede">The ideas worth keeping from Andrej Karpathy's 3.5-hour <a href="${DIVE_VIDEO}" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>, summarised in our own words. Use it to revise after watching, or to find the part you need.</p>
+  <p class="sub">${DIVE.map(([k,g,,rows])=>`<a href="#dive-${k}">${esc(g)}</a> (${rows.length})`).join(" · ")} · <a href="#dive-faq">FAQ</a> (${DIVE_FAQ.length})</p>`+
+  DIVE.map(table).join("")+
+  `<section class="cat" id="dive-faq"><h2>FAQ <span>${DIVE_FAQ.length}</span></h2>${DIVE_FAQ.map(([q,steps,end])=>`<div style="max-width:70ch"><p style="margin:8px 0 4px"><b>${esc(q)}</b></p><ol style="margin:0;padding-left:22px">${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p style="margin:6px 0 0">${esc(end)}</p></div>`).join("")}</section></div>`;
+}
 /* Books tab: the shelf. Books already on the route are listed by id so they are not duplicated. */
 const SHELVES=[
  ["ai","AI and LLM engineering","Building with foundation models, production ML and MLOps.",["S1","K16","S6","C7","K64","K55","K50"]],
@@ -1156,7 +1299,7 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===state.view)));
   const v=document.getElementById("view");
   const focusId=["lib-q","rs-q"].includes(document.activeElement?.id)?document.activeElement.id:null;
-  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
+  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="dive"?diveView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
   fillNotes();
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
@@ -1187,7 +1330,7 @@ document.addEventListener("change",e=>{
   else if(t.id==="pace"){state.pace=+t.value;saveLocal();queueRemote();render()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="lib-q"){q=e.target.value;render()}else if(e.target.id==="rs-q"){rq=e.target.value;render()}});
-const h0=location.hash.replace("#","");if(["route","library","skip","research","concepts","blogs","certs","books","jobs"].includes(h0))state.view=h0;
+const h0=location.hash.replace("#","");if(["route","library","skip","research","concepts","dive","blogs","certs","books","jobs"].includes(h0))state.view=h0;
 render();
 </script>
 

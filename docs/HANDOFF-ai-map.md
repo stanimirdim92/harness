@@ -11,7 +11,7 @@ Bulgarian, keep it short. Code, commits and the map itself are in English.
 | What | Where |
 |---|---|
 | Source of truth | `docs/ai-map.html` in this repo (one self-contained page, about 1,100 lines) |
-| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 44, **public** |
+| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 46, **public** |
 | Notes builder | `docs/build_notes.py` (see "My notes" below) |
 | Lesson folders | `stanimirdim92/llms`, `learning/`, generated from the map by `learning/sync_ai_map.py` |
 | Progress | the artifact's database, doc `data/users/<id>/progress` |
@@ -65,13 +65,21 @@ names no employer, dataset size or client.
 | `shelf` | books only: `ai, ml, theory, gen, big, lead` (`SHELVES`) |
 | `grp` | jobs only: `ai, start, remote, bg, co` (`JOB_GROUPS`) |
 
-Tabs: Route, Library by topic, Skip list, Research (`TECH`, papers), Concepts, Follow,
+Tabs: Route, Library by topic, Skip list, Research (`TECH`, papers), Concepts, Deep Dive, Follow,
 Certificates, Books, Jobs.
 
 Concepts tab: `CONCEPTS` (how LLMs work, 28 rows) and `RAGC` (RAG strategies plus a
 "Beyond Q&A" group, 64 rows). Each row is `[concept, what, [R ids], paper, [more papers], buildOrder?]`;
 a paper is a `TECH` id or `[title, url]`. An empty id list shows "Not on the route yet": those
 rows are known gaps worth filling when a good source turns up.
+
+Deep Dive tab: `DIVE`, the key ideas of Karpathy's Deep Dive (E17) in our own words. Each group is
+`[anchor, title, [column heads], rows]`; each row is `[term or [term, url], what, use, time]`.
+Times come from YouTube's own transcript (it opens in the desktop app's built-in browser, under the
+video description). `DIVE_FAQ` below it holds the owner's quiz answers. The owner writes each answer;
+correct facts only, show what changed, and ask nothing new until the current question is closed.
+`docs/sampling.py` is the demo for the first question (temperature and top-k). Version 46 holds
+question 1 only; questions 2 and 3 wait for the owner's approval to publish.
 
 ### Next free ids
 
