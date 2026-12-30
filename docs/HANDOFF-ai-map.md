@@ -11,7 +11,7 @@ Bulgarian, keep it short. Code, commits and the map itself are in English.
 | What | Where |
 |---|---|
 | Source of truth | `docs/ai-map.html` in this repo (one self-contained page, about 1,100 lines) |
-| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 48, **public** |
+| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 49, **public** |
 | Notes builder | `docs/build_notes.py` (see "My notes" below) |
 | Lesson folders | `stanimirdim92/llms`, `learning/`, generated from the map by `learning/sync_ai_map.py` |
 | Progress | the artifact's database, doc `data/users/<id>/progress` |
@@ -75,6 +75,8 @@ rows are known gaps worth filling when a good source turns up.
 
 Deep Dive tab: `DIVE`, the key ideas of Karpathy's Deep Dive (E17) in our own words. Each group is
 `[anchor, title, [column heads], rows]`; each row is `[term or [term, url], what, use, time]`.
+A `null` time means the row does not come from the video; a row with one item is a phase heading.
+The tab's aim is to describe every step: `path` runs from raw text to the owner's own app.
 Times come from YouTube's own transcript (it opens in the desktop app's built-in browser, under the
 video description). `DIVE_FAQ` below it holds the owner's quiz answers. The owner writes each answer;
 correct facts only, show what changed, and ask nothing new until the current question is closed.

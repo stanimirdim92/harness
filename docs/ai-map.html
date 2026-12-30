@@ -1094,13 +1094,49 @@ function conceptsView(){
   RAGC.map(table).join("")+`</div>`;
 }
 /* Deep Dive tab: the key ideas of Karpathy's "Deep Dive into LLMs like ChatGPT" (E17), in our own words.
-   Group: [anchor, title, [column heads], rows]. Row: [term or [term,url], what, use, time]. Time = where the passage starts, from the YouTube transcript. */
+   Group: [anchor, title, [column heads], rows]. Row: [term or [term,url], what, use, time]. Time = where the passage starts, from the YouTube transcript; null = not from the video.
+   A row with one item is a phase heading inside the table. */
 const DIVE_VIDEO="https://www.youtube.com/watch?v=7xTGNNLPyMI";
 const DIVE=[
  ["stages","The three training stages",["Stage","What happens","Textbook analogy"],[
   ["1. Pre-training","A network learns to predict the next token on filtered internet text. The result is a base model. Almost all the compute goes here.","Reading the exposition: it builds background knowledge.","59:34"],
   ["2. Supervised fine-tuning (SFT)","The same algorithm runs on a new dataset: conversations with ideal answers. The result is an assistant.","Studying an expert's worked solutions and imitating them.","2:08:13"],
   ["3. Reinforcement learning (RL)","The model tries many solutions to problems with known answers and trains on the ones that worked. The result is a reasoning model.","Doing the practice problems, with only the final answers in the key.","2:10:06"]
+ ]],
+ ["path","The whole path, step by step",["Step","What happens","What you get"],[
+  ["Phase 1 · Pre-training: learn language and facts"],
+  ["1. Collect and clean text","Download a large part of the web, then remove bad sites, page code, duplicates and personal data.","A clean dataset. FineWeb, for example, is 44 TB of text.","2:44"],
+  ["2. Turn text into tokens","Split the text into chunks from a fixed vocabulary. Each chunk has a number.","One very long row of numbers, which is all a network can read.","11:00"],
+  ["3. Train the network","Show it a piece of text, let it guess the next token, compare with the real one, and nudge the weights. Repeat until the loss stops falling enough to pay for more.","A base model. It continues text, but it does not answer questions yet.","15:32"],
+  ["Phase 2 · Post-training with examples (SFT): learn to be an assistant"],
+  ["4. Write ideal conversations","People, often with an LLM's help, write questions with the answer the model should give.","A small dataset that shows how a good assistant talks.","1:02:39"],
+  ["5. Add the chat format","Special tokens mark where each turn starts and ends, and who is speaking.","A conversation becomes one row of tokens, like any other text.","1:06:22"],
+  ["6. Train on the conversations","The same training as in step 3, with the new data. It takes far less time than pre-training.","An assistant that answers in the style of the examples.","1:04:00"],
+  ["7. Teach limits and tools","Add examples where the right answer is \"I don't know\", and examples that call a search or run code.","Fewer invented answers, and a model that can ask for a tool.","1:26:16"],
+  ["Phase 3 · Post-training with rewards (RL): learn by trying"],
+  ["8. RL with verifiable rewards (RLVR)","The model tries many solutions to a problem. A program checks each one, for example the right number or passing tests. Training makes the ones that worked more likely.","A reasoning model that is better at maths and code.","2:20:53"],
+  ["9. RLHF, part 1: people rank answers","For tasks with no single right answer, such as a joke or the tone of an email, people put a few answers in order from best to worst.","Thousands of human preferences.","2:52:35"],
+  ["10. RLHF, part 2: train a reward model","A second model learns to score answers the way those people ranked them.","A stand-in for the human judges that can score any number of answers.","2:52:35"],
+  ["11. RLHF, part 3: train against it","The main model writes answers, the reward model scores them, and training makes high scores more likely. Stop early, because the model learns to trick the judge.","More helpful answers in a better tone.","3:04:28"],
+  ["Variant: RLAIF","The same as RLHF, but an AI ranks the answers, usually by written rules.","Preferences that are cheaper and faster to collect.",null],
+  ["Variant: DPO","Trains directly on pairs of a better and a worse answer. It needs no reward model, and strictly speaking it is not RL.","A result close to RLHF with a simpler setup.",null],
+  ["Phase 4 · Test the model: during training too, not only at the end"],
+  ["12. Evaluate","Run fixed sets of tasks in maths, code and knowledge, and compare with earlier versions.","Numbers that show what got better and what got worse.",null],
+  ["13. Red-team","People and other models try to make it give dangerous, false or unfair answers.","A list of weak spots to fix with more post-training or filters.",null],
+  ["Phase 5 · Make it faster and cheaper: optimization, not RL"],
+  ["14. Quantize","Store each weight with fewer bits, for example 4 instead of 16.","A model up to 4 times smaller, with a small loss of quality.",null],
+  ["15. Prune (optional)","Remove weights or parts of the network that add little.","Less to compute, with some risk to quality.",null],
+  ["16. Distill (optional)","Train a new, smaller model to imitate the big one. This is the one item in this phase that is real training.","A small model that keeps much of the big one's skill.","2:38:38"],
+  ["17. Reuse work with a KV cache","Keep what attention already computed for earlier tokens, so each new token does not repeat it.","Much faster generation with the same answers, for more memory.",null],
+  ["18. Guess ahead (speculative decoding)","A small model drafts a few tokens and the big model checks them all in one pass.","Faster output that keeps the big model's quality.",null],
+  ["Phase 6 · Release"],
+  ["19. Serve the model","Load the weights on GPUs behind an API and answer many users at the same time. The weights no longer change.","The model you call from your code.","26:10"],
+  ["Phase 7 · Your application: this is where you start with a ready-made model"],
+  ["20. Write the system prompt","Tell the model its role, its rules and the format of the answer, before the user's first message.","The same behaviour in every chat, with no training.",null],
+  ["21. Add your documents (RAG)","Search your own documents for the passages that fit the question and put them in the context.","Answers based on your data, with sources.",null],
+  ["22. Give it tools","Describe your functions. The model asks for a call, your code runs it and returns the result.","A model that can look things up and act. With a loop, this is an agent.","1:33:45"],
+  ["23. Test your own app","Keep a set of real questions with known good answers and run it after every change.","Proof that a change helped, instead of a feeling.",null],
+  ["24. Watch it and improve","Record failures, ratings and cost from real use, and add the failures to your test set.","The next round of fixes. Labs use such feedback for the next post-training too.",null]
  ]],
  ["defs","Definitions",["Term","What it is","Why it matters"],[
   ["Token","A chunk of text with an ID. Models read and write only tokens, never letters or words.","It explains most spelling and counting failures.","11:59"],
@@ -1232,12 +1268,13 @@ const DIVE_FAQ=[
 ];
 function diveView(){
   const secs=t=>t.split(":").reduce((a,x)=>a*60+ +x,0);
-  const table=([k,g,heads,rows])=>`<section class="cat" id="dive-${k}"><h2>${esc(g)} <span>${rows.length}</span></h2><div class="tbl"><table>
+  const count=rows=>rows.filter(r=>r.length>1).length;
+  const table=([k,g,heads,rows])=>`<section class="cat" id="dive-${k}"><h2>${esc(g)} <span>${count(rows)}</span></h2><div class="tbl"><table>
    <thead><tr><th style="width:20%">${esc(heads[0])}</th><th style="width:36%">${esc(heads[1])}</th><th style="width:30%">${esc(heads[2])}</th><th>Watch</th></tr></thead><tbody>`+
-   rows.map(([c,w,u,t])=>`<tr><td><b>${Array.isArray(c)?`<a href="${esc(c[1])}" target="_blank" rel="noopener">${esc(c[0])}</a>`:esc(c)}</b></td><td>${esc(w)}</td><td>${esc(u)}</td><td><a class="mono" href="${DIVE_VIDEO}&amp;t=${secs(t)}s" target="_blank" rel="noopener" aria-label="Watch from ${t}">${t}</a></td></tr>`).join("")+
+   rows.map(([c,w,u,t])=>w===undefined?`<tr><th colspan="4" scope="colgroup" style="background:var(--bg);color:var(--ink)">${esc(c)}</th></tr>`:`<tr><td><b>${Array.isArray(c)?`<a href="${esc(c[1])}" target="_blank" rel="noopener">${esc(c[0])}</a>`:esc(c)}</b></td><td>${esc(w)}</td><td>${esc(u)}</td><td>${t?`<a class="mono" href="${DIVE_VIDEO}&amp;t=${secs(t)}s" target="_blank" rel="noopener" aria-label="Watch from ${t}">${t}</a>`:"–"}</td></tr>`).join("")+
    `</tbody></table></div></section>`;
-  return `<div class="stack"><p class="lede">The ideas worth keeping from Andrej Karpathy's 3.5-hour <a href="${DIVE_VIDEO}" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>, summarised in our own words. Use it to revise after watching, or to find the part you need.</p>
-  <p class="sub">${DIVE.map(([k,g,,rows])=>`<a href="#dive-${k}">${esc(g)}</a> (${rows.length})`).join(" · ")} · <a href="#dive-faq">FAQ</a> (${DIVE_FAQ.length})</p>`+
+  return `<div class="stack"><p class="lede">The ideas worth keeping from Andrej Karpathy's 3.5-hour <a href="${DIVE_VIDEO}" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>, summarised in our own words. Use it to revise after watching, or to find the part you need. "The whole path" also covers steps that are not in the video; those have no time.</p>
+  <p class="sub">${DIVE.map(([k,g,,rows])=>`<a href="#dive-${k}">${esc(g)}</a> (${count(rows)})`).join(" · ")} · <a href="#dive-faq">FAQ</a> (${DIVE_FAQ.length})</p>`+
   DIVE.map(table).join("")+
   `<section class="cat" id="dive-faq"><h2>FAQ <span>${DIVE_FAQ.length}</span></h2>${DIVE_FAQ.map(([q,steps,end])=>`<div style="max-width:70ch"><p style="margin:8px 0 4px"><b>${esc(q)}</b></p><ol style="margin:0;padding-left:22px">${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p style="margin:6px 0 0">${esc(end)}</p></div>`).join("")}</section></div>`;
 }
