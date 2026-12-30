@@ -11,7 +11,7 @@ Bulgarian, keep it short. Code, commits and the map itself are in English.
 | What | Where |
 |---|---|
 | Source of truth | `docs/ai-map.html` in this repo (one self-contained page, about 1,100 lines) |
-| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 49, **public** |
+| Published page | claude.ai artifact `https://claude.ai/artifact/5KRkq84PEj5zvbtbBnqmzj`, title "AI Map", version 50, **public** |
 | Notes builder | `docs/build_notes.py` (see "My notes" below) |
 | Lesson folders | `stanimirdim92/llms`, `learning/`, generated from the map by `learning/sync_ai_map.py` |
 | Progress | the artifact's database, doc `data/users/<id>/progress` |
@@ -65,7 +65,7 @@ names no employer, dataset size or client.
 | `shelf` | books only: `ai, ml, theory, gen, big, lead` (`SHELVES`) |
 | `grp` | jobs only: `ai, start, remote, bg, co` (`JOB_GROUPS`) |
 
-Tabs: Route, Library by topic, Skip list, Research (`TECH`, papers), Concepts, Deep Dive, Follow,
+Tabs: Route, Library by topic, Skip list, Research (`TECH`, papers), Concepts, Deep Dive, Projects, Follow,
 Certificates, Books, Jobs.
 
 Concepts tab: `CONCEPTS` (how LLMs work, 28 rows) and `RAGC` (RAG strategies plus a
@@ -82,6 +82,10 @@ video description). `DIVE_FAQ` below it holds the owner's quiz answers. The owne
 correct facts only, show what changed, and ask nothing new until the current question is closed.
 `docs/sampling.py` is the demo for the first question (temperature and top-k). Version 48 holds
 questions 1 to 4.
+
+Projects tab: `PROJECTS`, picked from the owner's bookmarks export of 2026-12-30. `g` is `main` (the one
+real project), `practice` or `side`; `ids` point to lessons in `R`, `links` hold extra reading. Progress uses the same
+circles, with ids `PJ1` to `PJ10`. `PROJECT_IDEAS` lists general idea collections.
 
 ### Next free ids
 

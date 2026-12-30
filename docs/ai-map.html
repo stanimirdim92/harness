@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>AI Map</title>
-<meta name="claude:search" content="A learning route to becoming an AI engineer, drawn as a transit line of stages with courses, books and references at each stop. You mark lessons in progress or done, read personal notes under each lesson, and browse tabs for a topic library, research papers, concepts, key ideas from Karpathy's Deep Dive into LLMs, books, jobs and a skip list. A study roadmap and curriculum tracker.">
+<meta name="claude:search" content="A learning route to becoming an AI engineer, drawn as a transit line of stages with courses, books and references at each stop. You mark lessons in progress or done, read personal notes under each lesson, and browse tabs for a topic library, research papers, concepts, key ideas from Karpathy's Deep Dive into LLMs, projects to build, books, jobs and a skip list. A study roadmap and curriculum tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -186,6 +186,7 @@ footer{color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padd
     <button role="tab" id="tab-research" data-view="research" aria-selected="false">Research</button>
     <button role="tab" id="tab-concepts" data-view="concepts" aria-selected="false">Concepts</button>
     <button role="tab" id="tab-dive" data-view="dive" aria-selected="false">Deep Dive</button>
+    <button role="tab" id="tab-projects" data-view="projects" aria-selected="false">Projects</button>
     <button role="tab" id="tab-blogs" data-view="blogs" aria-selected="false">Follow</button>
     <button role="tab" id="tab-certs" data-view="certs" aria-selected="false">Certificates</button>
     <button role="tab" id="tab-books" data-view="books" aria-selected="false">Books</button>
@@ -1278,6 +1279,80 @@ function diveView(){
   DIVE.map(table).join("")+
   `<section class="cat" id="dive-faq"><h2>FAQ <span>${DIVE_FAQ.length}</span></h2>${DIVE_FAQ.map(([q,steps,end])=>`<div style="max-width:70ch"><p style="margin:8px 0 4px"><b>${esc(q)}</b></p><ol style="margin:0;padding-left:22px">${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p style="margin:6px 0 0">${esc(end)}</p></div>`).join("")}</section></div>`;
 }
+/* Projects tab: what to build, in order. s = stage it belongs to; ids = lessons on the route; links = extra reading. */
+const PROJECT_GROUPS=[
+ ["main","The real project","One service that you run for other people. Take it to the end before you start another."],
+ ["practice","Exercises","Each one trains a single skill. Do one when the real project needs that skill, or when you want a change."],
+ ["side","Small ones, for a weekend","Use them as a break between the big ones. Each explains one idea from the Deep Dive tab."]
+];
+const PROJECTS=[
+ {id:"PJ1",g:"main",s:9,size:"Large",t:"Ask a Site",what:"A service that knows one website. Give it an address: it reads the whole site, keeps up with the changes, and answers questions with a link to the page. The chat is only the window on top.",
+  steps:["Chat: one real answer from the model, then memory and streaming.","Read one page: clean text without the menu, and no way to reach your own network.","Read the whole site with a queue and workers. Kill a worker at page 200: nothing may be lost or saved twice.","Write 30 questions, then measure the search: chunking, keywords, reranker, one change at a time.","Answer only from the pages, with links. A page that says \"ignore your instructions\" changes nothing.","Read the site again and embed only what changed. An old price never comes back.","Add two customers with keys, limits and a daily budget. One never sees the other's data.","Break every part on purpose: Redis, Qdrant, a 429 and a call that hangs.","Run the eval in CI, then put it online for other people."],
+  learn:"What separates a demo from a service: recovery, fresh data, isolation, cost and measured quality.",done:"Another person uses it from their phone, a bad prompt makes CI fail, and you can show the numbers behind every choice.",
+  ids:["F16","F13","K19","K44"],links:[["Local RAG from scratch","https://towardsdatascience.com/local-rag-from-scratch-3afc6d3dea08/"],["The Ultimate Guide to RAGs","https://towardsdatascience.com/the-ultimate-guide-to-rags-each-component-dissected-3cd51c4c0212/"]]},
+ {id:"PJ2",g:"practice",s:2,size:"Medium",t:"Turn messy ads into clean data",what:"Give the model the text of an ad and get back fields: category, brand, price, condition.",
+  steps:["Collect 50 ads or product texts that you are allowed to use.","Describe the fields with a Pydantic model.","Ask the model for that structure, validate it, and retry when it is wrong.","Fill in the right values by hand for all 50.","Compare, and count the correct answers for each field and the cost per ad."],
+  learn:"Structured output, validation, and a first eval with real numbers.",done:"You have a table with the accuracy of every field and the price of one ad.",
+  ids:["L2","N2"],links:[["Enriching classified ads (GlassFlow; take the idea, skip their pipeline)","https://www.glassflow.ai/blog/how-to-enrich-classified-ads-in-real-time-using-ai-glassflow-and-langchain"]]},
+ {id:"PJ3",g:"practice",s:8,size:"Medium",t:"Ask a database in plain language",what:"\"Which five customers spent the most in May?\" becomes SQL, runs, and comes back as an answer.",
+  steps:["Make a small SQLite database with a few related tables.","Give the model one tool that runs a query.","Make it safe: a read-only connection, a row limit and a time limit.","Return database errors to the model, so it can correct its query.","Write 20 questions with known results and compare the rows, not the SQL text."],
+  learn:"Tool use, the agent loop, and why safety belongs in your code and not in the prompt.",done:"\"Delete all customers\" cannot change anything, and you know how many of the 20 are right.",
+  ids:["S16","A16"],links:[]},
+ {id:"PJ4",g:"practice",s:8,size:"Large",t:"A research agent",what:"Give it a question. It searches the web, reads pages, decides whether it needs more, and writes a short report with sources.",
+  steps:["Write the loop by hand: call the model, run the tool it asks for, return the result, repeat.","Add two tools: search and read a page.","Set a limit on steps and on cost.","Log every step so you can see why it did something.","Treat the text of a page as data. Test with a page that says \"ignore your instructions\"."],
+  learn:"What an agent is without a framework, and what prompt injection looks like.",done:"Every claim in the report links to a page that says it, and the planted page does not change what the agent does.",
+  ids:["A16","K23"],links:[["Agents Towards Production","https://github.com/NirDiamant/agents-towards-production"]]},
+ {id:"PJ5",g:"practice",s:9,size:"Medium",t:"Know when to ask a person",what:"A classifier for support messages that accepts the clear cases and sends the doubtful ones to a person.",
+  steps:["Label 100 messages by hand.","Classify each with the model.","Check it a second time in a different way, with another prompt or another model.","If the two agree, accept. If not, send it to a person.","Count how many go to a person and how many mistakes still get through."],
+  learn:"That a model cannot reliably tell you when it is wrong, and what to do about it.",done:"You can say \"X% go to a person and Y% of the mistakes still get through\".",
+  ids:["K44"],links:[["Attaining LLM certainty with AI decision circuits","https://towardsdatascience.com/attaining-llm-certainty-with-ai-decision-circuits/"]]},
+ {id:"PJ6",g:"practice",s:9,size:"Medium",t:"Serve a model fast without a GPU",what:"Put a small open text classifier behind FastAPI and make it answer more requests per second.",
+  steps:["Serve the model in the simplest way.","Run a load test and write down requests per second and latency.","Change one thing at a time: threads, quantization, batching.","Measure after each change, and check that the answers are still right."],
+  learn:"What quantization and batching bring in practice, and how to measure speed honestly.",done:"You have a before-and-after table with one row for each change.",
+  ids:["L24"],links:[["10x throughput without a GPU (2021; the method still holds, the versions are old)","https://www.comet.com/site/blog/how-to-10x-throughput-when-serving-hugging-face-models-without-a-gpu/"]]},
+ {id:"PJ7",g:"side",s:5,size:"Medium",t:"Mini GPT",what:"Train a tiny GPT that writes in the style of a text you choose.",
+  steps:["Turn the characters of the text into numbers.","Predict the next character from the last one only.","Add attention, then stack a few blocks.","Watch the loss while it trains.","Generate text at temperature 0.5, 1 and 1.5."],
+  learn:"Pre-training from the inside: tokens, loss, attention and sampling.",done:"You can explain every line of the attention block.",
+  ids:["A18","C7"],links:[["Let's build GPT (video)","https://www.youtube.com/watch?v=kCc8FmEb1nY"]]},
+ {id:"PJ8",g:"side",s:6,size:"Small",t:"Learn by reward: a robot in a grid",what:"A small warehouse grid. The robot gets a reward at the goal and finds the way by trial and error, with no neural network.",
+  steps:["Make a grid with a start, a goal and a few walls.","Keep a table with a score for every move from every cell.","Let it try, and update the table after each move.","Draw the path after 10, 100 and 1,000 rounds."],
+  learn:"What reward, trial and policy mean, before you meet them in RLHF and RLVR.",done:"It finds the shortest path, and you can show what goes wrong when it never tries random moves.",
+  ids:["BK36","L10"],links:[["A gentle introduction to Q-learning","https://machinelearningmastery.com/a-gentle-introduction-to-q-learning/"]]},
+ {id:"PJ9",g:"side",s:7,size:"Small",t:"Search engine by keywords",what:"The classic kind of search, with no AI: which documents contain these words, and which one is best?",
+  steps:["For each word, keep a list of the documents that contain it.","Rank the results with BM25.","Run the 30 questions from Ask a Site through it.","Compare with the embedding search, then combine the two."],
+  learn:"Why exact names and codes are found better by keywords, and why hybrid search exists.",done:"You have one question that only keywords find and one that only embeddings find.",
+  ids:["F16"],links:[["A search engine from scratch, part 4 (in Rust; read it for the idea)","https://jdrouet.github.io/posts/202503311500-search-engine-part-4/"]]},
+ {id:"PJ10",g:"side",s:5,size:"Small",t:"Find photos by describing them",what:"Type \"a dog on a beach\" and get the matching photos, with no tags.",
+  steps:["Take a few hundred photos that you may use.","Turn each into a vector with a CLIP model.","Store the vectors in Qdrant.","Search with a sentence, then with another photo."],
+  learn:"That text and images can share one vector space.",done:"You have ten searches, with a note on which ones fail.",
+  ids:["K17","K21"],links:[["CLIP","https://github.com/openai/CLIP"],["Image search with CLIP and pgvector (finds faces; use Qdrant and your own photos)","https://aiven.io/developer/find-faces-with-pgvector"]]}
+];
+const PROJECT_IDEAS=[
+ ["Ollama playground","https://github.com/NarimanN2/ollama-playground","More than 20 small AI projects with code that run on your own machine: RAG, agents, MCP, voice, vision."],
+ ["insideout projects","https://insideout.sh/projects","13 AI projects, one per topic, from a digit reader in NumPy to a database agent. The list is free to read; the instructions need the paid Pro plan."],
+ ["CampusX roadmap, level 14","https://ai-engineer-roadmap-2026.vercel.app/level/14/","Six portfolio projects, such as a document Q&A platform, a CV screening agent and an MCP server. Use it for the ideas: the lessons are paid."],
+ ["Building software on top of LLMs","https://simonwillison.net/2025/May/15/building-on-llms/","Simon Willison's workshop, with six short exercises."],
+ ["Project-based learning","https://github.com/practical-tutorials/project-based-learning","A long list of tutorials that build something, sorted by language."],
+ ["Programming projects for advanced beginners","https://robertheaton.com/2018/12/08/programming-projects-for-advanced-beginners/","Plain programming with no AI: Game of Life, Snake, photo mosaics."],
+ ["app-ideas","https://github.com/florinpop17/app-ideas","App specifications in three levels of difficulty, with no AI."]
+];
+function projectsView(){
+  const card=x=>{const s=st(x.id),nx=ST_NEXT[s];
+    const refs=x.ids.map(id=>byId[id]).filter(Boolean).map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} (${stageLabel(r.s)}) ↗</a>`).join("")+x.links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("");
+    return `<div class="res ${s==="done"?"is-done":s==="doing"?"is-doing":""}" id="${x.id}">
+    <button type="button" class="st st-${s||"todo"}" data-st="${x.id}" title="${ST_LABEL[s]}. Click to mark ${ST_LABEL[nx].toLowerCase()}." aria-label="${esc(x.t)}: ${ST_LABEL[s]}. Mark ${ST_LABEL[nx].toLowerCase()}"></button>
+    <div style="min-width:0;max-width:75ch">
+      <div class="rt"><b>${esc(x.t)}</b>${x.id==="PJ1"&&!s?`<span class="chip core">Start here</span>`:""}<span class="chip ref">${stageLabel(x.s)}</span><span class="sub">${x.size}</span>${s?`<span class="chip ${s}">${ST_LABEL[s]}</span>`:""}</div>
+      <p class="sum">${esc(x.what)}</p>
+      <ol style="margin:8px 0;padding-left:22px;font-size:.94rem">${x.steps.map(y=>`<li>${esc(y)}</li>`).join("")}</ol>
+      <p class="note"><b>You learn:</b> ${esc(x.learn)}</p>
+      <p class="note"><b>Done when:</b> ${esc(x.done)}</p>
+      <div class="links">${refs}</div>
+    </div></div>`};
+  return `<div class="stack"><p class="lede">One real project and a set of exercises to build by hand, each with its steps and a test for when you are done. Links were checked in December 2026. Mark a project with the circle when you start it and when you finish it.</p>`+
+   PROJECT_GROUPS.map(([k,h,d])=>{const xs=PROJECTS.filter(x=>x.g===k);return `<section class="cat" id="projects-${k}"><h2>${esc(h)} <span>${xs.length}</span></h2><p class="sub">${esc(d)}</p>${xs.map(card).join("")}</section>`}).join("")+
+   `<section class="cat" id="projects-ideas"><h2>More ideas <span>${PROJECT_IDEAS.length}</span></h2><p class="sub">Open these only when the list above runs out.</p><ul style="margin:0;padding-left:22px">${PROJECT_IDEAS.map(([l,u,d])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>: ${esc(d)}</li>`).join("")}</ul></section></div>`;
+}
 /* Books tab: the shelf. Books already on the route are listed by id so they are not duplicated. */
 const SHELVES=[
  ["ai","AI and LLM engineering","Building with foundation models, production ML and MLOps.",["S1","K16","S6","C7","K64","K55","K50"]],
@@ -1342,7 +1417,7 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===state.view)));
   const v=document.getElementById("view");
   const focusId=["lib-q","rs-q"].includes(document.activeElement?.id)?document.activeElement.id:null;
-  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="dive"?diveView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
+  v.innerHTML=state.view==="route"?routeView():state.view==="library"?libraryView():state.view==="skip"?skipView():state.view==="blogs"?blogsView():state.view==="research"?researchView():state.view==="concepts"?conceptsView():state.view==="dive"?diveView():state.view==="projects"?projectsView():state.view==="books"?booksView():state.view==="jobs"?jobsView():certsView();
   fillNotes();
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
@@ -1373,7 +1448,7 @@ document.addEventListener("change",e=>{
   else if(t.id==="pace"){state.pace=+t.value;saveLocal();queueRemote();render()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="lib-q"){q=e.target.value;render()}else if(e.target.id==="rs-q"){rq=e.target.value;render()}});
-const h0=location.hash.replace("#","");if(["route","library","skip","research","concepts","dive","blogs","certs","books","jobs"].includes(h0))state.view=h0;
+const h0=location.hash.replace("#","");if(["route","library","skip","research","concepts","dive","projects","blogs","certs","books","jobs"].includes(h0))state.view=h0;
 render();
 </script>
 
